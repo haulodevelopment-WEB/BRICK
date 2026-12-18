@@ -644,15 +644,6 @@ async function initRegistration() {
     selectTimezone
   });
   setupBillingToggle(checkBillingSame, groupBillingAddress, selectBillingCountry, selectCountry);
-  setupEmailVerification({
-    btnSendCode,
-    btnVerifyCode,
-    inputAdminEmail,
-    inputVerificationCode,
-    badgeEmailVerified,
-    otpHintText,
-    onVerified: () => { emailVerified = true; }
-  });
 
   // --- Step Validations (S3776 Refactored) ---
   function validateStep1() {

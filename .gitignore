@@ -42,3 +42,6 @@ backups/
 data/
 storage/
 uploads/
+.neon
+node_modules/
+.env.local

@@ -73,7 +73,7 @@ public class SetupService implements CommandLineRunner {
     @Value("${SETUP_ADMIN_PASSWORD:}")
     private String envAdminPassword;
 
-    @Value("${brick.setup.require-otp:true}")
+    @Value("${brick.setup.require-otp:false}")
     private boolean requireOtp;
 
     public SetupStatusResponse getSetupStatus() {
@@ -197,7 +197,7 @@ public class SetupService implements CommandLineRunner {
 
     @Transactional
     public void registerCompany(CompleteRegistrationRequestDto request) {
-        registerCompanyInternal(request, requireOtp);
+        registerCompanyInternal(request, false);
     }
 
     private void registerCompanyInternal(CompleteRegistrationRequestDto request, boolean enforceOtp) {

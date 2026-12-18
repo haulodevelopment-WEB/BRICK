@@ -779,36 +779,6 @@
                     >
                   </div>
                   <div class="field-error-msg d-none" id="error-admin-email">Please enter a valid work email address.</div>
-
-                  <!-- Email Verification (OTP) Group (disabled) -->
-                  <div class="email-verification-container mt-2 d-none" id="email-verification-container">
-                    <div class="otp-action-row d-none">
-                      <div class="otp-input-wrap">
-                        <label for="verification-code" class="sr-only">Verification code</label>
-                        <input
-                          type="text"
-                          id="verification-code"
-                          autocomplete="one-time-code"
-                          class="brick-control otp-input"
-                          placeholder="6-digit OTP code"
-                          maxlength="6"
-                        >
-                      </div>
-                      <button type="button" id="btn-send-code" class="btn-brick-secondary btn-otp-action">
-                        Send Code
-                      </button>
-                      <button type="button" id="btn-verify-code" class="btn-brick-secondary btn-otp-action">
-                        Verify
-                      </button>
-                      <span id="email-verified-badge" class="verification-pill unverified">
-                        <span class="pill-dot"></span> Skipped
-                      </span>
-                    </div>
-                    <div class="otp-hint-text" id="otp-hint-text">
-                      Email verification is skipped for now — proceed directly.
-                    </div>
-                    <div class="field-error-msg d-none" id="error-verification-code"></div>
-                  </div>
                 </div>
 
                 <!-- Admin Password -->
@@ -1154,6 +1124,6 @@
   <!-- Shared Scripts -->
   <script src="/shared/js/api.js"></script>
   <script src="/shared/js/auth.js"></script>
-  <script src="/pages/login-register/register/register.js"></script>
+  <script src="/pages/login-register/register/register.js?v=2"></script>
 </body>
 </html>
