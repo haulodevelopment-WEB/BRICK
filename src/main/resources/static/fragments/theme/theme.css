@@ -6,6 +6,7 @@
    ========================================================================== */
 
 @import url('../fonts/fonts.css');
+@import url('../loader/loader.css?v=1');
 
 /* ==========================================================================
    GLOBAL CONSTANTS (Typography, layout, radii, transitions)

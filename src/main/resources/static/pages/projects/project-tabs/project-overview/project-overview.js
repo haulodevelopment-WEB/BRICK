@@ -924,6 +924,14 @@
         });
       }
 
+      const healthInfoBtn = query('#btn-health-info');
+      if (healthInfoBtn) {
+        healthInfoBtn.addEventListener('click', (e) => {
+          e.preventDefault();
+          openProjectHealthInfoModal();
+        });
+      }
+
       // --- Review decision button ---
       const reviewDecBtn = query('#btn-review-decision');
       if (reviewDecBtn) {
@@ -943,6 +951,92 @@
       }
     }
   };
+
+  function openProjectHealthInfoModal() {
+    const existing = document.getElementById('brick-health-info-modal');
+    if (existing) existing.remove();
+
+    const backdrop = document.createElement('div');
+    backdrop.id = 'brick-health-info-modal';
+    backdrop.className = 'milestone-modal-backdrop';
+    backdrop.innerHTML = `
+      <div class="milestone-modal-dialog" style="max-width:680px;width:94%;max-height:88vh;overflow-y:auto;">
+        <div class="milestone-modal-header">
+          <div>
+            <h3 style="margin:0;">How Project Health Works</h3>
+            <p style="margin:0.2rem 0 0;font-size:0.78rem;color:#6b7280;">
+              Weighted 0–100 score across delivery, schedule, blockers, milestones, and team activity.
+            </p>
+          </div>
+          <button type="button" class="milestone-modal-close" id="btn-close-health-info">&times;</button>
+        </div>
+        <div style="padding:1rem 1.25rem;display:flex;flex-direction:column;gap:0.95rem;font-size:0.82rem;line-height:1.5;color:#1f2937;">
+          <div style="background:#faf7f1;border:1px solid #eae5dc;border-radius:10px;padding:0.75rem 0.9rem;">
+            <div style="font-size:0.72rem;font-weight:800;text-transform:uppercase;letter-spacing:0.06em;color:#6b7280;margin-bottom:0.25rem;">Master Formula</div>
+            <div style="font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:0.82rem;font-weight:700;">
+              H = 0.25·T + 0.25·D + 0.20·O + 0.15·B + 0.10·M + 0.05·A
+            </div>
+            <div style="font-size:0.75rem;color:#4b5563;margin-top:0.25rem;">
+              If a factor does not apply (no deadline or no milestones), it is excluded and the remaining weights are rescaled to 100%. Projects with zero active tasks show <strong>INSUFFICIENT DATA</strong>.
+            </div>
+          </div>
+
+          <div>
+            <h4 style="margin:0 0 0.45rem;font-size:0.78rem;text-transform:uppercase;letter-spacing:0.05em;color:#374151;">6 Health Factors</h4>
+            <div style="display:grid;gap:0.45rem;">
+              <div style="padding:0.5rem 0.7rem;border:1px solid #eae5dc;border-radius:8px;">
+                <strong>T · Task Completion (25%)</strong> — Effort-weighted completion across active tasks (uses <code>estimatedHours</code>, excluding cancelled tasks).
+              </div>
+              <div style="padding:0.5rem 0.7rem;border:1px solid #eae5dc;border-radius:8px;">
+                <strong>D · Schedule Performance (25%)</strong> — Compares actual completion against expected timeline progress (<code>min(100, actual / expected × 100)</code>). Scores <code>0</code> if the deadline passed while incomplete.
+              </div>
+              <div style="padding:0.5rem 0.7rem;border:1px solid #eae5dc;border-radius:8px;">
+                <strong>O · Overdue Tasks (20%)</strong> — Weights overdue tasks by priority (<code>LOW=1, MEDIUM=2, HIGH=3, URGENT=5</code>) plus a days-late penalty.
+              </div>
+              <div style="padding:0.5rem 0.7rem;border:1px solid #eae5dc;border-radius:8px;">
+                <strong>B · Blockers (15%)</strong> — Penalizes open blockers by severity (<code>LOW=5, MEDIUM=15, HIGH=30, CRITICAL=50</code>) and the share of blocked tasks.
+              </div>
+              <div style="padding:0.5rem 0.7rem;border:1px solid #eae5dc;border-radius:8px;">
+                <strong>M · Milestones (10%)</strong> — Completed and on-track milestones score <code>100</code>; overdue milestones lose points per day late, weighted higher for <code>CRITICAL</code> and <code>HIGH</code> milestones.
+              </div>
+              <div style="padding:0.5rem 0.7rem;border:1px solid #eae5dc;border-radius:8px;">
+                <strong>A · Team Activity (5%)</strong> — Counts meaningful events in the last 7 days (task updates, daily updates, blockers, time entries) against expected team volume.
+              </div>
+            </div>
+          </div>
+
+          <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:0.75rem;">
+            <div style="padding:0.65rem 0.8rem;border:1px solid #eae5dc;border-radius:8px;">
+              <h4 style="margin:0 0 0.35rem;font-size:0.78rem;text-transform:uppercase;letter-spacing:0.05em;color:#374151;">Status Thresholds</h4>
+              <ul style="margin:0;padding-left:1rem;font-size:0.78rem;">
+                <li><strong>80–100</strong>: ON TRACK</li>
+                <li><strong>60–79</strong>: AT RISK</li>
+                <li><strong>0–59</strong>: CRITICAL</li>
+              </ul>
+            </div>
+            <div style="padding:0.65rem 0.8rem;border:1px solid #eae5dc;border-radius:8px;">
+              <h4 style="margin:0 0 0.35rem;font-size:0.78rem;text-transform:uppercase;letter-spacing:0.05em;color:#374151;">Mandatory Risk Overrides</h4>
+              <ul style="margin:0;padding-left:1rem;font-size:0.78rem;">
+                <li>Unresolved <strong>CRITICAL</strong> blocker &rarr; <strong>CRITICAL</strong></li>
+                <li>Deadline passed while incomplete &rarr; <strong>CRITICAL</strong></li>
+                <li><strong>URGENT</strong> task overdue &rarr; at least <strong>AT RISK</strong></li>
+                <li><strong>CRITICAL</strong> milestone overdue &rarr; at least <strong>AT RISK</strong></li>
+              </ul>
+              <div style="font-size:0.72rem;color:#6b7280;margin-top:0.25rem;">Overrides lower the status badge without altering the numeric score.</div>
+            </div>
+          </div>
+        </div>
+        <div class="milestone-modal-footer">
+          <button type="button" class="btn-milestone-save" id="btn-ok-health-info">Got it</button>
+        </div>
+      </div>`;
+    document.body.appendChild(backdrop);
+
+    const close = () => backdrop.remove();
+    backdrop.addEventListener('click', (e) => { if (e.target === backdrop) close(); });
+    document.getElementById('btn-close-health-info')?.addEventListener('click', close);
+    document.getElementById('btn-ok-health-info')?.addEventListener('click', close);
+  }
 
   async function openProjectHealthReportModal() {
     if (!currentProjectId) return;

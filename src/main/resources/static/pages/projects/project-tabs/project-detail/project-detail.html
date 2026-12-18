@@ -28,7 +28,7 @@
   <link rel="stylesheet" href="/fragments/navbar/navbar.css?v=17">
 
   <!-- Project & Overview Styles -->
-  <link rel="stylesheet" href="project-detail.css?v=9">
+  <link rel="stylesheet" href="project-detail.css?v=10">
   <link rel="stylesheet" href="/pages/projects/project-tabs/project-overview/project-overview.css?v=6">
   <link rel="stylesheet" href="/pages/projects/project-tabs/project-tasks/project-tasks.css?v=6">
   <link rel="stylesheet" href="/pages/projects/project-tabs/project-documents/project-documents.css?v=6">
@@ -209,10 +209,14 @@
                 <span class="health-label">PROJECT HEALTH</span>
                 <span class="health-status-pill" id="health-status-pill">Loading</span>
               </div>
-              <svg class="health-pulse-svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-                stroke-width="2">
-                <polyline points="22 12 18 12 15 21 9 3 6 12 2 12"></polyline>
-              </svg>
+              <div class="health-top-actions">
+                <button type="button" class="health-info-btn" id="btn-health-info"
+                  title="How Project Health is calculated" aria-label="How Project Health is calculated">i</button>
+                <svg class="health-pulse-svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                  stroke-width="2">
+                  <polyline points="22 12 18 12 15 21 9 3 6 12 2 12"></polyline>
+                </svg>
+              </div>
             </div>
 
             <div class="health-score-row">
@@ -565,7 +569,7 @@
   <script src="/fragments/navbar/navbar.js?v=17"></script>
 
   <!-- Project Overview Component Script -->
-  <script src="/pages/projects/project-tabs/project-overview/project-overview.js?v=4"></script>
+  <script src="/pages/projects/project-tabs/project-overview/project-overview.js?v=5"></script>
 
   <!-- Project Tasks Component Script -->
   <script src="/pages/projects/project-tabs/project-tasks/project-tasks.js?v=2"></script>

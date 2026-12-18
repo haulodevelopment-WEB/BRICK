@@ -75,13 +75,6 @@ const Auth = (() => {
       }
       return false;
     }
-    if (user.mustCompleteProfile) {
-      if (!path.includes('/pages/profile-page/profile.html') && path !== '/profile') {
-        window.location.href = '/pages/profile-page/profile.html?onboarding=1';
-        return true;
-      }
-      return false;
-    }
     return false;
   }
 
@@ -119,10 +112,6 @@ const Auth = (() => {
     const user = await checkSession();
     if (user) {
       if (user.mustChangePassword) {
-        return user;
-      }
-      if (user.mustCompleteProfile) {
-        window.location.href = '/pages/profile-page/profile.html?onboarding=1';
         return user;
       }
       window.location.href = getRedirectUrl();

@@ -267,8 +267,8 @@
             </div>
           </div>
           <div style="display:flex;align-items:center;gap:0.4rem;flex-wrap:wrap;">
-            ${isRead && u.status !== 'REVIEWED' ? `<span class="pdu-read-pill">✓ Read</span>` : ''}
-            ${(u.commentsCount || 0) > 0 ? `<span class="pdu-comment-count-pill">💬 ${u.commentsCount}</span>` : ''}
+            ${isRead && u.status !== 'REVIEWED' ? `<span class="pdu-read-pill">Read</span>` : ''}
+            ${(u.commentsCount || 0) > 0 ? `<span class="pdu-comment-count-pill">${u.commentsCount} ${u.commentsCount === 1 ? 'comment' : 'comments'}</span>` : ''}
             ${statusBadge(u.status, u.late)}
           </div>
         </div>
@@ -623,7 +623,7 @@
 
         const isReviewer = Boolean(detail.canReview);
         const readBadge = detail.acknowledgedAt
-          ? `<span class="pdu-read-pill">✓ Read${detail.reviewerName ? ` by ${esc(detail.reviewerName)}` : ''}</span>`
+          ? `<span class="pdu-read-pill">Read${detail.reviewerName ? ` by ${esc(detail.reviewerName)}` : ''}</span>`
           : '';
 
         const composerHtml = isReviewer

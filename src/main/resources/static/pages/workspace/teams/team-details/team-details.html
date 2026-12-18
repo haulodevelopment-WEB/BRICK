@@ -1,5 +1,6 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -14,7 +15,8 @@
       }
     })();
   </script>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Inter+Tight:wght@400;500;600;700;800;900&family=Montserrat:wght@400;500;600;700;800;900&display=swap">
+  <link rel="stylesheet"
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Inter+Tight:wght@400;500;600;700;800;900&family=Montserrat:wght@400;500;600;700;800;900&display=swap">
   <link rel="stylesheet" href="/fragments/fonts/fonts.css?v=12">
   <link rel="stylesheet" href="/fragments/theme/theme.css?v=15">
   <link rel="stylesheet" href="/fragments/theme/reset.css">
@@ -24,6 +26,7 @@
   <link rel="stylesheet" href="/pages/workspace/teams/teams-page/teams.css?v=2">
   <link rel="stylesheet" href="/pages/workspace/teams/team-details/team-details.css?v=1">
 </head>
+
 <body class="dashboard-body org-page-body">
   <div class="org-master-wrapper">
     <div id="sidebar-mount" class="sidebar-mount-area"></div>
@@ -36,9 +39,11 @@
         <a href="/pages/workspace/employees/employees.html" class="org-subnav-link">Employees</a>
         <a href="/workspace/departments" class="org-subnav-link">Departments</a>
         <a href="/workspace/teams" class="org-subnav-link active">Teams</a>
-        <a href="/pages/workspace/roles-permissions/roles-permissions.html" class="org-subnav-link">Roles &amp; Permissions</a>
+        <a href="/pages/workspace/roles-permissions/roles-permissions.html" class="org-subnav-link">Roles &amp;
+          Permissions</a>
         <a href="/pages/workspace/employees/employees.html#structure" class="org-subnav-link">Team Structure</a>
-        <a href="/pages/workspace/employees/tabs/employee-invitations/invitations.html" class="org-subnav-link">Employee Onboarding</a>
+        <a href="/pages/workspace/employees/tabs/employee-invitations/invitations.html" class="org-subnav-link">Employee
+          Onboarding</a>
       </nav>
 
       <main class="org-content">
@@ -68,7 +73,8 @@
             </div>
             <div class="org-header-actions">
               <button type="button" class="org-btn-primary org-hidden" id="btn-td-add-members">+ Add Members</button>
-              <button type="button" class="org-btn-secondary org-hidden" id="btn-td-change-lead">Change Team Lead</button>
+              <button type="button" class="org-btn-secondary org-hidden" id="btn-td-change-lead">Change Team
+                Lead</button>
               <button type="button" class="org-btn-danger org-hidden" id="btn-td-archive">Archive</button>
             </div>
           </div>
@@ -79,9 +85,11 @@
             <button type="button" class="org-tab-btn" data-tab="projects">Projects</button>
             <button type="button" class="org-tab-btn" data-tab="tasks">Tasks</button>
             <button type="button" class="org-tab-btn" data-tab="calendar">Calendar</button>
-            <button type="button" class="org-tab-btn org-hidden" data-tab="reports" id="btn-tab-reports">Reports</button>
+            <button type="button" class="org-tab-btn org-hidden" data-tab="reports"
+              id="btn-tab-reports">Reports</button>
             <button type="button" class="org-tab-btn" data-tab="activity">Activity</button>
-            <button type="button" class="org-tab-btn org-hidden" data-tab="settings" id="btn-tab-settings">Settings</button>
+            <button type="button" class="org-tab-btn org-hidden" data-tab="settings"
+              id="btn-tab-settings">Settings</button>
           </div>
         </section>
 
@@ -111,10 +119,22 @@
               <h2 class="org-card-title">Team Summary &amp; Leadership</h2>
               <p id="tov-desc" style="font-size:13.5px; line-height:1.55; margin:0;"></p>
               <div class="org-meta-grid">
-                <div class="org-meta-box"><div class="org-meta-lbl">Team Lead</div><div class="org-meta-val" id="tov-lead-box">--</div></div>
-                <div class="org-meta-box"><div class="org-meta-lbl">Assistant Team Lead</div><div class="org-meta-val" id="tov-assist-box">None</div></div>
-                <div class="org-meta-box"><div class="org-meta-lbl">Reporting Manager</div><div class="org-meta-val" id="tov-mgr-box">None</div></div>
-                <div class="org-meta-box"><div class="org-meta-lbl">Category</div><div class="org-meta-val" id="tov-category">General</div></div>
+                <div class="org-meta-box">
+                  <div class="org-meta-lbl">Team Lead</div>
+                  <div class="org-meta-val" id="tov-lead-box">--</div>
+                </div>
+                <div class="org-meta-box">
+                  <div class="org-meta-lbl">Assistant Team Lead</div>
+                  <div class="org-meta-val" id="tov-assist-box">None</div>
+                </div>
+                <div class="org-meta-box">
+                  <div class="org-meta-lbl">Reporting Manager</div>
+                  <div class="org-meta-val" id="tov-mgr-box">None</div>
+                </div>
+                <div class="org-meta-box">
+                  <div class="org-meta-lbl">Category</div>
+                  <div class="org-meta-val" id="tov-category">General</div>
+                </div>
               </div>
               <div>
                 <div class="org-label" style="margin-bottom:8px;">Enabled Team Capabilities</div>
@@ -133,12 +153,17 @@
         <section class="org-tab-pane" id="pane-members">
           <div class="org-toolbar">
             <div class="org-search-wrap">
-              <svg class="org-search-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+              <svg class="org-search-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                stroke-width="2">
+                <circle cx="11" cy="11" r="8" />
+                <line x1="21" y1="21" x2="16.65" y2="16.65" />
+              </svg>
               <input type="search" id="td-member-search" class="org-input" placeholder="Search team members...">
             </div>
             <div class="org-filter-group">
               <div class="org-view-toggle" role="group" aria-label="Team members view mode">
-                <button type="button" class="org-view-btn active" id="td-members-btn-cards" data-view="cards">Cards</button>
+                <button type="button" class="org-view-btn active" id="td-members-btn-cards"
+                  data-view="cards">Cards</button>
                 <button type="button" class="org-view-btn" id="td-members-btn-table" data-view="table">Table</button>
               </div>
               <select id="td-member-status" class="org-select">
@@ -146,7 +171,8 @@
                 <option value="REMOVED">Removed Members</option>
                 <option value="ALL">All History</option>
               </select>
-              <button type="button" class="org-btn-secondary org-hidden" id="btn-tab-change-lead">Change Team Lead</button>
+              <button type="button" class="org-btn-secondary org-hidden" id="btn-tab-change-lead">Change Team
+                Lead</button>
               <button type="button" class="org-btn-primary org-hidden" id="btn-tab-add-member">+ Add Member</button>
             </div>
           </div>
@@ -179,12 +205,17 @@
         <section class="org-tab-pane" id="pane-projects">
           <div class="org-toolbar">
             <div class="org-search-wrap">
-              <svg class="org-search-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+              <svg class="org-search-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                stroke-width="2">
+                <circle cx="11" cy="11" r="8" />
+                <line x1="21" y1="21" x2="16.65" y2="16.65" />
+              </svg>
               <input type="search" id="td-projects-search" class="org-input" placeholder="Search team projects...">
             </div>
             <div class="org-filter-group">
               <div class="org-view-toggle" role="group" aria-label="Team projects view mode">
-                <button type="button" class="org-view-btn active" id="td-projects-btn-cards" data-view="cards">Cards</button>
+                <button type="button" class="org-view-btn active" id="td-projects-btn-cards"
+                  data-view="cards">Cards</button>
                 <button type="button" class="org-view-btn" id="td-projects-btn-table" data-view="table">Table</button>
               </div>
             </div>
@@ -217,12 +248,17 @@
         <section class="org-tab-pane" id="pane-tasks">
           <div class="org-toolbar">
             <div class="org-search-wrap">
-              <svg class="org-search-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+              <svg class="org-search-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                stroke-width="2">
+                <circle cx="11" cy="11" r="8" />
+                <line x1="21" y1="21" x2="16.65" y2="16.65" />
+              </svg>
               <input type="search" id="td-tasks-search" class="org-input" placeholder="Search team tasks...">
             </div>
             <div class="org-filter-group">
               <div class="org-view-toggle" role="group" aria-label="Team tasks view mode">
-                <button type="button" class="org-view-btn active" id="td-tasks-btn-cards" data-view="cards">Cards</button>
+                <button type="button" class="org-view-btn active" id="td-tasks-btn-cards"
+                  data-view="cards">Cards</button>
                 <button type="button" class="org-view-btn" id="td-tasks-btn-table" data-view="table">Table</button>
               </div>
             </div>
@@ -256,7 +292,8 @@
           <div class="org-card">
             <div class="org-tab-subbar">
               <h2 class="org-tab-subbar-title">Team Schedule &amp; Calendar Events</h2>
-              <a href="/pages/calendar/calendar-page/calendar.html" class="org-btn-secondary org-btn-sm">Open Full Calendar &rarr;</a>
+              <a href="/pages/calendar/calendar-page/calendar.html" class="org-btn-secondary org-btn-sm">Open Full
+                Calendar &rarr;</a>
             </div>
             <div id="td-calendar-list" class="org-timeline"></div>
           </div>
@@ -268,21 +305,23 @@
           <div class="org-two-col">
             <div class="org-card">
               <h2 class="org-card-title">Member Workload Summary</h2>
-              <div class="org-dir-table-wrap"><div class="org-dir-table-scroll">
-                <table class="org-dir-table">
-                  <thead>
-                    <tr>
-                      <th>Member</th>
-                      <th>Role</th>
-                      <th>Assigned</th>
-                      <th>Open</th>
-                      <th>Done</th>
-                      <th>Overdue</th>
-                    </tr>
-                  </thead>
-                  <tbody id="td-report-workload-body"></tbody>
-                </table>
-              </div></div>
+              <div class="org-dir-table-wrap">
+                <div class="org-dir-table-scroll">
+                  <table class="org-dir-table">
+                    <thead>
+                      <tr>
+                        <th>Member</th>
+                        <th>Role</th>
+                        <th>Assigned</th>
+                        <th>Open</th>
+                        <th>Done</th>
+                        <th>Overdue</th>
+                      </tr>
+                    </thead>
+                    <tbody id="td-report-workload-body"></tbody>
+                  </table>
+                </div>
+              </div>
             </div>
             <div class="org-card">
               <h2 class="org-card-title">Upcoming &amp; Overdue Deadlines</h2>
@@ -291,7 +330,9 @@
           </div>
           <div class="org-card" style="margin-top:1rem;">
             <h2 class="org-card-title">Team Daily Updates &amp; Blockers</h2>
-            <div id="td-report-daily-updates"><div class="org-state-box">Loading team daily updates...</div></div>
+            <div id="td-report-daily-updates">
+              <div class="org-state-box">Loading team daily updates...</div>
+            </div>
           </div>
         </section>
 
@@ -342,13 +383,18 @@
                 </div>
               </div>
 
-              <div id="ts-transfer-preview-panel" class="org-warning-banner org-hidden" style="display:flex; flex-direction:column; gap:10px;">
+              <div id="ts-transfer-preview-panel" class="org-warning-banner org-hidden"
+                style="display:flex; flex-direction:column; gap:10px;">
                 <div style="font-weight:800; font-size:13px;">Team Department Transfer Consequences</div>
                 <div id="ts-transfer-summary" style="font-size:12.5px; line-height:1.5;"></div>
-                <div id="ts-lead-decision-wrap" class="org-hidden" style="display:flex; flex-direction:column; gap:8px; padding-top:6px; border-top:1px solid rgba(0,0,0,0.08);">
+                <div id="ts-lead-decision-wrap" class="org-hidden"
+                  style="display:flex; flex-direction:column; gap:8px; padding-top:6px; border-top:1px solid rgba(0,0,0,0.08);">
                   <div class="org-field">
-                    <label class="org-label" for="ts-new-lead">Assign Replacement Lead from Target Department (Recommended)</label>
-                    <select id="ts-new-lead" class="org-select"><option value="">Keep current lead (approve cross-department below)</option></select>
+                    <label class="org-label" for="ts-new-lead">Assign Replacement Lead from Target Department
+                      (Recommended)</label>
+                    <select id="ts-new-lead" class="org-select">
+                      <option value="">Keep current lead (approve cross-department below)</option>
+                    </select>
                   </div>
                   <label style="display:flex; align-items:center; gap:8px; font-size:12.5px; font-weight:600;">
                     <input type="checkbox" id="ts-approve-cross-lead">
@@ -426,12 +472,15 @@
       <form id="td-lead-form" class="org-modal-form" novalidate>
         <div class="org-modal-body">
           <div class="org-field">
-            <label class="org-label" for="cl-new-lead">New Team Lead (Department Eligible) <span class="org-req">*</span></label>
+            <label class="org-label" for="cl-new-lead">New Team Lead (Department Eligible) <span
+                class="org-req">*</span></label>
             <select id="cl-new-lead" class="org-select" required></select>
           </div>
           <div class="org-field">
             <label class="org-label" for="cl-assistant">Assistant Team Lead (Optional)</label>
-            <select id="cl-assistant" class="org-select"><option value="">None</option></select>
+            <select id="cl-assistant" class="org-select">
+              <option value="">None</option>
+            </select>
           </div>
           <div class="org-field">
             <label class="org-label" for="cl-reason">Reason for Change</label>
@@ -461,7 +510,8 @@
       </div>
       <div class="org-modal-body">
         <p id="trm-intro" style="font-size:13.5px; font-weight:700; margin-top:0;"></p>
-        <ul id="trm-guarantees" style="font-size:12.5px; line-height:1.6; padding-left:18px; color:var(--dash-text-body);">
+        <ul id="trm-guarantees"
+          style="font-size:12.5px; line-height:1.6; padding-left:18px; color:var(--dash-text-body);">
           <li>Their BRICK account remains active.</li>
           <li id="trm-dept-line">Their primary department membership remains unchanged.</li>
           <li>Existing task and project history will be preserved.</li>
@@ -510,6 +560,8 @@
   <script src="/fragments/sidebar/sidebar.js?v=17"></script>
   <script src="/fragments/navbar/navbar.js?v=17"></script>
   <script src="/shared/js/org-management.js?v=7"></script>
+  <script src="/pages/workspace/components/workspace-scope-filter.js?v=7"></script>
   <script src="/pages/workspace/teams/team-details/team-details.js?v=4"></script>
 </body>
+
 </html>

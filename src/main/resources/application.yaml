@@ -38,6 +38,9 @@ spring:
 
 server:
   port: ${SERVER_PORT:8080}
+  error:
+    whitelabel:
+      enabled: false
   servlet:
     session:
       timeout: -1

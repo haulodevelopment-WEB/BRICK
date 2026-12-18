@@ -660,10 +660,6 @@ document.addEventListener('DOMContentLoaded', async () => {
           showFirstLoginPasswordStep();
           return;
         }
-        if (loggedUser && loggedUser.mustCompleteProfile) {
-          window.location.href = '/pages/profile-page/profile.html?onboarding=1';
-          return;
-        }
         const targetUrl = (typeof Auth.getRedirectUrl === 'function'
           ? Auth.getRedirectUrl()
           : (typeof Company === 'function' ? Company('url') : '/pages/dashboard/dashboard.html'));
@@ -711,7 +707,7 @@ document.addEventListener('DOMContentLoaded', async () => {
   function showFirstLoginPasswordStep() {
     if (loginForm) loginForm.classList.add('d-none');
     if (firstLoginForm) firstLoginForm.classList.remove('d-none');
-    showAlert('Welcome! Please set a new permanent password before continuing to your profile.', 'info');
+    showAlert('Welcome! Please set a new permanent password before continuing to your workspace.', 'info');
     if (firstLoginNewPw) firstLoginNewPw.focus();
   }
 
@@ -735,14 +731,10 @@ document.addEventListener('DOMContentLoaded', async () => {
       if (firstLoginBtnText) firstLoginBtnText.textContent = 'Updating Password...';
 
       try {
-        const updatedUser = await Api.post('/api/auth/first-login-password', {
+        await Api.post('/api/auth/first-login-password', {
           newPassword,
           confirmPassword
         });
-        if (updatedUser && updatedUser.mustCompleteProfile) {
-          window.location.href = '/pages/profile-page/profile.html?onboarding=1';
-          return;
-        }
         const targetUrl = (typeof Auth.getRedirectUrl === 'function'
           ? Auth.getRedirectUrl()
           : (typeof Company === 'function' ? Company('url') : '/pages/dashboard/dashboard.html'));

@@ -566,11 +566,12 @@
         allowed = Boolean(scopeData.canViewTeams);
       } else if (href.includes('#structure')) {
         allowed = Boolean(scopeData.canViewStructure);
-      } else if (href.includes('employees.html')) {
+      } else if (href === '#people' || href.includes('employees.html')) {
         allowed = Boolean(scopeData.canViewEmployees);
-      } else if (href.includes('workspace.html')) {
+      } else if (href.includes('/workspace/organization') || href.includes('workspace.html')) {
         allowed = true;
       }
+      el.hidden = !allowed;
       el.style.display = allowed ? '' : 'none';
     });
     syncAndScrollActiveSubnav();
@@ -586,12 +587,13 @@
     const activeCls = isOrgSubnav ? 'active' : 'ws-subnav-tab--active';
 
     let activeEl = nav.querySelector('.ws-subnav-tab--active, .org-subnav-link.active');
-    if (hash === '#structure') {
-      const structLink = Array.from(nav.querySelectorAll('a')).find(a => (a.getAttribute('href') || '').toLowerCase().includes('#structure'));
-      if (structLink) {
+    if (hash === '#structure' || (path.includes('employees') && hash === '#people')) {
+      const targetHash = hash === '#structure' ? '#structure' : '#people';
+      const targetLink = Array.from(nav.querySelectorAll('a')).find(a => (a.getAttribute('href') || '').toLowerCase().includes(targetHash));
+      if (targetLink) {
         nav.querySelectorAll('a').forEach(a => a.classList.remove('active', 'ws-subnav-tab--active'));
-        structLink.classList.add(activeCls);
-        activeEl = structLink;
+        targetLink.classList.add(activeCls);
+        activeEl = targetLink;
       }
     }
 

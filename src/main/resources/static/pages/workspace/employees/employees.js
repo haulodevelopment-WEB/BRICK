@@ -289,7 +289,6 @@
     });
 
     const openAddBtn = document.getElementById('btn-open-add-member');
-    const inviteSubnav = document.getElementById('ws-tab-invitations');
     const modal = document.getElementById('add-employee-modal');
     const closeAddBtn = document.getElementById('btn-close-add-modal');
     const cancelAddBtn = document.getElementById('btn-cancel-add-modal');
@@ -322,7 +321,6 @@
     }
 
     openAddBtn?.addEventListener('click', openModal);
-    inviteSubnav?.addEventListener('click', (e) => { e.preventDefault(); openModal(); });
     closeAddBtn?.addEventListener('click', closeModal);
     cancelAddBtn?.addEventListener('click', closeModal);
     document.getElementById('btn-done-invite-modal')?.addEventListener('click', closeModal);

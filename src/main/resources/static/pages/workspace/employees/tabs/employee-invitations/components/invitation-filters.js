@@ -25,6 +25,10 @@
           <option value="">All Roles</option>
           ${roles.map(r => `<option value="${esc(r.id)}" ${state.roleId === String(r.id) ? 'selected' : ''}>${esc(r.name)}</option>`).join('')}
         </select>
+        <div class="inv-view-toggle" role="group" aria-label="View mode">
+          <button type="button" class="inv-view-btn ${state.viewMode === 'CARDS' ? 'active' : ''}" data-view="CARDS">Cards</button>
+          <button type="button" class="inv-view-btn ${state.viewMode !== 'CARDS' ? 'active' : ''}" data-view="TABLE">Table</button>
+        </div>
       `;
 
       let timer = null;
@@ -35,6 +39,13 @@
       document.getElementById('inv-filter-dept')?.addEventListener('change', (e) => onChange({ departmentId: e.target.value, page: 0 }));
       document.getElementById('inv-filter-team')?.addEventListener('change', (e) => onChange({ teamId: e.target.value, page: 0 }));
       document.getElementById('inv-filter-role')?.addEventListener('change', (e) => onChange({ roleId: e.target.value, page: 0 }));
+      mountEl.querySelectorAll('.inv-view-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const mode = btn.dataset.view === 'CARDS' ? 'CARDS' : 'TABLE';
+          mountEl.querySelectorAll('.inv-view-btn').forEach(b => b.classList.toggle('active', b === btn));
+          onChange({ viewMode: mode });
+        });
+      });
     }
   };
 })();

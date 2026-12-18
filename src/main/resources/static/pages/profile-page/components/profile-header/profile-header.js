@@ -40,7 +40,7 @@
     const incompleteBanner = profile.profileCompletionPercent < 100 && Array.isArray(profile.missingProfileFields) && profile.missingProfileFields.length
       ? `<div class="profile-alert-banner">
            <div>
-             <strong>${profile.mustCompleteProfile ? 'Complete your profile to unlock your workspace' : 'Complete your profile'} (${Number(profile.profileCompletionPercent)}%):</strong>
+             <strong>Complete your profile (${Number(profile.profileCompletionPercent)}%):</strong>
              Add ${escapeHtml(profile.missingProfileFields.join(', '))}.
            </div>
            <button type="button" class="profile-btn-secondary" id="hdr-complete-profile-btn" style="padding:0.35rem 0.8rem;font-size:0.78rem;">Complete Now</button>

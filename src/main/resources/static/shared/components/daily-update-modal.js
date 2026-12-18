@@ -349,7 +349,7 @@
         <section class="du-section-card">
           <div class="du-section-head">
             <h3 class="du-section-title">1. What did you complete today?</h3>
-            <button type="button" class="du-btn-ghost" style="padding:0.25rem 0.6rem; font-size:0.72rem;" ${readonlyAttr} onclick="window.BrickDailyUpdate.autofillCompleted()">⚡ Auto-fill completed</button>
+            <button type="button" class="du-btn-ghost" style="padding:0.25rem 0.6rem; font-size:0.72rem;" ${readonlyAttr} onclick="window.BrickDailyUpdate.autofillCompleted()">Auto-fill completed</button>
           </div>
           <div class="du-task-checklist">${tasksCompletedHtml}</div>
           <textarea id="du-completed-summary" class="du-textarea" rows="3" ${readonlyAttr} placeholder="Summarize completed work and outcomes..." oninput="window.BrickDailyUpdate.onFieldInput('completedSummary', this.value)">${esc(state.completedSummary)}</textarea>

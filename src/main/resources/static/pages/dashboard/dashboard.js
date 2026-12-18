@@ -878,9 +878,9 @@
         <div>
           <h2 style="margin:0 0 0.5rem 0; font-size:1.35rem; font-weight:800; color:var(--dash-text-primary); line-height:1.2;">${escapeHtml(hero.title)}</h2>
           <div style="display:flex; align-items:center; gap:0.6rem; font-size:0.75rem; color:var(--dash-text-muted);">
-            <span>📁 ${escapeHtml(hero.projectTag)}</span>
+            <span>${escapeHtml(hero.projectTag)}</span>
             <span>•</span>
-            <span>👥 ${escapeHtml(hero.teamTag)}</span>
+            <span>${escapeHtml(hero.teamTag)}</span>
             <span>•</span>
             <span>${hero.openTasksCount} open tasks</span>
           </div>
@@ -947,7 +947,7 @@
     const content = `
       <div style="display:flex; flex-direction:column; gap:1rem;">
         <div style="background:#fff; border:1px solid var(--dash-border); border-radius:8px; padding:1.25rem; text-align:center;">
-          <div style="font-size:2rem; margin-bottom:0.5rem;">📄</div>
+          <div style="font-size:0.7rem; font-weight:700; text-transform:uppercase; letter-spacing:0.06em; color:var(--dash-text-muted); margin-bottom:0.35rem;">Attachment</div>
           <h4 style="margin:0 0 0.25rem 0; font-size:1rem; font-weight:800;">${escapeHtml(attachmentName)}</h4>
           <span style="font-size:0.75rem; color:var(--dash-text-muted);">Synchronized from Workspace Assets</span>
         </div>
@@ -1142,7 +1142,7 @@
       }
 
       window.closeModal();
-      window.showToast(`✓ Task created: "${payload.title}"`);
+      window.showToast(`Task created: "${payload.title}"`);
 
       // Refresh dashboard data dynamically from DB
       if (typeof window.refreshDashboardData === 'function') {
@@ -1469,7 +1469,7 @@
       }
 
       window.closeModal();
-      window.showToast('✓ Project lead assigned successfully!');
+      window.showToast('Project lead assigned successfully!');
 
       if (typeof window.refreshDashboardData === 'function') {
         await window.refreshDashboardData();
@@ -1652,7 +1652,7 @@
       window.closeModal();
 
       if (targetStatus === 'SUBMITTED') {
-        window.showToast('⚡ Daily update published and shared with team');
+        window.showToast('Daily update published and shared with team');
       } else {
         window.showToast('Daily update saved as draft');
       }

@@ -69,7 +69,9 @@ html.sidebar-collapsed .org-main-area {
   font-size: 0.8125rem;
   font-weight: 600;
   color: var(--dash-text-muted, #77736C);
+  text-decoration: none;
   white-space: nowrap;
+  flex-shrink: 0;
   transition: background-color 140ms ease, color 140ms ease;
 }
 

@@ -181,8 +181,8 @@ public class ProjectHealthCalculator {
                 long totalDays = Math.max(1L, ChronoUnit.DAYS.between(start, due));
                 long elapsedDays = Math.max(0L, Math.min(totalDays, ChronoUnit.DAYS.between(start, refDate)));
                 expectedProgressPct = round1((elapsedDays * 100.0) / totalDays);
+                scheduleScore = ruleEngine.scoreScheduleRatio(taskCompletionPct, expectedProgressPct);
                 double variance = taskCompletionPct - expectedProgressPct;
-                scheduleScore = ruleEngine.scoreScheduleVariance(variance);
                 scheduleSummary = variance >= 0
                         ? "On or ahead of schedule (" + round0(taskCompletionPct) + "% vs " + round0(expectedProgressPct) + "% expected)"
                         : Math.abs(round0(variance)) + " pts behind schedule (" + round0(taskCompletionPct) + "% vs " + round0(expectedProgressPct) + "% expected)";
@@ -203,6 +203,9 @@ public class ProjectHealthCalculator {
         }
 
         // C. Overdue Tasks (20%)
+        double totalPriorityWeight = eligibleTasks.stream()
+                .mapToDouble(t -> priorityWeight(t.getPriority()))
+                .sum();
         List<Task> overdueTasks = eligibleTasks.stream()
                 .filter(t -> t.getDueDate() != null
                         && t.getDueDate().isBefore(refDate)
@@ -210,14 +213,17 @@ public class ProjectHealthCalculator {
                         && !t.isApprovedDueDateExtension())
                 .toList();
         int overdueCount = overdueTasks.size();
-        double overduePct = (overdueCount * 100.0) / eligibleTasks.size();
-        double overdueScore = ruleEngine.scoreOverduePercentage(overduePct);
+        double overduePriorityWeight = 0.0;
+        long maxDaysOverdue = 0L;
         boolean hasCriticalOverdueTask = false;
         for (Task ot : overdueTasks) {
-            long daysOverdue = ChronoUnit.DAYS.between(ot.getDueDate(), refDate);
+            overduePriorityWeight += priorityWeight(ot.getPriority());
+            long daysOverdue = Math.max(1L, ChronoUnit.DAYS.between(ot.getDueDate(), refDate));
+            if (daysOverdue > maxDaysOverdue) {
+                maxDaysOverdue = daysOverdue;
+            }
             if (ot.getPriority() == TaskPriority.URGENT) {
                 hasCriticalOverdueTask = true;
-                overdueScore = Math.max(0.0, overdueScore - 25.0);
                 risks.add(ProjectHealthRiskDto.builder()
                         .riskType("CRITICAL_TASK_OVERDUE")
                         .severity("CRITICAL")
@@ -230,7 +236,6 @@ public class ProjectHealthCalculator {
                         .build());
                 recommendations.add("Resolve or reassign overdue urgent task '" + safeTitle(ot.getTitle()) + "'.");
             } else if (ot.getPriority() == TaskPriority.HIGH) {
-                overdueScore = Math.max(0.0, overdueScore - 10.0);
                 risks.add(ProjectHealthRiskDto.builder()
                         .riskType("HIGH_TASK_OVERDUE")
                         .severity("HIGH")
@@ -243,6 +248,8 @@ public class ProjectHealthCalculator {
                         .build());
             }
         }
+        double daysLatePenalty = overdueCount == 0 ? 0.0 : Math.min(30.0, maxDaysOverdue * 1.5);
+        double overdueScore = ruleEngine.scoreOverdueWeighted(overduePriorityWeight, totalPriorityWeight, daysLatePenalty);
         if (overdueCount > 0 && recommendations.stream().noneMatch(r -> r.contains("overdue"))) {
             recommendations.add("Review " + overdueCount + " overdue task(s) and update due dates or owners.");
         }
@@ -273,28 +280,33 @@ public class ProjectHealthCalculator {
                     .status("OPEN")
                     .build());
         }
+        int blockedTaskCountInFactorB = 0;
         int extraBlockedTasks = 0;
         for (Task bt : eligibleTasks) {
-            if ((bt.isBlocked() || bt.getStatus() == TaskStatus.BLOCKED) && !blockerTaskIds.contains(bt.getId())) {
-                extraBlockedTasks++;
-                boolean isHighOrUrgent = bt.getPriority() == TaskPriority.URGENT || bt.getPriority() == TaskPriority.HIGH;
-                if (bt.getPriority() == TaskPriority.URGENT) critBlockers++;
-                else if (isHighOrUrgent) highBlockers++;
-                else medBlockers++;
-                risks.add(ProjectHealthRiskDto.builder()
-                        .riskType("BLOCKED_TASK")
-                        .severity(bt.getPriority() == TaskPriority.URGENT ? "CRITICAL" : (isHighOrUrgent ? "HIGH" : "MEDIUM"))
-                        .sourceEntityType("TASK")
-                        .sourceEntityId(bt.getId())
-                        .title("Blocked task: " + safeTitle(bt.getTitle()))
-                        .description(bt.getBlockerReason() != null && !bt.getBlockerReason().isBlank() ? bt.getBlockerReason() : "Task is marked as blocked.")
-                        .recommendation("Unblock task '" + safeTitle(bt.getTitle()) + "'.")
-                        .status("OPEN")
-                        .build());
+            if (bt.isBlocked() || bt.getStatus() == TaskStatus.BLOCKED) {
+                blockedTaskCountInFactorB++;
+                if (!blockerTaskIds.contains(bt.getId())) {
+                    extraBlockedTasks++;
+                    boolean isHighOrUrgent = bt.getPriority() == TaskPriority.URGENT || bt.getPriority() == TaskPriority.HIGH;
+                    if (bt.getPriority() == TaskPriority.URGENT) critBlockers++;
+                    else if (isHighOrUrgent) highBlockers++;
+                    else medBlockers++;
+                    risks.add(ProjectHealthRiskDto.builder()
+                            .riskType("BLOCKED_TASK")
+                            .severity(bt.getPriority() == TaskPriority.URGENT ? "CRITICAL" : (isHighOrUrgent ? "HIGH" : "MEDIUM"))
+                            .sourceEntityType("TASK")
+                            .sourceEntityId(bt.getId())
+                            .title("Blocked task: " + safeTitle(bt.getTitle()))
+                            .description(bt.getBlockerReason() != null && !bt.getBlockerReason().isBlank() ? bt.getBlockerReason() : "Task is marked as blocked.")
+                            .recommendation("Unblock task '" + safeTitle(bt.getTitle()) + "'.")
+                            .status("OPEN")
+                            .build());
+                }
             }
         }
         int openBlockersCount = openDailyBlockers.size() + extraBlockedTasks;
-        double blockerScore = ruleEngine.scoreBlockers(openBlockersCount, critBlockers, highBlockers, medBlockers, lowBlockers);
+        double blockedTaskShare = (double) blockedTaskCountInFactorB / eligibleTasks.size();
+        double blockerScore = ruleEngine.scoreBlockers(openBlockersCount, critBlockers, highBlockers, medBlockers, lowBlockers, blockedTaskShare);
         if (openBlockersCount > 0) {
             recommendations.add("Review and resolve " + openBlockersCount + " open blocker(s) impacting project flow.");
         }
@@ -311,38 +323,39 @@ public class ProjectHealthCalculator {
             double mWeightedSum = 0.0;
             double mTotalWeight = 0.0;
             int overdueMilestones = 0;
-            double penalty = 0.0;
             for (ProjectMilestone m : milestones) {
-                double w = (m.getWeight() != null && m.getWeight() > 0) ? m.getWeight() : 1.0;
-                double prog = switch (m.getStatus() != null ? m.getStatus() : MilestoneStatus.UPCOMING) {
-                    case COMPLETED -> 100.0;
-                    case CURRENT -> 50.0;
-                    case DELAYED -> 25.0;
-                    case UPCOMING -> 0.0;
-                };
-                mWeightedSum += w * prog;
-                mTotalWeight += w;
-                if (m.getStatus() != MilestoneStatus.COMPLETED && m.getDueDate() != null && m.getDueDate().isBefore(refDate)) {
+                double baseWeight = (m.getWeight() != null && m.getWeight() > 0) ? m.getWeight() : 1.0;
+                double priorityMultiplier = "CRITICAL".equalsIgnoreCase(m.getPriority()) ? 2.0
+                        : ("HIGH".equalsIgnoreCase(m.getPriority()) ? 1.5 : 1.0);
+                double w = baseWeight * priorityMultiplier;
+                boolean isOverdue = m.getStatus() != MilestoneStatus.COMPLETED
+                        && m.getDueDate() != null
+                        && m.getDueDate().isBefore(refDate);
+                double mScore;
+                if (!isOverdue) {
+                    mScore = 100.0;
+                } else {
                     overdueMilestones++;
-                    boolean isCrit = "CRITICAL".equalsIgnoreCase(m.getPriority()) || "HIGH".equalsIgnoreCase(m.getPriority());
+                    long daysLate = Math.max(1L, ChronoUnit.DAYS.between(m.getDueDate(), refDate));
+                    mScore = Math.max(0.0, 100.0 - daysLate * 5.0);
                     if ("CRITICAL".equalsIgnoreCase(m.getPriority())) {
                         hasCriticalOverdueMilestone = true;
                     }
-                    penalty += isCrit ? 35.0 : 20.0;
                     risks.add(ProjectHealthRiskDto.builder()
                             .riskType("MILESTONE_OVERDUE")
                             .severity("CRITICAL".equalsIgnoreCase(m.getPriority()) ? "CRITICAL" : "HIGH")
                             .sourceEntityType("MILESTONE")
                             .sourceEntityId(m.getId())
                             .title("Overdue milestone: " + safeTitle(m.getName()))
-                            .description("Milestone due date " + m.getDueDate() + " has passed.")
+                            .description("Milestone due date " + m.getDueDate() + " has passed (" + daysLate + " day(s) late).")
                             .recommendation("Review milestone '" + safeTitle(m.getName()) + "' and unblock linked tasks.")
                             .status("OPEN")
                             .build());
                 }
+                mWeightedSum += w * mScore;
+                mTotalWeight += w;
             }
-            double baseMScore = mTotalWeight > 0 ? (mWeightedSum / mTotalWeight) : 0.0;
-            milestoneScore = clamp0100(Math.max(0.0, (overdueMilestones == 0 ? Math.max(baseMScore, 75.0) : baseMScore) - penalty));
+            milestoneScore = clamp0100(mTotalWeight > 0 ? (mWeightedSum / mTotalWeight) : 100.0);
             milestoneSummary = overdueMilestones > 0
                     ? overdueMilestones + " overdue milestone(s)"
                     : "All milestones on schedule (" + milestones.size() + " total)";
@@ -353,16 +366,15 @@ public class ProjectHealthCalculator {
         long daysInactive = lastActivity != null
                 ? Math.max(0L, ChronoUnit.DAYS.between(LocalDate.ofInstant(lastActivity, ZoneOffset.UTC), refDate))
                 : 999L;
-        double activityScore;
+        int recentEvents = countRecentMeaningfulEvents(eligibleTasks, allBlockers, dailyUpdates, timeEntries, refDate);
+        long expectedEvents = Math.max(1L, Math.min(eligibleTasks.size(), 5L));
+        double activityScore = clamp0100((recentEvents * 100.0) / expectedEvents);
         String activitySummary;
         if (daysInactive <= cfg.getInactivityWarningDays()) {
-            activityScore = 100.0;
-            activitySummary = "Active updates within last " + daysInactive + " day(s)";
+            activitySummary = recentEvents + " meaningful event(s) in last 7 days (last " + daysInactive + "d ago)";
         } else if (daysInactive <= cfg.getInactivityRiskDays()) {
-            activityScore = 75.0;
-            activitySummary = "No meaningful updates for " + daysInactive + " days";
+            activitySummary = "No meaningful updates for " + daysInactive + " days (" + recentEvents + " event(s) in 7d)";
         } else if (daysInactive <= cfg.getInactivityCriticalDays()) {
-            activityScore = 40.0;
             activitySummary = "Low activity (" + daysInactive + " days since last update)";
             risks.add(ProjectHealthRiskDto.builder()
                     .riskType("TEAM_INACTIVITY")
@@ -375,7 +387,6 @@ public class ProjectHealthCalculator {
                     .status("OPEN")
                     .build());
         } else {
-            activityScore = 10.0;
             activitySummary = lastActivity == null ? "No recorded project activity yet" : "Critical inactivity (" + daysInactive + " days)";
             risks.add(ProjectHealthRiskDto.builder()
                     .riskType("TEAM_INACTIVITY")
@@ -611,6 +622,57 @@ public class ProjectHealthCalculator {
         if (a == null) return b;
         if (b == null) return a;
         return b.isAfter(a) ? b : a;
+    }
+
+    private static double priorityWeight(TaskPriority priority) {
+        if (priority == null) return 2.0;
+        return switch (priority) {
+            case URGENT -> 5.0;
+            case HIGH -> 3.0;
+            case MEDIUM -> 2.0;
+            case LOW -> 1.0;
+        };
+    }
+
+    private int countRecentMeaningfulEvents(
+            List<Task> tasks,
+            List<DailyUpdateBlocker> blockers,
+            List<DailyUpdate> updates,
+            List<TimeEntry> timeEntries,
+            LocalDate refDate) {
+        LocalDate windowStartDate = refDate.minusDays(7);
+        Instant windowStartInstant = windowStartDate.atStartOfDay(ZoneOffset.UTC).toInstant();
+        int count = 0;
+        for (Task t : tasks) {
+            Instant ts = maxInstant(t.getCompletedAt(), t.getUpdatedAt());
+            if (ts != null && !ts.isBefore(windowStartInstant)) {
+                count++;
+            }
+        }
+        if (blockers != null) {
+            for (DailyUpdateBlocker b : blockers) {
+                Instant ts = maxInstant(b.getUpdatedAt(), b.getCreatedAt());
+                if (ts != null && !ts.isBefore(windowStartInstant)) {
+                    count++;
+                }
+            }
+        }
+        if (updates != null) {
+            for (DailyUpdate du : updates) {
+                if ((du.getSubmittedAt() != null && !du.getSubmittedAt().isBefore(windowStartInstant))
+                        || (du.getUpdateDate() != null && !du.getUpdateDate().isBefore(windowStartDate))) {
+                    count++;
+                }
+            }
+        }
+        if (timeEntries != null) {
+            for (TimeEntry te : timeEntries) {
+                if (te.getEntryDate() != null && !te.getEntryDate().isBefore(windowStartDate)) {
+                    count++;
+                }
+            }
+        }
+        return count;
     }
 
     private static double clamp0100(double v) {

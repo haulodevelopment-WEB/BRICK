@@ -472,3 +472,47 @@
 .inv-toast.show {
   opacity: 1;
 }
+
+.inv-view-toggle {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.2rem;
+  border-radius: 9999px;
+  border: 1px solid #DCD6C8;
+  background: #FFFFFF;
+  gap: 0.15rem;
+}
+
+.inv-view-btn {
+  border: none;
+  background: transparent;
+  color: #6B6B66;
+  font-size: 0.78rem;
+  font-weight: 700;
+  padding: 0.34rem 0.85rem;
+  border-radius: 9999px;
+  cursor: pointer;
+  transition: background-color 140ms ease, color 140ms ease;
+}
+
+.inv-view-btn.active {
+  background: #171717;
+  color: #FFFFFF;
+}
+
+.inv-content-card--cards {
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+  padding: 0 !important;
+}
+
+.org-dir-card--rose {
+  background: #FDF2F4;
+  border-color: #F5D0D7;
+}
+
+[data-theme="dark"] .org-dir-card--rose {
+  background: rgba(244, 63, 94, 0.12);
+  border-color: rgba(244, 63, 94, 0.28);
+}

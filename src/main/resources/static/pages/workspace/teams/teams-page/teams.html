@@ -1,5 +1,6 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -14,7 +15,8 @@
       }
     })();
   </script>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Inter+Tight:wght@400;500;600;700;800;900&family=Montserrat:wght@400;500;600;700;800;900&display=swap">
+  <link rel="stylesheet"
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Inter+Tight:wght@400;500;600;700;800;900&family=Montserrat:wght@400;500;600;700;800;900&display=swap">
   <link rel="stylesheet" href="/fragments/fonts/fonts.css?v=12">
   <link rel="stylesheet" href="/fragments/theme/theme.css?v=15">
   <link rel="stylesheet" href="/fragments/theme/reset.css">
@@ -23,6 +25,7 @@
   <link rel="stylesheet" href="/shared/css/org-management.css?v=9">
   <link rel="stylesheet" href="/pages/workspace/teams/teams-page/teams.css?v=3">
 </head>
+
 <body class="dashboard-body org-page-body">
   <div class="org-master-wrapper">
     <div id="sidebar-mount" class="sidebar-mount-area"></div>
@@ -35,20 +38,24 @@
         <a href="/pages/workspace/employees/employees.html" class="org-subnav-link">Employees</a>
         <a href="/workspace/departments" class="org-subnav-link">Departments</a>
         <a href="/workspace/teams" class="org-subnav-link active">Teams</a>
-        <a href="/pages/workspace/roles-permissions/roles-permissions.html" class="org-subnav-link">Roles &amp; Permissions</a>
+        <a href="/pages/workspace/roles-permissions/roles-permissions.html" class="org-subnav-link">Roles &amp;
+          Permissions</a>
         <a href="/pages/workspace/employees/employees.html#structure" class="org-subnav-link">Team Structure</a>
-        <a href="/pages/workspace/employees/tabs/employee-invitations/invitations.html" class="org-subnav-link">Employee Onboarding</a>
+        <a href="/pages/workspace/employees/tabs/employee-invitations/invitations.html" class="org-subnav-link">Employee
+          Onboarding</a>
       </nav>
 
       <main class="org-content">
         <header class="org-header-row">
           <div>
-            <div class="org-breadcrumb">YOUR WORKSPACE / ORGANIZATION / TEAMS <span id="tm-role-pill" class="tm-role-context-pill org-hidden"></span></div>
+            <div class="org-breadcrumb">YOUR WORKSPACE / ORGANIZATION / TEAMS <span id="tm-role-pill"
+                class="tm-role-context-pill org-hidden"></span></div>
             <h1 class="org-title">Your teams<span class="org-title-dot">.</span></h1>
             <p class="org-subtitle">People, collaboration and delivery in one place.</p>
           </div>
           <div class="org-header-actions">
-            <a href="/workspace/departments" id="btn-manage-depts" class="org-btn-secondary org-hidden">Manage Departments</a>
+            <a href="/workspace/departments" id="btn-manage-depts" class="org-btn-secondary org-hidden">Manage
+              Departments</a>
             <button type="button" id="btn-create-team" class="org-btn-primary org-hidden">+ Create Team</button>
           </div>
         </header>
@@ -61,8 +68,10 @@
             <button type="button" class="tm-scope-tab" data-tab="members" id="tab-btn-members">Members</button>
             <button type="button" class="tm-scope-tab" data-tab="projects" id="tab-btn-projects">Projects</button>
             <button type="button" class="tm-scope-tab" data-tab="activity" id="tab-btn-activity">Activity</button>
-            <button type="button" class="tm-scope-tab org-hidden" data-tab="settings" id="tab-btn-settings">Settings</button>
-            <button type="button" class="tm-scope-tab org-hidden" data-tab="archived" id="tab-btn-archived">Archived</button>
+            <button type="button" class="tm-scope-tab org-hidden" data-tab="settings"
+              id="tab-btn-settings">Settings</button>
+            <button type="button" class="tm-scope-tab org-hidden" data-tab="archived"
+              id="tab-btn-archived">Archived</button>
           </nav>
           <span class="tm-scope-note" id="tm-scope-note">Loading scope...</span>
         </div>
@@ -94,13 +103,20 @@
         <!-- Search & Filters -->
         <section class="org-toolbar" id="teams-list-toolbar" aria-label="Filter Teams">
           <div class="org-search-wrap">
-            <svg class="org-search-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
-            <input type="search" id="teams-search-input" class="org-input" placeholder="Search teams by name, code, department, or lead...">
+            <svg class="org-search-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+              stroke-width="2">
+              <circle cx="11" cy="11" r="8" />
+              <line x1="21" y1="21" x2="16.65" y2="16.65" />
+            </svg>
+            <input type="search" id="teams-search-input" class="org-input"
+              placeholder="Search teams by name, code, department, or lead...">
           </div>
           <div class="org-filter-group">
             <div class="org-view-toggle" role="group" aria-label="Teams view mode">
-              <button type="button" class="org-view-btn active" id="btn-teams-view-cards" data-view="cards" title="Cards view">Cards</button>
-              <button type="button" class="org-view-btn" id="btn-teams-view-table" data-view="table" title="Table view">Table</button>
+              <button type="button" class="org-view-btn active" id="btn-teams-view-cards" data-view="cards"
+                title="Cards view">Cards</button>
+              <button type="button" class="org-view-btn" id="btn-teams-view-table" data-view="table"
+                title="Table view">Table</button>
             </div>
             <select id="teams-dept-filter" class="org-select" aria-label="Filter by department">
               <option value="">All Departments</option>
@@ -140,7 +156,11 @@
                 </tr>
               </thead>
               <tbody id="teams-table-body">
-                <tr><td colspan="8"><div class="org-state-box">Loading teams...</div></td></tr>
+                <tr>
+                  <td colspan="8">
+                    <div class="org-state-box">Loading teams...</div>
+                  </td>
+                </tr>
               </tbody>
             </table>
           </div>
@@ -185,7 +205,8 @@
             <div class="org-form-grid-split">
               <div class="org-field">
                 <label class="org-label" for="tf-name">Team Name <span class="org-req">*</span></label>
-                <input type="text" id="tf-name" class="org-input" placeholder="e.g. Frontend Team, Backend Team, QA Team" required>
+                <input type="text" id="tf-name" class="org-input"
+                  placeholder="e.g. Frontend Team, Backend Team, QA Team" required>
               </div>
               <div class="org-field">
                 <label class="org-label" for="tf-code">Team Code / ID <span class="org-badge-auto">AUTO</span></label>
@@ -195,7 +216,8 @@
 
             <div class="org-field">
               <label class="org-label" for="tf-description">Team Description <span class="org-req">*</span></label>
-              <textarea id="tf-description" class="org-textarea" placeholder="Describe objectives, responsibilities, and deliverables..." required></textarea>
+              <textarea id="tf-description" class="org-textarea"
+                placeholder="Describe objectives, responsibilities, and deliverables..." required></textarea>
             </div>
 
             <div class="org-form-grid-2">
@@ -219,9 +241,12 @@
               <div class="org-upload-zone">
                 <span id="tf-image-label">PNG, JPEG, WebP up to 5MB</span>
                 <div class="org-row-actions">
-                  <input type="file" id="tf-image-file" accept="image/png,image/jpeg,image/webp,image/gif" class="org-hidden">
-                  <button type="button" class="org-btn-secondary org-btn-sm" id="btn-choose-team-img">Upload Image</button>
-                  <button type="button" class="org-btn-secondary org-btn-sm org-hidden" id="btn-clear-team-img">Clear</button>
+                  <input type="file" id="tf-image-file" accept="image/png,image/jpeg,image/webp,image/gif"
+                    class="org-hidden">
+                  <button type="button" class="org-btn-secondary org-btn-sm" id="btn-choose-team-img">Upload
+                    Image</button>
+                  <button type="button" class="org-btn-secondary org-btn-sm org-hidden"
+                    id="btn-clear-team-img">Clear</button>
                 </div>
               </div>
               <div id="tf-image-preview" class="teams-img-preview org-hidden"></div>
@@ -234,7 +259,8 @@
               <span class="org-sec-num">02</span>
               <div>
                 <h3 class="org-sec-title">Team Leadership</h3>
-                <p class="org-sec-desc">Assign any active employee as Team Lead, Assistant Lead, or Reporting Manager.</p>
+                <p class="org-sec-desc">Assign any active employee as Team Lead, Assistant Lead, or Reporting Manager.
+                </p>
               </div>
             </div>
 
@@ -245,11 +271,15 @@
               </div>
               <div class="org-field">
                 <label class="org-label" for="tf-assistant">Assistant Lead</label>
-                <select id="tf-assistant" class="org-select"><option value="">None (optional)</option></select>
+                <select id="tf-assistant" class="org-select">
+                  <option value="">None (optional)</option>
+                </select>
               </div>
               <div class="org-field">
                 <label class="org-label" for="tf-manager">Reporting Manager</label>
-                <select id="tf-manager" class="org-select"><option value="">None (optional)</option></select>
+                <select id="tf-manager" class="org-select">
+                  <option value="">None (optional)</option>
+                </select>
               </div>
             </div>
           </div>
@@ -260,7 +290,8 @@
               <span class="org-sec-num">03</span>
               <div>
                 <h3 class="org-sec-title">Team Members (Optional)</h3>
-                <p class="org-sec-desc">Team Lead is enrolled automatically. Additional members can come from any department.</p>
+                <p class="org-sec-desc">Team Lead is enrolled automatically. Additional members can come from any
+                  department.</p>
               </div>
             </div>
 
@@ -287,7 +318,8 @@
               </div>
               <div class="org-field">
                 <label class="org-label">Team Status</label>
-                <input type="text" id="tf-status-display" class="org-input org-input-readonly" value="Active (Default)" readonly>
+                <input type="text" id="tf-status-display" class="org-input org-input-readonly" value="Active (Default)"
+                  readonly>
               </div>
             </div>
 
@@ -307,7 +339,8 @@
         <div id="tm-modal-error" class="org-error-banner org-modal-error org-hidden"></div>
 
         <div class="org-modal-footer">
-          <span style="font-size:12px; color:var(--dash-text-light);"><span class="org-req">*</span> Required fields</span>
+          <span style="font-size:12px; color:var(--dash-text-light);"><span class="org-req">*</span> Required
+            fields</span>
           <div class="org-modal-footer-actions">
             <button type="button" class="org-btn-secondary" id="btn-cancel-tm-modal">Cancel</button>
             <button type="submit" class="org-btn-primary" id="btn-submit-tm-modal">Create Team</button>
@@ -350,7 +383,8 @@
   <script src="/fragments/sidebar/sidebar.js?v=17"></script>
   <script src="/fragments/navbar/navbar.js?v=17"></script>
   <script src="/shared/js/org-management.js?v=8"></script>
-  <script src="/pages/workspace/components/workspace-scope-filter.js?v=5"></script>
+  <script src="/pages/workspace/components/workspace-scope-filter.js?v=7"></script>
   <script src="/pages/workspace/teams/teams-page/teams.js?v=8"></script>
 </body>
+
 </html>

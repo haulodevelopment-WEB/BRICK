@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>brick — something went wrong.</title>
+  <link rel="icon" type="image/png" href="/assets/bric-icon.png">
+  <script>
+    (function () {
+      var t = localStorage.getItem('brick-theme') || 'light';
+      document.documentElement.dataset.theme = t;
+    })();
+  </script>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Inter+Tight:wght@400;500;600;700;800;900&family=Montserrat:wght@400;500;600;700;800;900&display=swap">
+  <link rel="stylesheet" href="/fragments/fonts/fonts.css?v=12">
+  <link rel="stylesheet" href="/fragments/theme/theme.css?v=15">
+  <link rel="stylesheet" href="/fragments/theme/reset.css">
+  <link rel="stylesheet" href="/pages/error/404.css?v=2">
+</head>
+<body class="error-404-body">
+  <main class="error-404-shell">
+    <header class="error-404-brand-bar">
+      <a href="/pages/dashboard/dashboard.html" class="error-404-brand">
+        <span class="error-404-mark" aria-hidden="true">
+          <span></span><span></span><span></span><span></span>
+        </span>
+        <span class="error-404-wordmark">brick<span class="dot">.</span></span>
+      </a>
+    </header>
+
+    <section class="error-404-card" aria-labelledby="error-500-heading">
+      <div class="error-500-badge" id="error-500-badge">
+        <span class="error-500-badge-dot" aria-hidden="true"></span>
+        <span id="error-500-eyebrow">ERROR 500 / INTERNAL SERVER ERROR</span>
+      </div>
+      <div class="error-404-code" id="error-500-code" aria-hidden="true">500<span class="dot">.</span></div>
+      <h1 class="error-404-title" id="error-500-heading">Something went wrong on our end.</h1>
+      <p class="error-404-desc" id="error-500-desc">
+        We hit an unexpected server error while processing your request. Please try again in a moment or return to your workspace.
+      </p>
+      <div class="error-404-path" id="error-500-path" hidden></div>
+
+      <div class="error-404-actions">
+        <button type="button" class="error-404-btn error-404-btn--primary" id="btn-500-retry">
+          <span>Try Again</span>
+          <span aria-hidden="true">&#8635;</span>
+        </button>
+        <a href="/pages/dashboard/dashboard.html" class="error-404-btn error-404-btn--secondary">
+          <span>Back to Today</span>
+          <span aria-hidden="true">&rarr;</span>
+        </a>
+        <button type="button" class="error-404-btn error-404-btn--secondary" id="btn-500-back">
+          &larr; Go Back
+        </button>
+        <a href="/pages/login-register/login/login.html" class="error-404-btn error-404-btn--ghost">
+          Sign In
+        </a>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    (function () {
+      var STATUS_COPY = {
+        400: {
+          eyebrow: 'ERROR 400 / BAD REQUEST',
+          title: 'That request couldn’t be processed.',
+          desc: 'Some required details were missing or invalid. Please go back and try again.'
+        },
+        401: {
+          eyebrow: 'ERROR 401 / UNAUTHORIZED',
+          title: 'Please sign in to continue.',
+          desc: 'Your session may have expired. Sign in again to access this page.'
+        },
+        403: {
+          eyebrow: 'ERROR 403 / ACCESS DENIED',
+          title: 'You don’t have access to this page.',
+          desc: 'Your account doesn’t currently have permission to view this resource.'
+        },
+        500: {
+          eyebrow: 'ERROR 500 / INTERNAL SERVER ERROR',
+          title: 'Something went wrong on our end.',
+          desc: 'We hit an unexpected server error while processing your request. Please try again in a moment or return to your workspace.'
+        },
+        502: {
+          eyebrow: 'ERROR 502 / BAD GATEWAY',
+          title: 'Temporary connection issue.',
+          desc: 'A downstream service didn’t respond in time. Please try again shortly.'
+        },
+        503: {
+          eyebrow: 'ERROR 503 / SERVICE UNAVAILABLE',
+          title: 'brick is temporarily unavailable.',
+          desc: 'The service is currently busy or restarting. Please try again in a few moments.'
+        }
+      };
+
+      var params = new URLSearchParams(window.location.search);
+      var rawStatus = parseInt(params.get('status') || '500', 10);
+      var code = (!isNaN(rawStatus) && rawStatus >= 400 && rawStatus <= 599) ? rawStatus : 500;
+      var copy = STATUS_COPY[code] || {
+        eyebrow: 'ERROR ' + code + ' / UNEXPECTED ERROR',
+        title: 'Something went wrong.',
+        desc: 'We hit an unexpected error while processing your request. Please try again or return to your workspace.'
+      };
+
+      var eyebrowEl = document.getElementById('error-500-eyebrow');
+      var codeEl = document.getElementById('error-500-code');
+      var headingEl = document.getElementById('error-500-heading');
+      var descEl = document.getElementById('error-500-desc');
+      if (eyebrowEl) eyebrowEl.textContent = copy.eyebrow;
+      if (codeEl) codeEl.innerHTML = code + '<span class="dot">.</span>';
+      if (headingEl) headingEl.textContent = copy.title;
+      if (descEl) descEl.textContent = copy.desc;
+      document.title = 'brick — ' + code + ' error.';
+
+      var pathEl = document.getElementById('error-500-path');
+      if (pathEl && window.location.pathname && window.location.pathname !== '/pages/error/500.html') {
+        pathEl.textContent = window.location.pathname;
+        pathEl.hidden = false;
+      }
+
+      var retryBtn = document.getElementById('btn-500-retry');
+      if (retryBtn) {
+        retryBtn.addEventListener('click', function () {
+          window.location.reload();
+        });
+      }
+
+      var backBtn = document.getElementById('btn-500-back');
+      if (backBtn) {
+        backBtn.addEventListener('click', function () {
+          if (window.history.length > 1) {
+            window.history.back();
+          } else {
+            window.location.href = '/pages/dashboard/dashboard.html';
+          }
+        });
+      }
+    })();
+  </script>
+</body>
+</html>

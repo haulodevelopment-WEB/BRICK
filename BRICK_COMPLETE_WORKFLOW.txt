@@ -1,0 +1,240 @@
+================================================================================
+BRICK — COMPLETE SYSTEM ARCHITECTURE, BUSINESS LOGIC & WORKFLOW REFERENCE
+================================================================================
+Workspace Root : d:\brick
+Tech Stack     : Java 17, Spring Boot 4.1.2, Spring Security (Session + CSRF),
+                 Spring Data JPA / Hibernate, PostgreSQL (Neon / Local) +
+                 Flyway Migrations (V1..V5), H2 (test profile),
+                 Vanilla HTML / CSS / JS Frontend (src/main/resources/static)
+Deployment     : Dockerfile (Maven 3.9 + Eclipse Temurin 21 JRE), port 8080
+================================================================================
+
+
+1. SYSTEM OVERVIEW & MULTI-TENANT ARCHITECTURE
+--------------------------------------------------------------------------------
+BRICK is a multi-tenant, hierarchy-aware organization workspace, project, task,
+daily-update, and meeting management platform. Every record is strictly scoped
+to an Organization (tenant).
+
+Organizational Hierarchy:
+  Organization (Company Workspace + Registered Address)
+    ├── Departments (Optional parent unit, Department Head, Members)
+    │     └── Teams (Team Lead, Assistant Lead, Team Members)
+    ├── Employees (Direct user accounts linked to Organization & OrgRole)
+    └── Projects (Optional Department/Team; can be assigned directly to Employees)
+          ├── Project Members & Explicit Access Grants
+          ├── Tasks (NOW / NEXT / LATER, Subtasks, Comments, Time Entries)
+          ├── Daily Updates (Progress, Blockers, Attachments, Reviews)
+          ├── Project Documents (Inline edit + Version/Edit History)
+          ├── Milestones, Decisions & Specifications
+          ├── Automatic Project Health Engine
+          └── Activity Chronicle & Audit Logs
+
+
+2. BACKEND MODULES (src/main/java/com/brick)
+--------------------------------------------------------------------------------
+  - activity     : Project activity chronicle, audit logs, comments, mentions
+  - attendance   : Attendance records & status tracking
+  - auth         : Session login/logout, /api/auth/me, first-login password change,
+                   CSRF token endpoint
+  - calendar     : Unified calendar feed (/api/calendar/data), events, Google OAuth
+                   & two-way Google Calendar sync
+  - common       : Shared exceptions (BadRequest, Forbidden, Conflict, NotFound),
+                   GlobalExceptionHandler, PasswordPolicyValidator
+  - config       : WorkspaceViewController, CustomErrorController (/error -> 404),
+                   web & async configuration
+  - dailyupdate  : Daily updates per project/user, review/clarification workflow,
+                   blocker resolution, reminders, team visibility
+  - dashboard    : Today page aggregation (hero projects, Kanban, schedule, activity)
+  - department   : Department CRUD, head assignments, member assignments & transfers
+  - dev          : Local/test-only Developer Portal (/api/dev/*, loopback-gated)
+  - employee     : Employee directory, direct employee creation, onboarding tracker,
+                   organization placement, transfers, responsibilities
+  - inbox        : Action-required inbox, follows, deadline reminders
+  - meeting      : Meetings (/api/meetings), participants, RSVP, agenda, action-item
+                   to task conversion, attachments, comments
+  - notification : User notifications, unread badge counts, mark read
+  - organization : Multi-organization membership, switching, address & legal records
+  - overview     : Executive insights & pulse metrics
+  - profile      : My Profile (/api/me/*), completion tracking, avatar upload,
+                   privacy controls, live public/token profile sharing cards
+  - project      : Projects, status lifecycle, milestones, documents + history,
+                   decisions, access grants, Automatic Project Health Engine
+  - provisioning : Company workspace registration (/api/setup/register, no OTP)
+  - search       : Global search (Ctrl+K) & saved searches
+  - security     : RBAC (OrgRole, PermissionCatalogRegistry, UserRoleAssignment,
+                   OrganizationAccessService, SecurityConfig)
+  - settings     : Workspace settings, role matrix, people & access management
+  - task         : Task CRUD, NOW/NEXT/LATER Kanban, subtasks, dependencies, history
+  - team         : Teams, Team Lead / Assistant Lead, members, team libraries
+  - user         : User accounts, password hashes, onboarding flags, user profiles
+  - workspace    : Workspace overview, scope filter (/api/workspace/scopes),
+                   Organization Data (/api/workspace/organization-directory)
+
+
+3. AUTHENTICATION, REGISTRATION & DIRECT EMPLOYEE ONBOARDING WORKFLOW
+--------------------------------------------------------------------------------
+A. Company Workspace Registration (No OTP):
+   1. User opens /pages/login-register/register/register.html.
+   2. Submits 4-step registration (Company Details -> Address & Legal -> Admin
+      Account -> Review & Create) to POST /api/setup/register.
+   3. SetupService creates Organization, OrganizationAddress, WorkspaceSetting,
+      default OrgRoles (Owner, Admin, Dept Head, Team Lead, Employee), Owner User,
+      OrganizationMembership, Employee record, and LegalAcceptance.
+   4. Email OTP verification is disabled; registration completes immediately.
+
+B. Direct Employee Creation (Replaces Legacy Invitations):
+   1. Authorized actors (Owner, Admin with Employees create/edit, or Department
+      Head for their own led departments) open "+ Create Employee" on:
+      - /pages/workspace/employees/employees.html
+      - /pages/workspace/employees/tabs/employee-invitations/invitations.html
+        (Employee Onboarding page)
+   2. Actor enters: Full Name, Work Email / Username, Temporary Password (validated
+      by PasswordPolicyValidator), Job Title, Employment Type, Organization Role,
+      and optional Primary Department / Initial Team / Reporting Manager.
+   3. POST /api/employees (EmployeeService.createEmployee) atomically creates:
+      - User (status = ACTIVE, mustChangePassword = true,
+        onboardingProfileRequired = true)
+      - UserProfile, LegalAcceptance, OrganizationMembership
+      - UserRoleAssignment via RoleManagementService
+      - Employee record linked to User + optional DepartmentMember & TeamMember
+      - Starter onboarding task
+
+C. First-Login Mandatory Password Update & Profile Completion Gate:
+   1. New employee signs in via POST /api/auth/login using their work email and
+      temporary password.
+   2. Auth.login / Auth.requireAuth detects user.mustChangePassword === true and
+      keeps/redirects the user on login.html?onboarding=password.
+   3. User submits New Password & Confirm Password (with show/hide password toggle)
+      to POST /api/auth/first-login-password.
+   4. AuthService validates password policy, updates passwordHash, sets
+      mustChangePassword = false, and returns updated UserProfileDto.
+   5. Because user.mustCompleteProfile === true, auth.js redirects to:
+      /pages/profile-page/profile.html?onboarding=1
+   6. Until all 5 required profile fields reach 100% completion (Phone number,
+      Bio, Date of birth, Address, Emergency contact), Auth.requireAuth() keeps
+      redirecting back to My Profile.
+   7. Once MyProfileService.getMyProfile() sees missingFields.isEmpty() (100%),
+      it clears user.onboardingProfileRequired = false and displays a green
+      "Profile complete (100%)! Continue to Dashboard ->" banner.
+
+D. Employee Onboarding Tracking Page:
+   - Route: /workspace/onboarding (and /workspace/invitations)
+   - API  : GET /api/employees/onboarding
+   - Displays live onboarding status for created employees:
+       * PASSWORD_PENDING  (mustChangePassword = true)
+       * PROFILE_PENDING   (mustChangePassword = false & onboardingProfileRequired = true)
+       * COMPLETED         (both flags false)
+
+E. Session Policy:
+   - server.servlet.session.timeout = -1 (persistent session; no automatic idle
+     session timeout).
+
+
+4. RBAC & ACCESS LEVELS (OrganizationAccessService)
+--------------------------------------------------------------------------------
+Standard Organization Role Hierarchy:
+  - Level 5 · OWNER           : Full organization-wide authority.
+  - Level 4 · ADMIN           : Delegated organization admin per module matrix.
+  - Level 3 · DEPARTMENT_HEAD : Manages assigned department(s), teams, employees,
+                                projects, and can create employees in their dept.
+  - Level 2 · TEAM_LEAD       : Manages assigned team(s), team tasks, projects,
+                                and reviews team daily updates.
+  - Level 1 · EMPLOYEE        : Accesses own tasks/projects/calendar/profile;
+                                granted PROJECT_CREATE permission so employees
+                                can also create projects directly.
+
+Workspace Sub-Navigation Filtering:
+  - workspace-scope-filter.js filters subnav tabs based on the caller's role &
+    capabilities (Workspace Overview, Organization Data, Employees, Departments,
+    Teams, Roles & Permissions, Team Structure, Employee Onboarding).
+
+
+5. ORGANIZATION DATA, DEPARTMENTS & TEAMS
+--------------------------------------------------------------------------------
+- Organization Data Page (/workspace/organization):
+  * API: GET /api/workspace/organization-directory (OrganizationDirectoryService)
+  * Displays company identity (Name, Legal Name, Type, Industry, Size, Website,
+    Year Established, Timezone, Status) and Registered Address & Legal details
+    (Street Address, City, State, Postal Code, Country, Business Reg No., Tax ID).
+- Departments & Teams:
+  * Departments and Teams can be created WITHOUT requiring initial employees or
+    leads (CreateTeamRequestDto.teamLeadId is optional).
+  * Employees can be assigned or transferred to existing departments/teams later.
+
+
+6. PROJECTS, HEALTH ENGINE, TASKS & DAILY UPDATES
+--------------------------------------------------------------------------------
+A. Project Creation (Team & Department Optional):
+   - Projects can be created from:
+     1) Navbar "+ Create -> Project" (UniversalCreate modal)
+     2) Projects page (/pages/projects/projects.html)
+     3) Standalone Create Project page
+   - Department and Assigned Team are OPTIONAL. Users can directly select an
+     active Employee / Project Lead and optional members.
+   - OrganizationAccessService.canAssignProjectToScope allows creation when
+     department == null && team == null if the user has PROJECTS:CREATE.
+   - UniversalCreate dispatches brick:projectCreated and refreshes the Projects
+     page automatically.
+
+B. Project Detail Tabs (/pages/projects/project-detail.html):
+   - Overview       : Inline-editable project details (Lead/Dept Head/Admin/Owner)
+                      with field-level edit history (who edited what and when).
+   - Tasks          : Project-linked tasks & status transitions.
+   - Documents      : Inline document creation & editing (no popup required) for
+                      Team Lead+ roles with full edit history.
+   - Activity       : Project activity chronicle, comments, and image URLs.
+   - Daily Updates  : Team-visible daily updates, blockers, and review actions.
+   - Access & Teams : Grant/revoke project, task, and document access.
+
+C. Automatic Project Health Engine (com.brick.project.health):
+   - Evaluates project health (ON_TRACK, AT_RISK, CRITICAL) from task overdue
+     rates, completion velocity, blockers, and deadline proximity, storing
+     snapshots, risks, and health history.
+
+
+7. CALENDAR, MEETINGS, INBOX & NOTIFICATIONS
+--------------------------------------------------------------------------------
+- Meetings created via "+ Create -> Meeting" (UniversalCreate) post to
+  POST /api/meetings with personal: true (when no attendees are selected) and
+  optional linked project, creating both a Meeting record and a synced
+  CalendarEvent record, and refreshing Calendar via brick:eventCreated.
+- Calendar Page (/pages/calendar/calendar-page/calendar.html) supports day/week/
+  month/agenda views, missed-meeting red badges, meeting detail workspace,
+  participants, agenda items convertible to tasks, and Google Calendar sync.
+- Inbox & Notifications track mentions, task assignments, meeting invites,
+  daily update clarifications, and deadline reminders.
+
+
+8. PROFILE & LIVE PROFILE SHARING
+--------------------------------------------------------------------------------
+- My Profile (/pages/profile-page/profile.html):
+  * Tracks completion % across 5 core fields (Phone, Bio, DOB, Address,
+    Emergency Contact).
+  * Avatar upload stored in workspace uploads directory and served to header/cards.
+  * Professional sections: Skills, Certifications, Education, Work Experience,
+    Languages, plus Work Summary & Login Activity.
+- Profile Sharing Studio (/profile/share):
+  * Generates customizable digital profile cards (name, role, company, experience,
+    avatar, etc.) and secure expiring share links with an audit trail.
+
+
+9. GLOBAL UI INFRASTRUCTURE & ERROR HANDLING
+--------------------------------------------------------------------------------
+- Global Loading Screen:
+  * /fragments/loader/loader.css + /fragments/loader/loader.js
+  * Auto-wired via theme.css and api.js (window.BrickLoader.show/hide/wrap).
+  * Displays animated BRICK mark on page load and internal link transitions
+    with dark/light theme support and a 4s safety auto-dismiss.
+- Custom 404 Page:
+  * /pages/error/404.html + /pages/error/404.css
+  * CustomErrorController (/error) serves JSON error payloads for /api/** calls
+    and forwards browser HTML requests to /pages/error/404.html (permitted in
+    SecurityConfig).
+- Unified Dropdown System:
+  * api.js (.brick-ui-dropdown) enhances <select> controls globally while
+    org-management.js and profile-utils.js defer cleanly to avoid duplicates.
+
+================================================================================
+END OF BRICK WORKFLOW REFERENCE
+================================================================================

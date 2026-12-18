@@ -116,6 +116,9 @@ public class SecurityConfig {
                 auth.requestMatchers(
                     "/",
                     "/index.html",
+                    "/error",
+                    "/error/**",
+                    "/pages/error/**",
                     "/pages/login-register/**",
                     "/pages/login/**",
                     "/pages/register/**",

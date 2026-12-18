@@ -7,6 +7,7 @@
     departmentId: '',
     teamId: '',
     roleId: '',
+    viewMode: localStorage.getItem('brick-onboarding-view') === 'CARDS' ? 'CARDS' : 'TABLE',
     page: 0,
     size: 20,
     items: [],
@@ -87,7 +88,8 @@
       window.InvitationSummary.render(document.getElementById('inv-summary-mount'), state.summary);
       window.InvitationTable.render(
         document.getElementById('inv-table-mount'),
-        state.items
+        state.items,
+        state.viewMode
       );
       renderPagination();
     } catch (err) {
@@ -163,6 +165,15 @@
 
     window.InvitationFilters.render(document.getElementById('inv-filters-mount'), state, state.refs, (patch) => {
       Object.assign(state, patch);
+      if (patch.viewMode && Object.keys(patch).length === 1) {
+        localStorage.setItem('brick-onboarding-view', patch.viewMode);
+        window.InvitationTable.render(
+          document.getElementById('inv-table-mount'),
+          state.items,
+          state.viewMode
+        );
+        return;
+      }
       loadInvitations();
     });
 

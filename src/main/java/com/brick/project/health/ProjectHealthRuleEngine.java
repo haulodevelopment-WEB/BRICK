@@ -17,6 +17,28 @@ public class ProjectHealthRuleEngine {
     public static final String STATUS_CANCELLED = "CANCELLED";
     public static final String STATUS_INSUFFICIENT_DATA = "INSUFFICIENT_DATA";
 
+    public double scoreScheduleRatio(double actualPct, double expectedPct) {
+        if (expectedPct <= 0.0) return 100.0;
+        double ratio = (actualPct / expectedPct) * 100.0;
+        return Math.max(0.0, Math.min(100.0, ratio));
+    }
+
+    public double scoreOverdueWeighted(double overdueWeight, double totalWeight, double daysLatePenalty) {
+        if (overdueWeight <= 0.0 || totalWeight <= 0.0) return 100.0;
+        double raw = 100.0 * (1.0 - (overdueWeight / totalWeight)) - Math.max(0.0, daysLatePenalty);
+        return Math.max(0.0, Math.min(100.0, raw));
+    }
+
+    public double scoreBlockers(int totalOpen, int criticalCount, int highCount, int mediumCount, int lowCount, double blockedTaskShare) {
+        if (totalOpen <= 0 && blockedTaskShare <= 0.0) return 100.0;
+        double penalty = (criticalCount * 50.0)
+                + (highCount * 30.0)
+                + (mediumCount * 15.0)
+                + (lowCount * 5.0)
+                + (Math.max(0.0, blockedTaskShare) * 50.0);
+        return Math.max(0.0, Math.min(100.0, 100.0 - penalty));
+    }
+
     public double scoreScheduleVariance(double variance) {
         if (variance >= 0) return 100.0;
         if (variance >= -5.0) return 90.0;
@@ -36,13 +58,7 @@ public class ProjectHealthRuleEngine {
     }
 
     public double scoreBlockers(int totalOpen, int criticalCount, int highCount, int mediumCount, int lowCount) {
-        if (totalOpen <= 0) return 100.0;
-        if (criticalCount > 0) return 0.0;
-        if (highCount > 0) return 30.0;
-        if (mediumCount > 1) return 50.0;
-        if (mediumCount == 1) return 70.0;
-        if (lowCount > 0) return 85.0;
-        return 70.0;
+        return scoreBlockers(totalOpen, criticalCount, highCount, mediumCount, lowCount, 0.0);
     }
 
     public String severityFromBlocker(BlockerSeverity severity) {

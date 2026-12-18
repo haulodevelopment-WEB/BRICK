@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>brick — 404 page not found.</title>
+  <link rel="icon" type="image/png" href="/assets/bric-icon.png">
+  <script>
+    (function () {
+      var t = localStorage.getItem('brick-theme') || 'light';
+      document.documentElement.dataset.theme = t;
+    })();
+  </script>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Inter+Tight:wght@400;500;600;700;800;900&family=Montserrat:wght@400;500;600;700;800;900&display=swap">
+  <link rel="stylesheet" href="/fragments/fonts/fonts.css?v=12">
+  <link rel="stylesheet" href="/fragments/theme/theme.css?v=15">
+  <link rel="stylesheet" href="/fragments/theme/reset.css">
+  <link rel="stylesheet" href="/pages/error/404.css?v=1">
+</head>
+<body class="error-404-body">
+  <main class="error-404-shell">
+    <header class="error-404-brand-bar">
+      <a href="/pages/dashboard/dashboard.html" class="error-404-brand">
+        <span class="error-404-mark" aria-hidden="true">
+          <span></span><span></span><span></span><span></span>
+        </span>
+        <span class="error-404-wordmark">brick<span class="dot">.</span></span>
+      </a>
+    </header>
+
+    <section class="error-404-card" aria-labelledby="error-404-heading">
+      <div class="error-404-eyebrow">ERROR 404 / PAGE NOT FOUND</div>
+      <div class="error-404-code" aria-hidden="true">404<span class="dot">.</span></div>
+      <h1 class="error-404-title" id="error-404-heading">This page doesn&rsquo;t exist.</h1>
+      <p class="error-404-desc">
+        The page you&rsquo;re looking for may have moved, been removed, or the link might be mistyped.
+      </p>
+      <div class="error-404-path" id="error-404-path" hidden></div>
+
+      <div class="error-404-actions">
+        <a href="/pages/dashboard/dashboard.html" class="error-404-btn error-404-btn--primary">
+          <span>Back to Today</span>
+          <span aria-hidden="true">&rarr;</span>
+        </a>
+        <button type="button" class="error-404-btn error-404-btn--secondary" id="btn-404-back">
+          &larr; Go Back
+        </button>
+        <a href="/pages/login-register/login/login.html" class="error-404-btn error-404-btn--ghost">
+          Sign In
+        </a>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    (function () {
+      var pathEl = document.getElementById('error-404-path');
+      if (pathEl && window.location.pathname && window.location.pathname !== '/pages/error/404.html') {
+        pathEl.textContent = window.location.pathname;
+        pathEl.hidden = false;
+      }
+      var backBtn = document.getElementById('btn-404-back');
+      if (backBtn) {
+        backBtn.addEventListener('click', function () {
+          if (window.history.length > 1) {
+            window.history.back();
+          } else {
+            window.location.href = '/pages/dashboard/dashboard.html';
+          }
+        });
+      }
+    })();
+  </script>
+</body>
+</html>

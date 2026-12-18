@@ -534,6 +534,13 @@ window.Api = Api;
     });
   }
 
+  if (!document.getElementById('brick-loader-js') && !window.BrickLoader) {
+    const loaderScript = document.createElement('script');
+    loaderScript.id = 'brick-loader-js';
+    loaderScript.src = '/fragments/loader/loader.js?v=1';
+    (document.head || document.documentElement).appendChild(loaderScript);
+  }
+
   if (document.readyState === 'loading') {
     document.addEventListener('DOMContentLoaded', startObserver);
   } else {

@@ -23,11 +23,72 @@
     }
   }
 
+  function initials(name) {
+    const parts = String(name || 'E').trim().split(/\s+/).filter(Boolean);
+    if (parts.length >= 2) return (parts[0][0] + parts[parts.length - 1][0]).toUpperCase();
+    return parts[0].slice(0, 2).toUpperCase();
+  }
+
+  function cardThemeForRole(roleLabel) {
+    const r = String(roleLabel || '').toLowerCase();
+    if (r.includes('owner')) return 'lavender';
+    if (r.includes('admin')) return 'rose';
+    if (r.includes('department') || r.includes('head')) return 'peach';
+    if (r.includes('lead')) return 'blue';
+    return 'green';
+  }
+
   window.InvitationTable = {
-    render(mountEl, items) {
+    render(mountEl, items, viewMode) {
       if (!mountEl) return;
+      mountEl.classList.toggle('inv-content-card--cards', viewMode === 'CARDS');
       if (!items || items.length === 0) {
+        mountEl.classList.remove('inv-content-card--cards');
         mountEl.innerHTML = `<div class="inv-empty-state"><strong>No employees found</strong><p style="margin:0.35rem 0 0;">Adjust your filters or click + Create Employee to add a new employee.</p></div>`;
+        return;
+      }
+
+      if (viewMode === 'CARDS') {
+        mountEl.innerHTML = `
+          <div class="org-cards-grid">
+            ${items.map((item) => {
+              const theme = cardThemeForRole(item.roleLabel);
+              const badge = onboardingBadge(item.onboardingStatus);
+              const name = item.fullName || item.email || 'Employee';
+              const profileUrl = `/workspace/employees/${encodeURIComponent(item.employeeId)}`;
+              const deptText = item.departmentName || 'Unassigned';
+              const teamText = item.teamName || 'No team';
+              const subText = `${deptText}${item.teamName ? ` · ${item.teamName}` : ''} · ${item.roleLabel || 'Employee'}`;
+              const descText = `${item.jobTitle || 'Workspace Member'} — ${item.email || ''}`;
+              return `
+                <article class="org-dir-card org-dir-card--${theme}" onclick="window.location.href='${profileUrl}'" style="cursor:pointer;">
+                  <div>
+                    <div class="org-dir-card-top">
+                      <div class="org-dir-card-icon" style="font-weight:800;font-size:0.85rem;color:#171717;">${esc(initials(name))}</div>
+                      <div class="org-dir-card-header-info">
+                        <h3 class="org-dir-card-title">${esc(name)}</h3>
+                        <p class="org-dir-card-sub">${esc(subText)}</p>
+                      </div>
+                    </div>
+                    <p class="org-dir-card-desc">${esc(descText)}</p>
+                    <div class="org-dir-card-badges">
+                      <span class="org-meta-badge ${badge.cls}">${esc(badge.label)}</span>
+                      <span class="org-meta-badge">${esc(item.accountStatus || 'ACTIVE')}</span>
+                      <span class="org-meta-badge">${esc(deptText)}</span>
+                      <span class="org-meta-badge">${esc(teamText)}</span>
+                    </div>
+                  </div>
+                  <div class="org-dir-card-bottom">
+                    <div class="org-dir-card-stats">Joined ${formatDate(item.joiningDate)}</div>
+                    <div class="org-dir-card-actions">
+                      <a href="${profileUrl}" class="org-dir-card-arrow" title="Open employee profile" onclick="event.stopPropagation();">Open profile &rarr;</a>
+                    </div>
+                  </div>
+                </article>
+              `;
+            }).join('')}
+          </div>
+        `;
         return;
       }
 

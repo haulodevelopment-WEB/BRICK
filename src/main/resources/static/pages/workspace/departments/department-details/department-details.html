@@ -1,5 +1,6 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -14,7 +15,8 @@
       }
     })();
   </script>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Inter+Tight:wght@400;500;600;700;800;900&family=Montserrat:wght@400;500;600;700;800;900&display=swap">
+  <link rel="stylesheet"
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Inter+Tight:wght@400;500;600;700;800;900&family=Montserrat:wght@400;500;600;700;800;900&display=swap">
   <link rel="stylesheet" href="/fragments/fonts/fonts.css?v=12">
   <link rel="stylesheet" href="/fragments/theme/theme.css?v=15">
   <link rel="stylesheet" href="/fragments/theme/reset.css">
@@ -24,6 +26,7 @@
   <link rel="stylesheet" href="/pages/workspace/departments/departments-page/departments.css?v=3">
   <link rel="stylesheet" href="/pages/workspace/departments/department-details/department-details.css?v=1">
 </head>
+
 <body class="dashboard-body org-page-body">
   <div class="org-master-wrapper">
     <div id="sidebar-mount" class="sidebar-mount-area"></div>
@@ -36,9 +39,11 @@
         <a href="/pages/workspace/employees/employees.html" class="org-subnav-link">Employees</a>
         <a href="/workspace/departments" class="org-subnav-link active">Departments</a>
         <a href="/workspace/teams" class="org-subnav-link">Teams</a>
-        <a href="/pages/workspace/roles-permissions/roles-permissions.html" class="org-subnav-link">Roles &amp; Permissions</a>
+        <a href="/pages/workspace/roles-permissions/roles-permissions.html" class="org-subnav-link">Roles &amp;
+          Permissions</a>
         <a href="/pages/workspace/employees/employees.html#structure" class="org-subnav-link">Team Structure</a>
-        <a href="/pages/workspace/employees/tabs/employee-invitations/invitations.html" class="org-subnav-link">Employee Onboarding</a>
+        <a href="/pages/workspace/employees/tabs/employee-invitations/invitations.html" class="org-subnav-link">Employee
+          Onboarding</a>
       </nav>
 
       <main class="org-content">
@@ -107,7 +112,8 @@
           <div class="org-two-col">
             <div class="org-card">
               <h2 class="org-card-title">Department Summary &amp; Leadership</h2>
-              <p id="ov-full-desc" style="font-size:13.5px; line-height:1.55; color:var(--dash-text-body); margin:0;"></p>
+              <p id="ov-full-desc" style="font-size:13.5px; line-height:1.55; color:var(--dash-text-body); margin:0;">
+              </p>
               <div class="org-meta-grid">
                 <div class="org-meta-box">
                   <div class="org-meta-lbl">Department Head</div>
@@ -143,12 +149,17 @@
         <section class="org-tab-pane" id="pane-teams">
           <div class="org-toolbar">
             <div class="org-search-wrap">
-              <svg class="org-search-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+              <svg class="org-search-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                stroke-width="2">
+                <circle cx="11" cy="11" r="8" />
+                <line x1="21" y1="21" x2="16.65" y2="16.65" />
+              </svg>
               <input type="search" id="dd-team-search" class="org-input" placeholder="Search department teams...">
             </div>
             <div class="org-filter-group">
               <div class="org-view-toggle" role="group" aria-label="Department teams view mode">
-                <button type="button" class="org-view-btn active" id="dd-teams-btn-cards" data-view="cards">Cards</button>
+                <button type="button" class="org-view-btn active" id="dd-teams-btn-cards"
+                  data-view="cards">Cards</button>
                 <button type="button" class="org-view-btn" id="dd-teams-btn-table" data-view="table">Table</button>
               </div>
               <select id="dd-team-status" class="org-select">
@@ -187,12 +198,18 @@
         <section class="org-tab-pane" id="pane-people">
           <div class="org-toolbar">
             <div class="org-search-wrap">
-              <svg class="org-search-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
-              <input type="search" id="dd-people-search" class="org-input" placeholder="Search members by name, email, or title...">
+              <svg class="org-search-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                stroke-width="2">
+                <circle cx="11" cy="11" r="8" />
+                <line x1="21" y1="21" x2="16.65" y2="16.65" />
+              </svg>
+              <input type="search" id="dd-people-search" class="org-input"
+                placeholder="Search members by name, email, or title...">
             </div>
             <div class="org-filter-group">
               <div class="org-view-toggle" role="group" aria-label="Department people view mode">
-                <button type="button" class="org-view-btn active" id="dd-people-btn-cards" data-view="cards">Cards</button>
+                <button type="button" class="org-view-btn active" id="dd-people-btn-cards"
+                  data-view="cards">Cards</button>
                 <button type="button" class="org-view-btn" id="dd-people-btn-table" data-view="table">Table</button>
               </div>
               <select id="dd-people-team-filter" class="org-select" aria-label="Filter by team">
@@ -203,7 +220,8 @@
                 <option value="ACTIVE">Active</option>
                 <option value="REMOVED">Removed</option>
               </select>
-              <button type="button" class="org-btn-primary org-hidden" id="btn-dd-add-members">+ Assign Employees</button>
+              <button type="button" class="org-btn-primary org-hidden" id="btn-dd-add-members">+ Assign
+                Employees</button>
             </div>
           </div>
           <div class="org-cards-grid" id="dd-people-cards"></div>
@@ -235,12 +253,18 @@
         <section class="org-tab-pane" id="pane-projects">
           <div class="org-toolbar">
             <div class="org-search-wrap">
-              <svg class="org-search-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
-              <input type="search" id="dd-projects-search" class="org-input" placeholder="Search department projects...">
+              <svg class="org-search-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                stroke-width="2">
+                <circle cx="11" cy="11" r="8" />
+                <line x1="21" y1="21" x2="16.65" y2="16.65" />
+              </svg>
+              <input type="search" id="dd-projects-search" class="org-input"
+                placeholder="Search department projects...">
             </div>
             <div class="org-filter-group">
               <div class="org-view-toggle" role="group" aria-label="Department projects view mode">
-                <button type="button" class="org-view-btn active" id="dd-projects-btn-cards" data-view="cards">Cards</button>
+                <button type="button" class="org-view-btn active" id="dd-projects-btn-cards"
+                  data-view="cards">Cards</button>
                 <button type="button" class="org-view-btn" id="dd-projects-btn-table" data-view="table">Table</button>
               </div>
               <select id="dd-projects-status-filter" class="org-select" aria-label="Filter projects by status">
@@ -288,12 +312,15 @@
         <!-- TAB 6: Settings -->
         <section class="org-tab-pane" id="pane-settings">
           <div class="org-card">
-            <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:12px; flex-wrap:wrap; margin-bottom:14px;">
+            <div
+              style="display:flex; justify-content:space-between; align-items:flex-start; gap:12px; flex-wrap:wrap; margin-bottom:14px;">
               <div>
                 <h2 class="org-card-title">Department Configuration &amp; Lifecycle</h2>
-                <p class="org-subtitle" style="margin:2px 0 0;">Manage department metadata, leadership, team creation rules, and visibility.</p>
+                <p class="org-subtitle" style="margin:2px 0 0;">Manage department metadata, leadership, team creation
+                  rules, and visibility.</p>
               </div>
-              <button type="button" class="org-btn-danger org-hidden" id="btn-settings-archive-dept">Archive Department</button>
+              <button type="button" class="org-btn-danger org-hidden" id="btn-settings-archive-dept">Archive
+                Department</button>
             </div>
             <form id="dd-settings-form" style="display:flex; flex-direction:column; gap:14px;">
               <div class="org-form-grid-2">
@@ -313,11 +340,15 @@
               <div class="org-form-grid-2">
                 <div class="org-field">
                   <label class="org-label" for="ds-head">Department Head</label>
-                  <select id="ds-head" class="org-select"><option value="">Unassigned</option></select>
+                  <select id="ds-head" class="org-select">
+                    <option value="">Unassigned</option>
+                  </select>
                 </div>
                 <div class="org-field">
                   <label class="org-label" for="ds-assistant">Assistant Department Head</label>
-                  <select id="ds-assistant" class="org-select"><option value="">None</option></select>
+                  <select id="ds-assistant" class="org-select">
+                    <option value="">None</option>
+                  </select>
                 </div>
               </div>
               <div class="org-form-grid-2">
@@ -337,7 +368,8 @@
               </div>
               <div id="ds-error" class="org-error-banner org-hidden"></div>
               <div class="org-header-actions">
-                <button type="submit" class="org-btn-primary" id="btn-save-dept-settings">Save Department Settings</button>
+                <button type="submit" class="org-btn-primary" id="btn-save-dept-settings">Save Department
+                  Settings</button>
               </div>
             </form>
           </div>
@@ -378,15 +410,21 @@
           <div class="org-form-grid-3">
             <div class="org-field">
               <label class="org-label" for="ed-head">Department Head</label>
-              <select id="ed-head" class="org-select"><option value="">Unassigned</option></select>
+              <select id="ed-head" class="org-select">
+                <option value="">Unassigned</option>
+              </select>
             </div>
             <div class="org-field">
               <label class="org-label" for="ed-assistant">Assistant Head</label>
-              <select id="ed-assistant" class="org-select"><option value="">None</option></select>
+              <select id="ed-assistant" class="org-select">
+                <option value="">None</option>
+              </select>
             </div>
             <div class="org-field">
               <label class="org-label" for="ed-manager">Reporting Manager</label>
-              <select id="ed-manager" class="org-select"><option value="">None</option></select>
+              <select id="ed-manager" class="org-select">
+                <option value="">None</option>
+              </select>
             </div>
           </div>
           <div class="org-field">
@@ -424,7 +462,11 @@
       <form id="dd-create-team-form" class="org-modal-form" novalidate>
         <div class="org-modal-body">
           <div class="org-modal-section">
-            <div class="org-sec-header"><span class="org-sec-num">01</span><div><h3 class="org-sec-title">Team Identity</h3></div></div>
+            <div class="org-sec-header"><span class="org-sec-num">01</span>
+              <div>
+                <h3 class="org-sec-title">Team Identity</h3>
+              </div>
+            </div>
             <div class="org-form-grid-split">
               <div class="org-field">
                 <label class="org-label" for="ct-name">Team Name <span class="org-req">*</span></label>
@@ -437,7 +479,8 @@
             </div>
             <div class="org-field">
               <label class="org-label" for="ct-desc">Team Description <span class="org-req">*</span></label>
-              <textarea id="ct-desc" class="org-textarea" placeholder="Describe the team's mission and deliverables..." required></textarea>
+              <textarea id="ct-desc" class="org-textarea" placeholder="Describe the team's mission and deliverables..."
+                required></textarea>
             </div>
             <div class="org-form-grid-2">
               <div class="org-field">
@@ -455,7 +498,11 @@
           </div>
 
           <div class="org-modal-section">
-            <div class="org-sec-header"><span class="org-sec-num">02</span><div><h3 class="org-sec-title">Leadership &amp; Initial Members</h3></div></div>
+            <div class="org-sec-header"><span class="org-sec-num">02</span>
+              <div>
+                <h3 class="org-sec-title">Leadership &amp; Initial Members</h3>
+              </div>
+            </div>
             <div class="org-form-grid-2">
               <div class="org-field">
                 <label class="org-label" for="ct-lead">Team Lead</label>
@@ -463,7 +510,9 @@
               </div>
               <div class="org-field">
                 <label class="org-label" for="ct-assistant">Assistant Lead</label>
-                <select id="ct-assistant" class="org-select"><option value="">None (optional)</option></select>
+                <select id="ct-assistant" class="org-select">
+                  <option value="">None (optional)</option>
+                </select>
               </div>
             </div>
             <div class="org-field">
@@ -497,7 +546,8 @@
         <div class="org-modal-body">
           <div class="org-field">
             <label class="org-label" for="am-role">Department Role / Responsibility</label>
-            <input type="text" id="am-role" class="org-input" placeholder="e.g. Senior Engineer or Member" value="Member">
+            <input type="text" id="am-role" class="org-input" placeholder="e.g. Senior Engineer or Member"
+              value="Member">
           </div>
           <div class="org-field">
             <label class="org-label">Select Organization Employees</label>
@@ -598,7 +648,8 @@
         <p id="drm-intro" style="font-size:13.5px; line-height:1.5; margin-top:0;"></p>
         <div id="drm-blocking" class="org-error-banner org-hidden"></div>
         <div id="drm-impact-box" class="org-warning-banner" style="font-size:12.5px; line-height:1.5;"></div>
-        <label id="drm-teams-opt" style="display:flex; align-items:center; gap:8px; margin-top:10px; font-size:13px; font-weight:600;">
+        <label id="drm-teams-opt"
+          style="display:flex; align-items:center; gap:8px; margin-top:10px; font-size:13px; font-weight:600;">
           <input type="checkbox" id="drm-remove-teams" checked>
           <span>Also remove employee from this department's teams</span>
         </label>
@@ -619,6 +670,8 @@
   <script src="/fragments/sidebar/sidebar.js?v=17"></script>
   <script src="/fragments/navbar/navbar.js?v=17"></script>
   <script src="/shared/js/org-management.js?v=7"></script>
+  <script src="/pages/workspace/components/workspace-scope-filter.js?v=7"></script>
   <script src="/pages/workspace/departments/department-details/department-details.js?v=5"></script>
 </body>
+
 </html>
