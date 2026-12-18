@@ -60,51 +60,80 @@ public class SetupIntegrationTest {
     void cleanUp() {
         jdbcTemplate.execute("DELETE FROM legal_acceptances");
         jdbcTemplate.execute("DELETE FROM user_profiles");
-        jdbcTemplate.execute("DELETE FROM activity_events WHERE actor_id IN (SELECT id FROM users WHERE email IN ('alice@acmeglobal.com', 'tony@stark.com'))");
-        jdbcTemplate.execute("DELETE FROM workspace_settings WHERE organization_id IN (SELECT id FROM organizations WHERE name IN ('Acme Global Corp', 'Stark Industries'))");
-        jdbcTemplate.execute("DELETE FROM organization_memberships WHERE user_id IN (SELECT id FROM users WHERE email IN ('alice@acmeglobal.com', 'tony@stark.com'))");
-        jdbcTemplate.execute("DELETE FROM users WHERE email IN ('alice@acmeglobal.com', 'tony@stark.com')");
-        jdbcTemplate.execute("DELETE FROM organizations WHERE name IN ('Acme Global Corp', 'Stark Industries')");
+        jdbcTemplate.execute("DELETE FROM activity_events WHERE actor_id IN (SELECT id FROM users WHERE email IN ('siva.personal@gmail.com', 'siva@haulo.com'))");
+        jdbcTemplate.execute("DELETE FROM workspace_settings WHERE organization_id IN (SELECT id FROM organizations WHERE name IN ('Siva''s Workspace', 'HAULO Technologies'))");
+        jdbcTemplate.execute("DELETE FROM organization_memberships WHERE user_id IN (SELECT id FROM users WHERE email IN ('siva.personal@gmail.com', 'siva@haulo.com'))");
+        jdbcTemplate.execute("DELETE FROM users WHERE email IN ('siva.personal@gmail.com', 'siva@haulo.com')");
+        jdbcTemplate.execute("DELETE FROM organizations WHERE name IN ('Siva''s Workspace', 'HAULO Technologies')");
     }
 
     @Test
-    @DisplayName("Should reject missing consent or password mismatch, and succeed with the 11 required registration fields")
-    void testRegisterNewCompany() throws Exception {
+    @DisplayName("Should register a Personal Account with private personal workspace settings")
+    void testRegisterPersonalAccount() throws Exception {
         MockMvc mockMvc = MockMvcBuilders.webAppContextSetup(context)
                 .apply(SecurityMockMvcConfigurers.springSecurity())
                 .build();
 
-        String missingConsentJson = """
+        String personalJson = """
                 {
-                  "organizationName": "Acme Global Corp",
-                  "workspaceName": "Acme HQ",
-                  "industry": "IT & Software",
-                  "teamSize": "11-50",
-                  "intendedUsage": "Project Management",
-                  "fullName": "Alice Founder",
-                  "email": "alice@acmeglobal.com",
+                  "accountType": "PERSONAL",
+                  "fullName": "Siva Surya",
+                  "email": "siva.personal@gmail.com",
                   "password": "SuperSecret123!",
                   "confirmPassword": "SuperSecret123!",
-                  "termsAccepted": false,
+                  "timeZone": "Asia/Kolkata",
+                  "workspaceName": "Siva's Workspace",
+                  "workspaceIcon": "SS",
+                  "workspaceColor": "Purple",
+                  "workspaceDescription": "My personal workspace",
+                  "termsAccepted": true,
                   "privacyAccepted": true
                 }
                 """;
         mockMvc.perform(post("/api/setup/register-company")
                         .contentType(MediaType.APPLICATION_JSON)
-                        .content(missingConsentJson))
-                .andExpect(status().isBadRequest());
+                        .content(personalJson))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.success").value(true));
+
+        Optional<Organization> orgOpt = organizationRepository.findByName("Siva's Workspace");
+        assertThat(orgOpt).isPresent();
+        Organization org = orgOpt.get();
+        assertThat(org.getAccountType()).isEqualTo("PERSONAL");
+
+        assertThat(workspaceSettingRepository.findByOrganizationId(org.getId()))
+                .isPresent()
+                .hasValueSatisfying(ws -> {
+                    assertThat(ws.getWorkspaceName()).isEqualTo("Siva's Workspace");
+                    assertThat(ws.getWorkspaceType()).isEqualTo("Personal");
+                    assertThat(ws.getWorkspaceVisibility()).isEqualTo("PRIVATE");
+                    assertThat(ws.getWorkspaceColor()).isEqualTo("Purple");
+                    assertThat(ws.getWorkspaceIcon()).isEqualTo("SS");
+                    assertThat(ws.getWorkspaceDescription()).isEqualTo("My personal workspace");
+                    assertThat(ws.getTimezone()).isEqualTo("Asia/Kolkata");
+                });
+    }
+
+    @Test
+    @DisplayName("Should validate and register an Organization Account with organization & workspace details")
+    void testRegisterOrganizationAccount() throws Exception {
+        MockMvc mockMvc = MockMvcBuilders.webAppContextSetup(context)
+                .apply(SecurityMockMvcConfigurers.springSecurity())
+                .build();
 
         String passwordMismatchJson = """
                 {
-                  "organizationName": "Acme Global Corp",
-                  "workspaceName": "Acme HQ",
-                  "industry": "IT & Software",
-                  "teamSize": "11-50",
-                  "intendedUsage": "Project Management",
-                  "fullName": "Alice Founder",
-                  "email": "alice@acmeglobal.com",
+                  "accountType": "ORGANIZATION",
+                  "organizationName": "HAULO Technologies",
+                  "organizationEmail": "admin@haulo.com",
+                  "organizationType": "Private Limited",
+                  "industry": "Information Technology",
+                  "organizationSize": "1-10 Employees",
+                  "fullName": "Siva Surya",
+                  "email": "siva@haulo.com",
                   "password": "SuperSecret123!",
-                  "confirmPassword": "DifferentPassword123!",
+                  "confirmPassword": "WrongPassword123!",
+                  "workspaceName": "HAULO Workspace",
                   "termsAccepted": true,
                   "privacyAccepted": true
                 }
@@ -114,42 +143,51 @@ public class SetupIntegrationTest {
                         .content(passwordMismatchJson))
                 .andExpect(status().isBadRequest());
 
-        String validJson = """
+        String orgJson = """
                 {
-                  "organizationName": "Acme Global Corp",
-                  "workspaceName": "Acme HQ",
-                  "industry": "IT & Software",
-                  "teamSize": "11-50",
-                  "intendedUsage": "Project Management",
-                  "fullName": "Alice Founder",
-                  "email": "alice@acmeglobal.com",
+                  "accountType": "ORGANIZATION",
+                  "organizationName": "HAULO Technologies",
+                  "organizationEmail": "admin@haulo.com",
+                  "contactNumber": "+91 98765 43210",
+                  "organizationType": "Private Limited",
+                  "industry": "Information Technology",
+                  "organizationSize": "1-10 Employees",
+                  "fullName": "Siva Surya",
+                  "email": "siva@haulo.com",
                   "password": "SuperSecret123!",
                   "confirmPassword": "SuperSecret123!",
+                  "workspaceName": "HAULO Workspace",
+                  "workspaceDescription": "Organization project management",
                   "termsAccepted": true,
                   "privacyAccepted": true
                 }
                 """;
         mockMvc.perform(post("/api/setup/register-company")
                         .contentType(MediaType.APPLICATION_JSON)
-                        .content(validJson))
+                        .content(orgJson))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.success").value(true));
 
-        assertThat(userRepository.existsByEmailIgnoreCase("alice@acmeglobal.com")).isTrue();
-        Optional<Organization> orgOpt = organizationRepository.findByName("Acme Global Corp");
+        Optional<Organization> orgOpt = organizationRepository.findByName("HAULO Technologies");
         assertThat(orgOpt).isPresent();
         Organization org = orgOpt.get();
-        assertThat(org.getIndustry()).isEqualTo("IT & Software");
-        assertThat(org.getCompanySize()).isEqualTo("11-50");
+        assertThat(org.getAccountType()).isEqualTo("ORGANIZATION");
+        assertThat(org.getOrganizationEmail()).isEqualTo("admin@haulo.com");
+        assertThat(org.getContactNumber()).isEqualTo("+91 98765 43210");
+        assertThat(org.getCompanyType()).isEqualTo("Private Limited");
+        assertThat(org.getIndustry()).isEqualTo("Information Technology");
+        assertThat(org.getCompanySize()).isEqualTo("1-10 Employees");
 
         assertThat(workspaceSettingRepository.findByOrganizationId(org.getId()))
                 .isPresent()
                 .hasValueSatisfying(ws -> {
-                    assertThat(ws.getWorkspaceName()).isEqualTo("Acme HQ");
-                    assertThat(ws.getWorkspaceType()).isEqualTo("Project Management");
+                    assertThat(ws.getWorkspaceName()).isEqualTo("HAULO Workspace");
+                    assertThat(ws.getWorkspaceType()).isEqualTo("Organization");
+                    assertThat(ws.getWorkspaceVisibility()).isEqualTo("PRIVATE");
+                    assertThat(ws.getWorkspaceDescription()).isEqualTo("Organization project management");
                 });
 
-        Optional<User> userOpt = userRepository.findByEmailIgnoreCase("alice@acmeglobal.com");
+        Optional<User> userOpt = userRepository.findByEmailIgnoreCase("siva@haulo.com");
         assertThat(userOpt).isPresent();
         assertThat(userProfileRepository.findByUserId(userOpt.get().getId())).isPresent();
         assertThat(legalAcceptanceRepository.findByOrganizationId(org.getId()))

@@ -48,6 +48,16 @@ public class Organization {
     @Column(name = "logo_url", columnDefinition = "TEXT")
     private String logoUrl;
 
+    @Column(name = "account_type", nullable = false, length = 30)
+    @Builder.Default
+    private String accountType = "ORGANIZATION";
+
+    @Column(name = "organization_email", length = 255)
+    private String organizationEmail;
+
+    @Column(name = "contact_number", length = 50)
+    private String contactNumber;
+
     @Enumerated(EnumType.STRING)
     @Column(name = "status", nullable = false, length = 30)
     @Builder.Default

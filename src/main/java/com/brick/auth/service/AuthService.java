@@ -99,6 +99,7 @@ public class AuthService {
                     .status(userDetails.getStatus())
                     .activeOrganizationId(userDetails.getActiveOrganizationId())
                     .activeOrganizationName(userDetails.getActiveOrganizationName())
+                    .accountType(activeOrg != null && activeOrg.getAccountType() != null ? activeOrg.getAccountType() : "ORGANIZATION")
                     .role(userDetails.getActiveRole())
                     .accessLevelCode(resolvedLevel.code())
                     .accessLevelName(resolvedLevel.name())
@@ -146,6 +147,9 @@ public class AuthService {
 
         ResolvedIdentity identity = resolveUserIdentity(user.getId(), userDetails.getActiveOrganizationId());
         ResolvedAccessLevel resolvedLevel = resolveAccessLevelForUser(userDetails.getActiveOrganizationId(), user.getId(), user.isPlatformAdmin());
+        Organization activeOrg = userDetails.getActiveOrganizationId() != null
+                ? organizationRepository.findById(userDetails.getActiveOrganizationId()).orElse(null)
+                : null;
 
         return UserProfileDto.builder()
                 .id(user.getId())
@@ -154,6 +158,7 @@ public class AuthService {
                 .status(user.getStatus())
                 .activeOrganizationId(userDetails.getActiveOrganizationId())
                 .activeOrganizationName(userDetails.getActiveOrganizationName())
+                .accountType(activeOrg != null && activeOrg.getAccountType() != null ? activeOrg.getAccountType() : "ORGANIZATION")
                 .role(userDetails.getActiveRole())
                 .accessLevelCode(resolvedLevel.code())
                 .accessLevelName(resolvedLevel.name())

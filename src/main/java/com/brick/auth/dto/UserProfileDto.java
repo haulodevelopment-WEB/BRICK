@@ -20,6 +20,7 @@ public class UserProfileDto {
     private UserStatus status;
     private UUID activeOrganizationId;
     private String activeOrganizationName;
+    private String accountType;
     private MembershipRole role;
     private String accessLevelCode;
     private String accessLevelName;

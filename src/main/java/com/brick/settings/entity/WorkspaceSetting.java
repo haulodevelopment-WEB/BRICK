@@ -47,6 +47,20 @@ public class WorkspaceSetting {
     @Builder.Default
     private String logoInitials = "AC";
 
+    @Column(name = "workspace_icon", columnDefinition = "TEXT")
+    private String workspaceIcon;
+
+    @Column(name = "workspace_color", nullable = false, length = 32)
+    @Builder.Default
+    private String workspaceColor = "Purple";
+
+    @Column(name = "workspace_description", length = 500)
+    private String workspaceDescription;
+
+    @Column(name = "workspace_visibility", nullable = false, length = 30)
+    @Builder.Default
+    private String workspaceVisibility = "PRIVATE";
+
     @Column(name = "timezone", nullable = false, length = 100)
     @Builder.Default
     private String timezone = "Asia/Kolkata (GMT+5:30)";

@@ -29,6 +29,8 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.util.Locale;
+
 @Slf4j
 @Service
 @RequiredArgsConstructor
@@ -81,11 +83,13 @@ public class SetupService implements CommandLineRunner {
     @Transactional
     public void registerNewCompany(SetupRequest request) {
         RegisterRequestDto dto = RegisterRequestDto.builder()
+                .accountType("ORGANIZATION")
                 .organizationName(request.getOrganizationName())
+                .organizationEmail(request.getAdminEmail())
+                .organizationType("Private Limited")
+                .industry("Information Technology")
+                .organizationSize("1-10 Employees")
                 .workspaceName(request.getOrganizationName())
-                .industry("IT & Software")
-                .teamSize("1–5 employees")
-                .intendedUsage("Project Management")
                 .fullName(request.getAdminName())
                 .email(request.getAdminEmail())
                 .password(request.getAdminPassword())
@@ -109,20 +113,57 @@ public class SetupService implements CommandLineRunner {
 
         PasswordPolicyValidator.validate(request.getPassword());
 
-        String normalizedEmail = request.getEmail().trim().toLowerCase();
+        String normalizedAccountType = "PERSONAL".equalsIgnoreCase(request.getAccountType())
+                ? "PERSONAL"
+                : "ORGANIZATION";
+        boolean isPersonal = "PERSONAL".equals(normalizedAccountType);
+
+        String wsName = request.getWorkspaceName().trim();
+        String orgName;
+        if (isPersonal) {
+            orgName = wsName;
+            if (request.getWorkspaceColor() == null || request.getWorkspaceColor().isBlank()) {
+                throw new BadRequestException("Workspace color is required for a personal workspace");
+            }
+        } else {
+            if (request.getOrganizationName() == null || request.getOrganizationName().trim().length() < 2) {
+                throw new BadRequestException("Organization name is required");
+            }
+            if (request.getOrganizationEmail() == null || request.getOrganizationEmail().isBlank()) {
+                throw new BadRequestException("Organization email is required");
+            }
+            if (request.getOrganizationType() == null || request.getOrganizationType().isBlank()) {
+                throw new BadRequestException("Organization type is required");
+            }
+            if (request.getIndustry() == null || request.getIndustry().isBlank()) {
+                throw new BadRequestException("Industry is required");
+            }
+            if (request.getOrganizationSize() == null || request.getOrganizationSize().isBlank()) {
+                throw new BadRequestException("Organization size is required");
+            }
+            orgName = request.getOrganizationName().trim();
+        }
+
+        String normalizedEmail = request.getEmail().trim().toLowerCase(Locale.ROOT);
         if (userRepository.existsByEmailIgnoreCase(normalizedEmail)) {
             throw new ConflictException("An account with email '" + normalizedEmail + "' already exists. Please sign in or use another email.");
         }
 
-        String orgName = request.getOrganizationName().trim();
-        String wsName = request.getWorkspaceName().trim();
+        String sanitizedProfilePic = sanitizeAndValidateImageReference(request.getProfilePicture(), "Profile picture");
+        String sanitizedOrgLogo = sanitizeAndValidateImageReference(request.getOrganizationLogo(), "Organization logo");
+        String sanitizedWsIcon = sanitizeAndValidateIconOrImage(request.getWorkspaceIcon(), "Workspace icon");
 
-        // 1. Create Organization
+        // 1. Create Organization (Personal container or Organization entity)
         Organization organization = Organization.builder()
                 .name(orgName)
                 .legalName(orgName)
-                .industry(request.getIndustry().trim())
-                .companySize(request.getTeamSize().trim())
+                .accountType(normalizedAccountType)
+                .organizationEmail(isPersonal ? normalizedEmail : request.getOrganizationEmail().trim().toLowerCase(Locale.ROOT))
+                .contactNumber(isPersonal ? null : trimOrNull(request.getContactNumber()))
+                .companyType(isPersonal ? "Personal" : request.getOrganizationType().trim())
+                .industry(isPersonal ? "Personal Productivity" : request.getIndustry().trim())
+                .companySize(isPersonal ? "1" : request.getOrganizationSize().trim())
+                .logoUrl(sanitizedOrgLogo)
                 .status(OrganizationStatus.ACTIVE)
                 .build();
         organization = organizationRepository.save(organization);
@@ -143,6 +184,7 @@ public class SetupService implements CommandLineRunner {
         // 3. Create User Profile
         UserProfile userProfile = UserProfile.builder()
                 .user(ownerUser)
+                .avatarUrl(sanitizedProfilePic)
                 .build();
         userProfileRepository.save(userProfile);
 
@@ -157,23 +199,34 @@ public class SetupService implements CommandLineRunner {
         roleManagementService.ensureStandardRolesSeeded(organization, ownerUser);
 
         // 5. Create Workspace Setting
-        String slug = wsName.toLowerCase().replaceAll("[^a-z0-9]", "");
+        String slug = wsName.toLowerCase(Locale.ROOT).replaceAll("[^a-z0-9]", "");
         if (slug.isEmpty()) {
             slug = "workspace";
         }
-        String initials = wsName.replaceAll("\\s+", "").toUpperCase();
+        String initials = wsName.replaceAll("\\s+", "").toUpperCase(Locale.ROOT);
         initials = initials.substring(0, Math.min(2, initials.length()));
         if (initials.isEmpty()) {
             initials = "WS";
         }
 
+        String resolvedTimezone = (request.getTimeZone() != null && !request.getTimeZone().isBlank())
+                ? request.getTimeZone().trim()
+                : "Asia/Kolkata";
+        String resolvedColor = (request.getWorkspaceColor() != null && !request.getWorkspaceColor().isBlank())
+                ? request.getWorkspaceColor().trim()
+                : "Purple";
+
         WorkspaceSetting workspaceSetting = WorkspaceSetting.builder()
                 .organization(organization)
                 .workspaceName(wsName)
-                .workspaceType(request.getIntendedUsage().trim())
+                .workspaceType(isPersonal ? "Personal" : "Organization")
+                .workspaceVisibility("PRIVATE")
+                .workspaceIcon(sanitizedWsIcon != null ? sanitizedWsIcon : (sanitizedOrgLogo != null ? sanitizedOrgLogo : initials))
+                .workspaceColor(resolvedColor)
+                .workspaceDescription(trimOrNull(request.getWorkspaceDescription()))
                 .workspaceUrl(slug + ".brick.app")
                 .logoInitials(initials)
-                .timezone("UTC")
+                .timezone(resolvedTimezone)
                 .language("English")
                 .weekStartsOn("Monday")
                 .build();
@@ -198,12 +251,60 @@ public class SetupService implements CommandLineRunner {
                 ActivityEventType.WORKSPACE_PROVISIONED,
                 "ORGANIZATION",
                 organization.getId(),
-                "Company Registered",
-                "Workspace '" + wsName + "' for '" + orgName + "' registered with Owner " + ownerUser.getFullName()
+                isPersonal ? "Personal Workspace Created" : "Organization Registered",
+                (isPersonal ? "Personal workspace '" : "Organization workspace '") + wsName + "' created with Owner " + ownerUser.getFullName()
         );
 
-        log.info("Registered organization '{}' / workspace '{}' with Owner '{}' successfully.",
-                orgName, wsName, normalizedEmail);
+        log.info("Registered {} account (org='{}', workspace='{}', owner='{}') successfully.",
+                normalizedAccountType, orgName, wsName, normalizedEmail);
+    }
+
+    private String trimOrNull(String val) {
+        if (val == null || val.isBlank()) return null;
+        return val.trim();
+    }
+
+    private String sanitizeAndValidateIconOrImage(String raw, String fieldLabel) {
+        if (raw == null || raw.isBlank()) {
+            return null;
+        }
+        String trimmed = raw.trim();
+        if (trimmed.length() <= 16 && !trimmed.contains("<") && !trimmed.contains(">")) {
+            return trimmed;
+        }
+        return sanitizeAndValidateImageReference(trimmed, fieldLabel);
+    }
+
+    private String sanitizeAndValidateImageReference(String raw, String fieldLabel) {
+        if (raw == null || raw.isBlank()) {
+            return null;
+        }
+        String trimmed = raw.trim();
+        String lower = trimmed.toLowerCase(Locale.ROOT);
+        if (lower.startsWith("http://") || lower.startsWith("https://") || lower.startsWith("/uploads/")) {
+            if (trimmed.length() > 2048) {
+                throw new BadRequestException(fieldLabel + " URL is too long.");
+            }
+            return trimmed;
+        }
+        if (lower.startsWith("data:image/")) {
+            if (lower.startsWith("data:image/svg+xml")) {
+                throw new BadRequestException(fieldLabel + " SVG images are not permitted. Please upload PNG, JPEG, WEBP, or GIF.");
+            }
+            boolean validRaster = lower.startsWith("data:image/png;base64,")
+                    || lower.startsWith("data:image/jpeg;base64,")
+                    || lower.startsWith("data:image/jpg;base64,")
+                    || lower.startsWith("data:image/webp;base64,")
+                    || lower.startsWith("data:image/gif;base64,");
+            if (!validRaster) {
+                throw new BadRequestException(fieldLabel + " must be a valid PNG, JPEG, WEBP, or GIF image.");
+            }
+            if (trimmed.length() > 3_000_000) {
+                throw new BadRequestException(fieldLabel + " exceeds the 2MB image size limit.");
+            }
+            return trimmed;
+        }
+        throw new BadRequestException(fieldLabel + " contains an unsupported image reference.");
     }
 
     @Override

@@ -1,0 +1,10 @@
+ALTER TABLE organizations
+    ADD COLUMN IF NOT EXISTS account_type VARCHAR(30) NOT NULL DEFAULT 'ORGANIZATION',
+    ADD COLUMN IF NOT EXISTS organization_email VARCHAR(255),
+    ADD COLUMN IF NOT EXISTS contact_number VARCHAR(50);
+
+ALTER TABLE workspace_settings
+    ADD COLUMN IF NOT EXISTS workspace_icon TEXT,
+    ADD COLUMN IF NOT EXISTS workspace_color VARCHAR(32) NOT NULL DEFAULT 'Purple',
+    ADD COLUMN IF NOT EXISTS workspace_description VARCHAR(500),
+    ADD COLUMN IF NOT EXISTS workspace_visibility VARCHAR(30) NOT NULL DEFAULT 'PRIVATE';
