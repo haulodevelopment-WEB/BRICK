@@ -54,8 +54,6 @@ server:
 brick:
   dev-portal:
     enabled: false
-  setup:
-    require-otp: ${SETUP_REQUIRE_OTP:false}
   calendar:
     google:
       client-id: ${GOOGLE_CALENDAR_CLIENT_ID:}
