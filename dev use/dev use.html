@@ -1,0 +1,1205 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="black-and-white">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Brick — Developer Reference Portal</title>
+  <link rel="icon" type="image/png" href="/assets/bric-icon.png" data-company="icon">
+
+  <!-- Early Theme Bootstrapper -->
+  <script>
+    (function () {
+      var t = localStorage.getItem('brick-theme') || 'black-and-white';
+      document.documentElement.dataset.theme = t;
+    })();
+  </script>
+
+  <!-- Central Design System and Fonts -->
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:ital,wght@0,300;0,400;0,500;0,600;0,700;0,800;0,900;1,400;1,600;1,700&amp;display=swap">
+  <link rel="stylesheet" href="/fragments/fonts/fonts.css">
+  <link rel="stylesheet" href="/fragments/theme/theme.css">
+  <link rel="stylesheet" href="/fragments/utilities/utilities.css">
+  <link rel="stylesheet" href="dev use.css">
+  <script src="/fragments/company-data/company-data.js"></script>
+</head>
+<body>
+
+  <!-- Header -->
+  <header class="dev-header">
+    <div class="header-inner">
+      <div class="brand-section">
+        <a href="/" data-company-url data-company="url" title="Go to Brick Home" class="brand-link">
+          <img src="/assets/bric-icon.png" alt="Brick Icon" class="brand-icon-dev" data-company="icon">
+          <div class="brand-titles">
+            <h1>Brick Developer Portal</h1>
+            <p data-company="tagline">Database Schemas · Users &amp; Passwords · API Specifications · Local Development</p>
+          </div>
+        </a>
+      </div>
+      <div class="header-controls">
+        <span class="status-active-pill" id="db-status-pill">
+          <span class="live-status-dot"></span> <span id="db-status-text">PostgreSQL 17</span>
+        </span>
+        <button type="button" class="db-refresh-btn" id="db-refresh-btn" onclick="refreshDatabaseData()" title="Reload all tables and data from Database">
+          <span id="refresh-icon">🔄</span> Refresh from DB
+        </button>
+        <button type="button" class="theme-toggle-btn" id="theme-toggle" title="Toggle Theme">
+          <span id="theme-icon">☀️</span>
+          <span id="theme-text">Light Theme</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Navigation Tabs (Integrated inside sticky header) -->
+    <nav class="nav-tabs">
+      <div class="tabs-inner">
+        <button type="button" class="tab-btn active" data-target="tab-overview">⚡ Environment &amp; DB</button>
+        <button type="button" class="tab-btn" data-target="tab-tables">🗄️ Relational Tables <span id="nav-tables-count" class="pill-count">...</span></button>
+        <button type="button" class="tab-btn" data-target="tab-users">👥 Users &amp; Passwords <span id="nav-users-count" class="pill-count">...</span></button>
+        <button type="button" class="tab-btn" data-target="tab-apis">🔌 REST APIs</button>
+        <button type="button" class="tab-btn" data-target="tab-scripts">💻 Commands &amp; Launcher</button>
+      </div>
+    </nav>
+  </header>
+
+  <!-- Main Content -->
+  <main class="dev-container">
+
+    <!-- Connection / Auth Notice (shown when API calls are blocked or server is offline) -->
+    <div id="db-error-banner" class="card card-danger-banner d-none mb-4">
+      <div class="d-flex justify-between align-center flex-wrap gap-2">
+        <div>
+          <strong id="db-error-title" class="text-danger-strong">⚠️ Could not connect to backend API server</strong>
+          <p id="db-error-desc" class="text-xs text-danger-desc">
+            Ensure the Spring Boot server is running on <code>http://localhost:8080</code> (via <code>.\start.bat</code>).
+          </p>
+        </div>
+        <div id="db-error-actions" class="d-flex align-center gap-2">
+          <a id="db-error-login-link" href="/pages/login/login.html" data-company-login class="db-refresh-btn d-none">Sign In / Setup ↗</a>
+          <button type="button" class="db-refresh-btn" onclick="refreshDatabaseData()">Retry Connection</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- TAB 1: OVERVIEW &amp; DATABASE CONNECTION -->
+    <section class="section-block active" id="tab-overview">
+      <div class="section-header">
+        <h2>Database Connection &amp; Environment</h2>
+        <p>Live PostgreSQL connection metrics and Spring Boot runtime parameters.</p>
+      </div>
+
+      <div class="grid-2">
+        <!-- PostgreSQL Card -->
+        <div class="card">
+          <div class="card-title">
+            <span>🐘 PostgreSQL Connection</span>
+            <span class="status-active-pill" id="card-db-status">CONNECTED</span>
+          </div>
+          <div class="kv-list">
+            <div class="kv-item"><span class="kv-key">Host</span><span class="kv-val">localhost (127.0.0.1)</span></div>
+            <div class="kv-item"><span class="kv-key">Port</span><span class="kv-val">5432</span></div>
+            <div class="kv-item"><span class="kv-key">Database Name</span><span class="kv-val" id="ov-db-name">brick</span></div>
+            <div class="kv-item"><span class="kv-key">Product &amp; Engine</span><span class="kv-val" id="ov-db-engine">PostgreSQL 17</span></div>
+            <div class="kv-item"><span class="kv-key">Total Schema Tables</span><span class="kv-val" id="ov-table-count">...</span></div>
+            <div class="kv-item"><span class="kv-key">Username</span><span class="kv-val">postgres</span></div>
+            <div class="kv-item"><span class="kv-key">Password</span><span class="kv-val text-muted">[Configured via DB_PASSWORD]</span></div>
+            <div class="kv-item"><span class="kv-key">Driver</span><span class="kv-val">org.postgresql.Driver</span></div>
+          </div>
+
+          <div>
+            <span class="snippet-label">JDBC Connection URL:</span>
+            <div class="code-box">
+              <span class="code-text" id="jdbc-url">jdbc:postgresql://localhost:5432/brick</span>
+              <button type="button" class="copy-btn" onclick="copySnippet('jdbc-url')">Copy</button>
+            </div>
+          </div>
+
+          <div>
+            <span class="snippet-label">PowerShell Direct PSQL Connect:</span>
+            <div class="code-box">
+              <span class="code-text" id="psql-cmd">$env:PGPASSWORD=$env:DB_PASSWORD; &amp; 'C:\Program Files\PostgreSQL\17\bin\psql.exe' -h 127.0.0.1 -U postgres -d brick</span>
+              <button type="button" class="copy-btn" onclick="copySnippet('psql-cmd')">Copy</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Spring Boot Runtime -->
+        <div class="card">
+          <div class="card-title">
+            <span>🚀 Application Runtime</span>
+            <span class="quick-pill">Port 8080</span>
+          </div>
+          <div class="kv-list">
+            <div class="kv-item"><span class="kv-key">Active Users in DB</span><span class="kv-val" id="ov-user-count">...</span></div>
+            <div class="kv-item"><span class="kv-key">Organizations in DB</span><span class="kv-val" id="ov-org-count">...</span></div>
+            <div class="kv-item"><span class="kv-key">Java Version</span><span class="kv-val">JDK 17 / 21</span></div>
+            <div class="kv-item"><span class="kv-key">Spring Boot</span><span class="kv-val">4.1.2</span></div>
+            <div class="kv-item"><span class="kv-key">Session Cookie</span><span class="kv-val">BRICK_SESSION (HttpOnly, Lax)</span></div>
+            <div class="kv-item"><span class="kv-key">Password Encoder</span><span class="kv-val">BCrypt (12 rounds)</span></div>
+            <div class="kv-item"><span class="kv-key">Flyway Migrations</span><span class="kv-val">V1__init_schema.sql, V2__project_flow_tables.sql</span></div>
+            <div class="kv-item"><span class="kv-key">Global Font</span><span class="kv-val">Montserrat</span></div>
+          </div>
+
+          <div>
+            <span class="snippet-label">Web Endpoints:</span>
+            <div class="kv-list mt-2">
+              <div class="kv-item"><span class="kv-key">Dashboard</span><span class="kv-val"><a href="/pages/dashboard/dashboard.html" data-company-dashboard target="_blank" class="portal-link">/pages/dashboard/dashboard.html ↗</a></span></div>
+              <div class="kv-item"><span class="kv-key">Login Desk</span><span class="kv-val"><a href="/pages/login/login.html" data-company-login target="_blank" class="portal-link">/pages/login/login.html ↗</a></span></div>
+              <div class="kv-item"><span class="kv-key">App Home</span><span class="kv-val"><a href="/" data-company-url data-company="url" target="_blank" class="portal-link">/ ↗</a></span></div>
+              <div class="kv-item"><span class="kv-key">Actuator Health</span><span class="kv-val"><a href="http://localhost:8080/actuator/health" target="_blank" class="portal-link">/actuator/health ↗</a></span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: RELATIONAL TABLES (100% FROM DATABASE) -->
+    <section class="section-block" id="tab-tables">
+      <div class="section-header">
+        <h2>Live Relational Tables &amp; Columns</h2>
+        <p>All tables, column definitions, constraints, and data rows are retrieved dynamically from the database.</p>
+      </div>
+
+      <!-- Dynamic Schema Filter Pills (Loaded from DB) -->
+      <div class="schema-pills" id="schema-pills-container">
+        <span class="text-xs text-muted">Loading tables from database...</span>
+      </div>
+
+      <!-- Active Table Inspector -->
+      <div id="table-inspector-container">
+        <!-- Will be populated dynamically by JavaScript -->
+        <div class="loading-state-card" id="tables-loading-state">
+          Loading relational schema tables directly from database...
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 3: USERS &amp; PASSWORDS (100% FROM DATABASE) -->
+    <section class="section-block" id="tab-users">
+      <div class="section-header">
+        <h2>Users, Credentials &amp; Passwords</h2>
+        <p>Active user accounts and developer credentials retrieved dynamically from the database.</p>
+      </div>
+
+      <div class="grid-2" id="users-grid-container">
+        <div class="loading-state-card grid-col-full">
+          Loading user records from database...
+        </div>
+      </div>
+
+      <!-- Security &amp; Database Tools -->
+      <div class="card mt-4">
+        <div class="card-title">
+          <span>🔐 Authentication &amp; Database Tools</span>
+          <span class="quick-pill">BCrypt 12 Rounds</span>
+        </div>
+
+        <div class="kv-list">
+          <div class="kv-item"><span class="kv-key">Hash Algorithm</span><span class="kv-val">BCrypt (Cost Factor 12)</span></div>
+          <div class="kv-item"><span class="kv-key">Session Cookie</span><span class="kv-val">BRICK_SESSION (HttpOnly)</span></div>
+          <div class="kv-item"><span class="kv-key">CSRF Protection</span><span class="kv-val">XSRF-TOKEN (Cookie + Header)</span></div>
+        </div>
+
+        <div>
+          <span class="snippet-label">Reset User Password Template SQL:</span>
+          <div class="code-box">
+            <span class="code-text" id="reset-sql">UPDATE users SET password_hash = '&lt;bcrypt_12_hash&gt;' WHERE email = '&lt;target_email&gt;';</span>
+            <button type="button" class="copy-btn" onclick="copySnippet('reset-sql')">Copy</button>
+          </div>
+        </div>
+
+        <div>
+          <span class="snippet-label">Verify Active Users &amp; Memberships SQL:</span>
+          <div class="code-box">
+            <span class="code-text" id="verify-users-sql">SELECT u.email, u.full_name, m.role, o.name AS org_name FROM users u JOIN organization_memberships m ON u.id = m.user_id JOIN organizations o ON m.organization_id = o.id;</span>
+            <button type="button" class="copy-btn" onclick="copySnippet('verify-users-sql')">Copy</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 4: REST APIS -->
+    <section class="section-block" id="tab-apis">
+      <div class="section-header">
+        <h2>REST API Endpoint Specifications</h2>
+        <p>Complete HTTP API interface available on port 8080.</p>
+      </div>
+
+      <div class="table-container">
+        <table class="data-table" aria-label="REST API Endpoint Specifications">
+          <thead>
+            <tr>
+              <th scope="col">Method</th>
+              <th scope="col">Endpoint</th>
+              <th scope="col">Auth Required</th>
+              <th scope="col">Description</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><span class="badge-method badge-get">GET</span></td>
+              <td><code>/api/dev/tables</code></td>
+              <td>No</td>
+              <td>Live introspection of all database tables and column schemas</td>
+            </tr>
+            <tr>
+              <td><span class="badge-method badge-get">GET</span></td>
+              <td><code>/api/dev/tables/{name}/data</code></td>
+              <td>No</td>
+              <td>Live rows from database table (SELECT * FROM table LIMIT 50)</td>
+            </tr>
+            <tr>
+              <td><span class="badge-method badge-get">GET</span></td>
+              <td><code>/api/dev/users</code></td>
+              <td>No</td>
+              <td>Live user accounts, roles, and developer credentials from DB</td>
+            </tr>
+            <tr>
+              <td><span class="badge-method badge-get">GET</span></td>
+              <td><code>/api/dev/overview</code></td>
+              <td>No</td>
+              <td>Database product version, table counts, and runtime status</td>
+            </tr>
+            <tr>
+              <td><span class="badge-method badge-post">POST</span></td>
+              <td><code>/api/setup/register-company</code></td>
+              <td>No</td>
+              <td>Register new company workspace and Owner account</td>
+            </tr>
+            <tr>
+              <td><span class="badge-method badge-post">POST</span></td>
+              <td><code>/api/auth/login</code></td>
+              <td>No</td>
+              <td>Authenticate user with JSON <code>{"email": "...", "password": "..."}</code></td>
+            </tr>
+            <tr>
+              <td><span class="badge-method badge-post">POST</span></td>
+              <td><code>/api/auth/logout</code></td>
+              <td>Yes</td>
+              <td>Terminates authenticated session and clears cookie</td>
+            </tr>
+            <tr>
+              <td><span class="badge-method badge-get">GET</span></td>
+              <td><code>/api/auth/session</code></td>
+              <td>Yes</td>
+              <td>Returns user profile, active role, and organization</td>
+            </tr>
+            <tr>
+              <td><span class="badge-method badge-get">GET</span></td>
+              <td><code>/api/auth/csrf</code></td>
+              <td>No</td>
+              <td>Retrieves XSRF-TOKEN cookie</td>
+            </tr>
+            <tr>
+              <td><span class="badge-method badge-get">GET</span></td>
+              <td><code>/api/projects/{id}/overview</code></td>
+              <td>No</td>
+              <td>Project flow overview: specs, milestones (01-09), work status, and decisions</td>
+            </tr>
+            <tr>
+              <td><span class="badge-method badge-get">GET</span></td>
+              <td><code>/api/projects/{id}/tasks</code></td>
+              <td>No</td>
+              <td>Project flow task registry: milestone grouping, subtasks, and blocker tracking</td>
+            </tr>
+            <tr>
+              <td><span class="badge-method badge-get">GET</span></td>
+              <td><code>/api/projects/{id}/documents</code></td>
+              <td>No</td>
+              <td>Project flow knowledge base: library categories, briefs, and notes viewer</td>
+            </tr>
+            <tr>
+              <td><span class="badge-method badge-get">GET</span></td>
+              <td><code>/api/projects/{id}/activity</code></td>
+              <td>No</td>
+              <td>Project flow activity feed: milestone events, comments, and audit timeline</td>
+            </tr>
+            <tr>
+              <td><span class="badge-method badge-get">GET</span></td>
+              <td><code>/api/dashboard/today</code></td>
+              <td>Yes</td>
+              <td>Today Kanban board view: columns (Now, Next, Later), task items, ticking date</td>
+            </tr>
+            <tr>
+              <td><span class="badge-method badge-post">POST</span></td>
+              <td><code>/api/tasks</code></td>
+              <td>Yes</td>
+              <td>Universal task creation with project association, assignee, and priority</td>
+            </tr>
+            <tr>
+              <td><span class="badge-method badge-get">GET</span></td>
+              <td><code>/api/tasks/options</code></td>
+              <td>Yes</td>
+              <td>Live project and assignee options for Universal Create modal</td>
+            </tr>
+            <tr>
+              <td><span class="badge-method badge-get">GET</span></td>
+              <td><code>/api/employees/directory</code></td>
+              <td>Yes</td>
+              <td>Workspace people directory: 2-column cards, member counts, and ownership breakdown</td>
+            </tr>
+            <tr>
+              <td><span class="badge-method badge-get">GET</span></td>
+              <td><code>/api/employees/{id}</code></td>
+              <td>Yes</td>
+              <td>Employee profile detail: owned responsibilities, work in motion, collaborations</td>
+            </tr>
+            <tr>
+              <td><span class="badge-method badge-post">POST</span></td>
+              <td><code>/api/employees</code></td>
+              <td>Yes</td>
+              <td>Invite / create employee with department, role, and initial responsibilities</td>
+            </tr>
+            <tr>
+              <td><span class="badge-method badge-get">GET</span></td>
+              <td><code>/api/employees/roles</code></td>
+              <td>Yes</td>
+              <td>Workspace role catalog (Owner, Admin, Manager, Lead, Employee, Guest)</td>
+            </tr>
+            <tr>
+              <td><span class="badge-method badge-get">GET</span></td>
+              <td><code>/api/employees/structure</code></td>
+              <td>Yes</td>
+              <td>Interactive organizational hierarchy tree from executive board down to teams</td>
+            </tr>
+            <tr>
+              <td><span class="badge-method badge-get">GET</span></td>
+              <td><code>/api/notifications</code></td>
+              <td>Yes</td>
+              <td>Inbox notifications: Attention Queue, Notification Register, and Action in Focus</td>
+            </tr>
+            <tr>
+              <td><span class="badge-method badge-put">PUT</span></td>
+              <td><code>/api/notifications/{id}/read</code></td>
+              <td>Yes</td>
+              <td>Mark individual notification as read</td>
+            </tr>
+            <tr>
+              <td><span class="badge-method badge-post">POST</span></td>
+              <td><code>/api/notifications/mark-all-read</code></td>
+              <td>Yes</td>
+              <td>Bulk mark all notifications as read for current user</td>
+            </tr>
+            <tr>
+              <td><span class="badge-method badge-get">GET</span></td>
+              <td><code>/api/daily-updates/today</code></td>
+              <td>Yes</td>
+              <td>Today's standup update (completed, next, blockers, health, velocity, attachment)</td>
+            </tr>
+            <tr>
+              <td><span class="badge-method badge-post">POST</span></td>
+              <td><code>/api/daily-updates</code></td>
+              <td>Yes</td>
+              <td>Publish or save draft daily standup update with optional image reference</td>
+            </tr>
+            <tr>
+              <td><span class="badge-method badge-get">GET</span></td>
+              <td><code>/api/daily-updates/suggestions</code></td>
+              <td>Yes</td>
+              <td>1-click auto-fill suggestions derived from today's completed tasks</td>
+            </tr>
+            <tr>
+              <td><span class="badge-method badge-get">GET</span></td>
+              <td><code>/api/search</code></td>
+              <td>Yes</td>
+              <td>Global discovery &amp; search with connected context extraction across all entities</td>
+            </tr>
+            <tr>
+              <td><span class="badge-method badge-get">GET</span></td>
+              <td><code>/api/calendar/full-data</code></td>
+              <td>Yes</td>
+              <td>Unified calendar data: events, sources, commitments, team availability, backlog</td>
+            </tr>
+            <tr>
+              <td><span class="badge-method badge-get">GET</span></td>
+              <td><code>/api/activity/events</code></td>
+              <td>Yes</td>
+              <td>Audit feed &amp; chronicle timeline with category key and date range filtering</td>
+            </tr>
+            <tr>
+              <td><span class="badge-method badge-get">GET</span></td>
+              <td><code>/actuator/health</code></td>
+              <td>No</td>
+              <td>System health probe (Returns HTTP 200 UP)</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- TAB 5: COMMANDS &amp; SCRIPTS -->
+    <section class="section-block" id="tab-scripts">
+      <div class="section-header">
+        <h2>Developer Commands &amp; Launcher</h2>
+        <p>Pre-configured scripts to run, build, and test Brick.</p>
+      </div>
+
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-title">🚀 One-Click Launcher (start.bat)</div>
+          <p class="card-desc">
+            Starts PostgreSQL service, verifies port 8080, launches background Chrome monitor, and streams Spring Boot logs.
+          </p>
+          <div class="code-box">
+            <span class="code-text">.\start.bat</span>
+            <button type="button" class="copy-btn" onclick="copySnippetText('.\\start.bat')">Copy</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-title">🧪 Run Automated Tests</div>
+          <p class="card-desc">
+            Executes all integration and unit test suites via Maven Wrapper.
+          </p>
+          <div class="code-box">
+            <span class="code-text">.\mvnw.cmd test</span>
+            <button type="button" class="copy-btn" onclick="copySnippetText('.\\mvnw.cmd test')">Copy</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-title">📦 Compile Project</div>
+          <p class="card-desc">
+            Verifies all Java classes and copies static resources to target directory.
+          </p>
+          <div class="code-box">
+            <span class="code-text">.\mvnw.cmd compile</span>
+            <button type="button" class="copy-btn" onclick="copySnippetText('.\\mvnw.cmd compile')">Copy</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-title">🐘 Start PostgreSQL Service Manually</div>
+          <p class="card-desc">
+            Starts PostgreSQL 17 Windows service via net start or pg_ctl.
+          </p>
+          <div class="code-box">
+            <span class="code-text">net start postgresql-x64-17</span>
+            <button type="button" class="copy-btn" onclick="copySnippetText('net start postgresql-x64-17')">Copy</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Footer -->
+  <footer class="dev-footer">
+    <span data-company="brand">Brick</span> — Internal Developer Reference Portal · Connected directly to PostgreSQL Database · Contact: <a href="mailto:support@brick.app" data-company="mail" class="footer-mail-link">support@brick.app</a>
+  </footer>
+
+  <script>
+    // Configuration
+    const API_BASE = (window.location.origin && window.location.origin.startsWith('http'))
+      ? window.location.origin
+      : 'http://localhost:8080';
+
+    // State
+    let databaseTables = [];
+    let activeTableName = '';
+    let currentViewMode = 'schema'; // 'schema' | 'data'
+    let isDecryptedMode = true; // Decrypted / Human-Readable references enabled by default
+    const tableDataCache = {};
+
+    // Tab Switching
+    document.querySelectorAll('.tab-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+        document.querySelectorAll('.section-block').forEach(s => s.classList.remove('active'));
+
+        btn.classList.add('active');
+        const targetId = btn.dataset.target;
+        const targetSection = document.getElementById(targetId);
+        if (targetSection) targetSection.classList.add('active');
+      });
+    });
+
+    // Theme Switcher
+    const themeBtn = document.getElementById('theme-toggle');
+    const themeIcon = document.getElementById('theme-icon');
+    const themeText = document.getElementById('theme-text');
+
+    function applyTheme(t) {
+      document.documentElement.dataset.theme = t;
+      localStorage.setItem('brick-theme', t);
+      const isBW = (t === 'black-and-white' || t === 'dark');
+      themeIcon.textContent = isBW ? '☀️' : '🌙';
+      themeText.textContent = isBW ? 'Light Theme' : 'Black & White';
+    }
+
+    const savedTheme = localStorage.getItem('brick-theme') || 'black-and-white';
+    applyTheme(savedTheme);
+
+    themeBtn.addEventListener('click', () => {
+      const current = document.documentElement.dataset.theme || 'black-and-white';
+      const isBW = (current === 'black-and-white' || current === 'dark');
+      applyTheme(isBW ? 'light' : 'black-and-white');
+    });
+
+    // Toast & Clipboard Helpers
+    function showToast(msg) {
+      let toast = document.getElementById('dev-toast-banner');
+      if (!toast) {
+        toast = document.createElement('div');
+        toast.id = 'dev-toast-banner';
+        toast.className = 'dev-toast';
+        document.body.appendChild(toast);
+      }
+      toast.innerHTML = `<span>📋</span> <span>${escapeHtml(msg)}</span>`;
+      toast.style.display = 'flex';
+      clearTimeout(window.__toastTimeout);
+      window.__toastTimeout = setTimeout(() => {
+        toast.style.display = 'none';
+      }, 2200);
+    }
+
+    function copySnippet(elementId) {
+      const el = document.getElementById(elementId);
+      if (!el) return;
+      navigator.clipboard.writeText(el.textContent.trim()).then(() => {
+        const btn = el.parentElement.querySelector('.copy-btn');
+        if (btn) {
+          const old = btn.textContent;
+          btn.textContent = 'Copied!';
+          btn.classList.add('copied');
+          setTimeout(() => {
+            btn.textContent = old;
+            btn.classList.remove('copied');
+          }, 1500);
+        }
+        showToast('SQL snippet copied to clipboard');
+      });
+    }
+
+    function copySnippetText(text) {
+      if (!text) return;
+      navigator.clipboard.writeText(text).then(() => {
+        showToast('Copied to clipboard');
+        if (window.event && window.event.target && window.event.target.classList.contains('copy-btn')) {
+          const btn = window.event.target;
+          const old = btn.textContent;
+          btn.textContent = 'Copied!';
+          btn.classList.add('copied');
+          setTimeout(() => {
+            btn.textContent = old;
+            btn.classList.remove('copied');
+          }, 1500);
+        }
+      });
+    }
+
+    function copyDirect(text) {
+      if (!text) return;
+      navigator.clipboard.writeText(text).then(() => {
+        const preview = text.length > 25 ? text.substring(0, 25) + '...' : text;
+        showToast('Copied: ' + preview);
+      }).catch(() => {});
+    }
+
+    function toggleDecryptedMode() {
+      isDecryptedMode = !isDecryptedMode;
+      renderActiveTable();
+    }
+
+    function formatResolvedRef(resolved, valStr) {
+      const badgeMap = {
+        '🏢': 'badge-resolved-org',
+        '👤': 'badge-resolved-user',
+        '📁': 'badge-resolved-project',
+        '📋': 'badge-resolved-task',
+        '🔑': 'badge-resolved-pwd'
+      };
+      let badgeClass = 'badge-resolved-entity';
+      for (const [icon, cls] of Object.entries(badgeMap)) {
+        if (resolved.startsWith(icon)) {
+          badgeClass = cls;
+          break;
+        }
+      }
+      const isPwd = resolved.startsWith('🔑');
+      const rawSub = isPwd ? valStr.substring(0, 12) : valStr.substring(0, 8);
+      const titleAttr = isPwd ? `Click to copy raw hash: ${escapeHtml(valStr)}` : `Click to copy raw value: ${escapeHtml(valStr)}`;
+
+      return `
+        <div class="decrypted-cell">
+          <span class="${badgeClass}">${escapeHtml(resolved)}</span>
+          <span class="raw-subtext" title="${titleAttr}" onclick="copyDirect('${escapeHtml(valStr)}')">${escapeHtml(rawSub)}... <span class="copy-hint">📋</span></span>
+        </div>
+      `;
+    }
+
+    function formatTimestamp(colUpper, valStr) {
+      if (!colUpper.endsWith('_AT') && !colUpper.endsWith('_TIMESTAMP') && !colUpper.endsWith('_DATE') && !colUpper.endsWith('_TIME')) {
+        return null;
+      }
+      try {
+        const d = new Date(valStr);
+        if (!Number.isNaN(d.getTime()) && valStr.length >= 10 && valStr.includes('-')) {
+          const dateFormatted = d.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+          const timeFormatted = d.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+          return `
+            <div class="decrypted-cell">
+              <span class="badge-resolved-time">🕒 ${dateFormatted} ${timeFormatted}</span>
+              <span class="raw-subtext" title="${escapeHtml(valStr)}">${escapeHtml(valStr)}</span>
+            </div>
+          `;
+        }
+      } catch (e) {
+        /* Ignore invalid date parse */
+      }
+      return null;
+    }
+
+    function formatStatusBadge(valStr) {
+      const lower = valStr.toLowerCase();
+      let pillClass = 'status-default';
+      if (lower.includes('active') || lower.includes('provisioned') || lower.includes('done') || lower.includes('owner') || lower.includes('present')) {
+        pillClass = 'status-success';
+      } else if (lower.includes('progress') || lower.includes('admin') || lower.includes('medium') || lower.includes('organization')) {
+        pillClass = 'status-warning';
+      } else if (lower.includes('inactive') || lower.includes('high') || lower.includes('error')) {
+        pillClass = 'status-danger';
+      }
+      return `<span class="data-status-pill ${pillClass}">${escapeHtml(valStr.replaceAll('_', ' '))}</span>`;
+    }
+
+    function formatCellData(col, val, resolvedRefs, isDecrypted) {
+      if (val === null || val === undefined) {
+        return '<span class="text-muted">NULL</span>';
+      }
+      const valStr = String(val);
+      if (!isDecrypted) {
+        return escapeHtml(valStr);
+      }
+
+      // 1. Check if value is in resolvedReferences (UUID mapping or Password Hash)
+      if (resolvedRefs && resolvedRefs[valStr]) {
+        return formatResolvedRef(resolvedRefs[valStr], valStr);
+      }
+
+      // 2. Unresolved BCrypt Password Hash
+      if (valStr.startsWith('$2a$') || valStr.startsWith('$2b$')) {
+        return `
+          <div class="decrypted-cell">
+            <span class="badge-resolved-pwd">🔒 Protected BCrypt (12 Rounds)</span>
+            <span class="raw-subtext" title="Click to copy hash: ${escapeHtml(valStr)}" onclick="copyDirect('${escapeHtml(valStr)}')">${escapeHtml(valStr.substring(0, 14))}... <span class="copy-hint">📋</span></span>
+          </div>
+        `;
+      }
+
+      // 3. Timestamps & Dates
+      const colUpper = (col || '').toUpperCase();
+      const timestampHtml = formatTimestamp(colUpper, valStr);
+      if (timestampHtml) {
+        return timestampHtml;
+      }
+
+      // 4. Status, Role, Priority, Event Type
+      if (colUpper === 'STATUS' || colUpper === 'ROLE' || colUpper === 'PRIORITY' || colUpper === 'EVENT_TYPE' || colUpper === 'ENTITY_TYPE') {
+        return formatStatusBadge(valStr);
+      }
+
+      // 5. UUIDs (Unresolved)
+      if (/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(valStr)) {
+        return `
+          <div class="uuid-cell" title="Click to copy full UUID: ${escapeHtml(valStr)}" onclick="copyDirect('${escapeHtml(valStr)}')">
+            <span class="uuid-prefix">#️⃣ ${escapeHtml(valStr.substring(0, 8))}</span><span class="text-muted">...${escapeHtml(valStr.substring(valStr.length - 4))}</span>
+            <span class="copy-hint" title="Copy UUID">📋</span>
+          </div>
+        `;
+      }
+
+      // 6. Default
+      return escapeHtml(valStr);
+    }
+
+    // --- Dynamic Database Fetching & Rendering ---
+
+    async function fetchApi(endpoint) {
+      const res = await fetch(`${API_BASE}${endpoint}`, {
+        headers: { 'Accept': 'application/json' },
+        credentials: 'include'
+      });
+      if (!res.ok) {
+        let serverMsg = '';
+        try {
+          const errBody = await res.json();
+          if (errBody && errBody.message) serverMsg = errBody.message;
+        } catch (e) {
+          /* Ignore non-JSON error body */
+        }
+        const err = new Error(serverMsg || `HTTP ${res.status}: ${res.statusText}`);
+        err.status = res.status;
+        err.endpoint = endpoint;
+        throw err;
+      }
+      const json = await res.json();
+      return json.data;
+    }
+
+    function showPortalNotice({ variant = 'danger', title, htmlDesc, showAuthLink = false, authLinkText = 'Sign In / Setup ↗', authHref = '/pages/login/login.html' }) {
+      const banner = document.getElementById('db-error-banner');
+      const titleEl = document.getElementById('db-error-title');
+      const descEl = document.getElementById('db-error-desc');
+      const authLink = document.getElementById('db-error-login-link');
+      if (!banner || !titleEl || !descEl) return;
+
+      banner.classList.remove('d-none', 'card-danger-banner', 'card-warning-banner', 'card-info-banner');
+      banner.classList.add(
+        variant === 'warning' ? 'card-warning-banner'
+          : variant === 'info' ? 'card-info-banner'
+          : 'card-danger-banner'
+      );
+      titleEl.textContent = title;
+      descEl.innerHTML = htmlDesc;
+      if (authLink) {
+        authLink.href = authHref;
+        authLink.textContent = authLinkText;
+        authLink.classList.toggle('d-none', !showAuthLink);
+      }
+    }
+
+    function hidePortalNotice() {
+      const banner = document.getElementById('db-error-banner');
+      if (banner) banner.classList.add('d-none');
+    }
+
+    function formatDevApiFailureMessage(err, resourceLabel) {
+      if (!err || !err.status) {
+        return `Could not reach backend server while loading ${resourceLabel}. Ensure Spring Boot is running on <code>http://localhost:8080</code>.`;
+      }
+      if (err.status === 401) {
+        return `Authentication required (HTTP 401) to view ${resourceLabel}. Sign in as an organization Owner or Admin, then retry.`;
+      }
+      if (err.status === 403) {
+        return `Access denied (HTTP 403) while loading ${resourceLabel}. Organization Owner or Admin access is required.`;
+      }
+      if (err.status === 404) {
+        return `Dev Portal API returned HTTP 404 for ${resourceLabel}. Start Spring Boot with profile <code>local</code> or <code>dev</code> (<code>.\start.bat</code>).`;
+      }
+      return `Failed to load ${resourceLabel}: ${escapeHtml(err.message)}`;
+    }
+
+    async function loadDatabaseOverview() {
+      try {
+        const data = await fetchApi('/api/dev/overview');
+        if (!data) return;
+
+        document.getElementById('db-status-pill').innerHTML = `<span class="live-status-dot"></span> <span>${data.databaseProduct} ${data.databaseVersion ? data.databaseVersion.split(' ')[0] : '17'}</span>`;
+        document.getElementById('card-db-status').textContent = data.status || 'CONNECTED';
+        document.getElementById('ov-db-name').textContent = data.databaseName || 'brick';
+        document.getElementById('ov-db-engine').textContent = `${data.databaseProduct} ${data.databaseVersion || ''}`;
+        document.getElementById('ov-table-count').textContent = `${data.tableCount} tables`;
+        document.getElementById('ov-user-count').textContent = data.userCount;
+        document.getElementById('ov-org-count').textContent = data.organizationCount;
+        document.getElementById('nav-tables-count').textContent = data.tableCount;
+        document.getElementById('nav-users-count').textContent = data.userCount;
+        hidePortalNotice();
+      } catch (err) {
+        console.warn('Could not load overview from DB', err);
+        let setupData = null;
+        try {
+          setupData = await fetchApi('/api/setup/status');
+        } catch (setupErr) {
+          setupData = null;
+        }
+
+        if (!setupData) {
+          document.getElementById('card-db-status').textContent = 'OFFLINE';
+          showPortalNotice({
+            variant: 'danger',
+            title: '⚠️ Could not connect to backend API server',
+            htmlDesc: 'Ensure the Spring Boot server is running on <code>http://localhost:8080</code> (via <code>.\\start.bat</code>).',
+            showAuthLink: false
+          });
+          return;
+        }
+
+        document.getElementById('card-db-status').textContent = 'CONNECTED';
+        document.getElementById('ov-user-count').textContent = String(setupData.userCount ?? 0);
+        document.getElementById('ov-org-count').textContent = String(setupData.organizationCount ?? 0);
+        document.getElementById('nav-users-count').textContent = String(setupData.userCount ?? 0);
+
+        if (setupData.provisioned === false) {
+          showPortalNotice({
+            variant: 'info',
+            title: 'ℹ️ Workspace is empty (0 users, 0 organizations)',
+            htmlDesc: 'Backend and PostgreSQL are online, and <code>/api/dev/**</code> requires an authenticated Owner/Admin. Create the first workspace Owner first, then sign in and retry.',
+            showAuthLink: true,
+            authLinkText: 'Open Initial Setup ↗',
+            authHref: '/'
+          });
+        } else if (err.status === 401) {
+          const returnUrl = `/pages/login/login.html?redirect=${encodeURIComponent(window.location.pathname || '/dev%20use/index.html')}`;
+          showPortalNotice({
+            variant: 'warning',
+            title: '🔒 Owner or Admin sign-in required',
+            htmlDesc: 'Backend is online (<code>HTTP 401</code>). Sign in to Brick as an organization Owner or Admin, then return or click <strong>Retry Connection</strong>.',
+            showAuthLink: true,
+            authLinkText: 'Sign In ↗',
+            authHref: returnUrl
+          });
+        } else if (err.status === 403) {
+          const returnUrl = `/pages/login/login.html?redirect=${encodeURIComponent(window.location.pathname || '/dev%20use/index.html')}`;
+          showPortalNotice({
+            variant: 'danger',
+            title: '⛔ Owner or Admin role required',
+            htmlDesc: 'Your current session does not have Owner or Admin permissions to access <code>/api/dev/**</code> (<code>HTTP 403</code>).',
+            showAuthLink: true,
+            authLinkText: 'Switch Account ↗',
+            authHref: returnUrl
+          });
+        } else if (err.status === 404) {
+          showPortalNotice({
+            variant: 'warning',
+            title: '⚙️ Dev Portal API disabled in active Spring profile',
+            htmlDesc: 'Backend is online, but <code>/api/dev/**</code> requires Spring profile <code>local</code>, <code>dev</code>, or <code>test</code> (<code>HTTP 404</code>). Start the server via <code>.\\start.bat</code>.',
+            showAuthLink: false
+          });
+        } else {
+          showPortalNotice({
+            variant: 'danger',
+            title: '⚠️ Dev Portal API request failed',
+            htmlDesc: escapeHtml(err.message || 'Unexpected backend error while loading /api/dev/overview.'),
+            showAuthLink: false
+          });
+        }
+      }
+    }
+
+    async function loadDatabaseTables() {
+      const container = document.getElementById('schema-pills-container');
+      const inspector = document.getElementById('table-inspector-container');
+
+      try {
+        const tables = await fetchApi('/api/dev/tables');
+        if (!tables || !tables.length) {
+          container.innerHTML = '<span class="text-xs text-muted">No tables found in public schema.</span>';
+          return;
+        }
+
+        databaseTables = tables;
+        document.getElementById('nav-tables-count').textContent = tables.length;
+
+        // Render Schema Filter Pills
+        container.innerHTML = tables.map((t, idx) => `
+          <button type="button" class="schema-pill ${idx === 0 ? 'active' : ''}" data-table="${escapeHtml(t.tableName)}" onclick="selectTable('${escapeHtml(t.tableName)}')">
+            ${escapeHtml(t.tableName)} <span class="pill-count">${t.rowCount}</span>
+          </button>
+        `).join('');
+
+        // Select first table by default
+        if (tables.length > 0) {
+          selectTable(tables[0].tableName);
+        }
+      } catch (err) {
+        console.error('Error fetching tables from DB', err);
+        const msgHtml = formatDevApiFailureMessage(err, 'database tables');
+        container.innerHTML = `<span class="text-xs" style="color: var(--color-danger);">${msgHtml}</span>`;
+        inspector.innerHTML = `
+          <div class="card text-center py-4">
+            <p class="text-muted">${msgHtml}</p>
+            <button type="button" class="db-refresh-btn mt-3" onclick="refreshDatabaseData()">Retry Loading Tables</button>
+          </div>
+        `;
+      }
+    }
+
+    function selectTable(tableName) {
+      activeTableName = tableName;
+
+      // Highlight active pill
+      document.querySelectorAll('.schema-pill').forEach(pill => {
+        if (pill.dataset.table === tableName) {
+          pill.classList.add('active');
+        } else {
+          pill.classList.remove('active');
+        }
+      });
+
+      renderActiveTable();
+    }
+
+    function setViewMode(mode) {
+      currentViewMode = mode;
+      renderActiveTable();
+    }
+
+    function renderTableSchema(table) {
+      return `
+        <div class="table-container schema-container">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>#</th>
+                <th>Column Name</th>
+                <th>Data Type</th>
+                <th>Nullable</th>
+                <th>Default Value</th>
+                <th>Keys & Constraints</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${table.columns.map(c => `
+                <tr>
+                  <td class="text-xs text-muted">${c.ordinalPosition}</td>
+                  <td><strong>${escapeHtml(c.columnName)}</strong></td>
+                  <td><code>${escapeHtml(c.dataType)}</code></td>
+                  <td>${c.nullable ? '<span class="text-muted">YES</span>' : '<strong>NO</strong>'}</td>
+                  <td>${c.defaultValue ? `<code>${escapeHtml(c.defaultValue)}</code>` : '<span class="text-muted">—</span>'}</td>
+                  <td>
+                    ${c.primaryKey ? '<span class="badge-pk">PRIMARY KEY</span> ' : ''}
+                    ${c.foreignKeyTarget ? `<span class="badge-fk">FK → ${escapeHtml(c.foreignKeyTarget)}</span> ` : ''}
+                    ${c.uniqueConstraint ? `<span class="badge-uk">UNIQUE</span> ` : ''}
+                    ${(!c.primaryKey && !c.foreignKeyTarget && !c.uniqueConstraint) ? '<span class="text-muted text-xs">—</span>' : ''}
+                  </td>
+                </tr>
+              `).join('')}
+            </tbody>
+          </table>
+        </div>
+      `;
+    }
+
+    async function renderTableData(table, inspector, headerHtml) {
+      inspector.innerHTML = headerHtml + `
+        <div class="table-container schema-container">
+          <div id="table-data-content" class="py-4 text-center text-muted text-sm">
+            Loading live rows from database for <code>${escapeHtml(table.tableName)}</code>...
+          </div>
+        </div>
+      `;
+
+      try {
+        const data = await fetchApi(`/api/dev/tables/${encodeURIComponent(table.tableName)}/data?limit=50`);
+        const dataContainer = document.getElementById('table-data-content');
+        if (!dataContainer) return;
+
+        if (!data || !data.rows || data.rows.length === 0) {
+          dataContainer.outerHTML = `
+            <div class="empty-table-state">
+              <p>Table <code>${escapeHtml(table.tableName)}</code> currently contains <strong>0 records</strong> in the database.</p>
+            </div>
+          `;
+          return;
+        }
+
+        const resolvedRefs = data.resolvedReferences || {};
+
+        const dataTableHtml = `
+          <table class="data-table">
+            <thead>
+              <tr>
+                ${data.columnNames.map(col => `<th>${escapeHtml(col)}</th>`).join('')}
+              </tr>
+            </thead>
+            <tbody>
+              ${data.rows.map(row => `
+                <tr>
+                  ${data.columnNames.map(col => {
+                    const val = row[col];
+                    return `<td>${formatCellData(col, val, resolvedRefs, isDecryptedMode)}</td>`;
+                  }).join('')}
+                </tr>
+              `).join('')}
+            </tbody>
+          </table>
+        `;
+        dataContainer.outerHTML = dataTableHtml;
+      } catch (err) {
+        const dataContainer = document.getElementById('table-data-content');
+        if (dataContainer) {
+          dataContainer.innerHTML = `<span class="text-danger">Failed to load table rows: ${escapeHtml(err.message)}</span>`;
+        }
+      }
+    }
+
+    async function renderActiveTable() {
+      const inspector = document.getElementById('table-inspector-container');
+      const table = databaseTables.find(t => t.tableName.toLowerCase() === activeTableName.toLowerCase());
+
+      if (!table) {
+        inspector.innerHTML = `<div class="card py-4 text-center text-muted">Table "${escapeHtml(activeTableName)}" not found.</div>`;
+        return;
+      }
+
+      let decryptedBtnHtml = '';
+      if (currentViewMode === 'data') {
+        const activeClass = isDecryptedMode ? 'active-decrypted' : '';
+        const btnLabel = isDecryptedMode ? '🔓 Decrypted Data: ON' : '🔒 Raw DB Values';
+        decryptedBtnHtml = `
+          <button type="button" class="view-mode-btn ${activeClass}" onclick="toggleDecryptedMode()" title="Toggle between decrypted/human-readable data and raw DB values">
+            ${btnLabel}
+          </button>
+        `;
+      }
+
+      const rowLabel = table.rowCount === 1 ? 'row' : 'rows';
+      const schemaTabActive = currentViewMode === 'schema' ? 'active' : '';
+      const dataTabActive = currentViewMode === 'data' ? 'active' : '';
+
+      // Render Meta Header with View Mode Switcher
+      const headerHtml = `
+        <div class="table-meta-header">
+          <div class="table-meta-title">
+            <h3>${escapeHtml(table.tableName)}</h3>
+            <span class="quick-pill">${table.columns.length} columns</span>
+            <span class="quick-pill">${table.rowCount} ${rowLabel}</span>
+          </div>
+          <div class="view-mode-tabs">
+            <button type="button" class="view-mode-btn ${schemaTabActive}" onclick="setViewMode('schema')">
+              Columns &amp; Schema
+            </button>
+            <button type="button" class="view-mode-btn ${dataTabActive}" onclick="setViewMode('data')">
+              Live Data Rows (SELECT *)
+            </button>
+            ${decryptedBtnHtml}
+          </div>
+        </div>
+      `;
+
+      if (currentViewMode === 'schema') {
+        inspector.innerHTML = headerHtml + renderTableSchema(table);
+      } else {
+        await renderTableData(table, inspector, headerHtml);
+      }
+    }
+
+    async function loadDatabaseUsers() {
+      const container = document.getElementById('users-grid-container');
+      try {
+        const users = await fetchApi('/api/dev/users');
+        if (!users || !users.length) {
+          container.innerHTML = '<div class="card py-4 text-center text-muted" style="grid-column: 1 / -1;">No users registered yet.</div>';
+          return;
+        }
+
+        document.getElementById('nav-users-count').textContent = users.length;
+
+        container.innerHTML = users.map(u => {
+          const isOwner = u.role === 'OWNER';
+          let doubleLetter = 'TD';
+          if (u.initials) {
+            doubleLetter = u.initials;
+          } else if (u.fullName) {
+            const parts = u.fullName.trim().split(/\s+/);
+            doubleLetter = parts.length === 1 ? parts[0].substring(0, Math.min(2, parts[0].length)).toUpperCase() : (parts[0][0] + parts[parts.length - 1][0]).toUpperCase();
+          }
+          return `
+          <div class="card user-card">
+            <div class="user-identity-header">
+              <div class="user-avatar-badge" title="${escapeHtml(u.fullName || 'User')}">${doubleLetter}</div>
+              <div class="user-identity-details">
+                <div class="user-identity-name">${escapeHtml(u.fullName || 'User')}</div>
+                <div class="user-identity-role-badge">${escapeHtml(u.displayRole || u.hierarchyRole || (isOwner ? 'Workspace Owner' : (u.role || 'Member')))} · ${escapeHtml(u.organizationName || 'No Organization')}</div>
+              </div>
+              <span class="${u.status === 'ACTIVE' ? 'status-active-pill' : 'quick-pill'}">${escapeHtml(u.status || 'ACTIVE')}</span>
+            </div>
+
+            <div class="kv-list">
+              <div class="kv-item"><span class="kv-key">Full Name</span><span class="kv-val">${escapeHtml(u.fullName || '—')}</span></div>
+              <div class="kv-item"><span class="kv-key">Login Email</span><span class="kv-val">${escapeHtml(u.email || '—')}</span></div>
+              <div class="kv-item kv-item-highlight">
+                <span class="kv-key kv-key-highlight">Password Note</span>
+                <span class="kv-val kv-val-highlight">${escapeHtml(u.unhashedPasswordNote || 'Configured during registration')}</span>
+              </div>
+              <div class="kv-item"><span class="kv-key">Role</span><span class="kv-val">${escapeHtml(u.hierarchyRole || u.role || 'MEMBER')}</span></div>
+              <div class="kv-item"><span class="kv-key">Department</span><span class="kv-val">${escapeHtml(u.departmentName || '—')}</span></div>
+              <div class="kv-item"><span class="kv-key">Team</span><span class="kv-val">${escapeHtml(u.teamName || '—')}</span></div>
+              <div class="kv-item"><span class="kv-key">Organization</span><span class="kv-val">${escapeHtml(u.organizationName || 'None')}</span></div>
+              <div class="kv-item"><span class="kv-key">Org ID</span><span class="kv-val text-xs">${escapeHtml(u.organizationId || '—')}</span></div>
+              <div class="kv-item"><span class="kv-key">User ID</span><span class="kv-val text-xs">${escapeHtml(u.id || '—')}</span></div>
+              <div class="kv-item"><span class="kv-key">Attendance</span><span class="kv-val ${isOwner ? 'kv-val-exempt' : ''}">${isOwner ? 'Exempt (Owner)' : 'Tracked Daily'}</span></div>
+            </div>
+
+            <div>
+              <span class="snippet-label">Quick Copy Email:</span>
+              <div class="code-box">
+                <span class="code-text">${escapeHtml(u.email || '')}</span>
+                <button type="button" class="copy-btn" onclick="copySnippetText('${escapeHtml(u.email || '')}')">Copy</button>
+              </div>
+            </div>
+            <div>
+              <span class="snippet-label-highlight">Quick Copy Password:</span>
+              <div class="code-box code-box-highlight">
+                <span class="code-text code-text-highlight">${escapeHtml(u.unhashedPasswordNote || 'Configured during registration')}</span>
+                <button type="button" class="copy-btn" onclick="copySnippetText('${escapeHtml(u.unhashedPasswordNote || 'Configured during registration')}')">Copy</button>
+              </div>
+            </div>
+
+            <div class="user-card-actions">
+              <button type="button" class="btn-login-as" onclick="loginAsUser('${escapeHtml(u.id)}', '${escapeHtml(u.fullName || 'User')}')" title="Authenticate and open workspace immediately as this user">
+                <span>🚀</span> One-Click Login
+              </button>
+              <a href="/pages/login/login.html?email=${encodeURIComponent(u.email || '')}" target="_blank" class="btn-prefill-login" title="Open Login desk with this email pre-filled">
+                <span>🔑</span> Login Page ↗
+              </a>
+            </div>
+          </div>
+        `;}).join('');
+
+      } catch (err) {
+        console.error('Error fetching users from DB', err);
+        container.innerHTML = `<div class="card py-4 text-center" style="grid-column: 1 / -1; color: var(--color-danger);">${formatDevApiFailureMessage(err, 'user accounts')}</div>`;
+      }
+    }
+
+    async function loginAsUser(userId, name) {
+      showToast(`Signing in as ${name}...`);
+      try {
+        const res = await fetch(`${API_BASE}/api/dev/login-as/${encodeURIComponent(userId)}`, {
+          method: 'POST',
+          headers: { 'Accept': 'application/json' },
+          credentials: 'include'
+        });
+        if (!res.ok) {
+          const errJson = await res.json().catch(() => ({}));
+          throw new Error(errJson.message || `HTTP ${res.status}`);
+        }
+        showToast(`Signed in as ${name}! Opening Dashboard...`);
+        setTimeout(() => {
+          const targetUrl = (typeof Company === 'function' ? Company('url') : '/');
+          window.open(targetUrl, '_blank');
+        }, 500);
+      } catch (err) {
+        showToast(`Login failed: ${err.message}`);
+        console.error('Error logging in as user', err);
+      }
+    }
+
+    async function refreshDatabaseData() {
+      const refreshBtn = document.getElementById('db-refresh-btn');
+      const icon = document.getElementById('refresh-icon');
+      if (refreshBtn) refreshBtn.disabled = true;
+      if (icon) icon.style.display = 'inline-block';
+
+      try {
+        await Promise.all([
+          loadDatabaseOverview(),
+          loadDatabaseTables(),
+          loadDatabaseUsers()
+        ]);
+      } catch (e) {
+        console.warn('Refresh error', e);
+      } finally {
+        if (refreshBtn) refreshBtn.disabled = false;
+      }
+    }
+
+    function escapeHtml(str) {
+      if (!str) return '';
+      return String(str)
+        .replaceAll('&', '&amp;')
+        .replaceAll('<', '&lt;')
+        .replaceAll('>', '&gt;')
+        .replaceAll('"', '&quot;')
+        .replaceAll("'", '&#39;');
+    }
+
+    // Initial Load on Page Load
+    document.addEventListener('DOMContentLoaded', () => {
+      refreshDatabaseData();
+    });
+  </script>
+</body>
+</html>

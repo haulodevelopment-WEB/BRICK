@@ -1,0 +1,624 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>brick — department details.</title>
+  <link rel="icon" type="image/png" href="/assets/bric-icon.png" data-company="icon">
+  <script>
+    (function () {
+      var t = localStorage.getItem('brick-theme') || 'light';
+      document.documentElement.dataset.theme = t;
+      if (localStorage.getItem('brick-sidebar-collapsed') === 'true') {
+        document.documentElement.classList.add('sidebar-collapsed');
+      }
+    })();
+  </script>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Inter+Tight:wght@400;500;600;700;800;900&family=Montserrat:wght@400;500;600;700;800;900&display=swap">
+  <link rel="stylesheet" href="/fragments/fonts/fonts.css?v=12">
+  <link rel="stylesheet" href="/fragments/theme/theme.css?v=15">
+  <link rel="stylesheet" href="/fragments/theme/reset.css">
+  <link rel="stylesheet" href="/fragments/sidebar/sidebar.css?v=17">
+  <link rel="stylesheet" href="/fragments/navbar/navbar.css?v=17">
+  <link rel="stylesheet" href="/shared/css/org-management.css?v=8">
+  <link rel="stylesheet" href="/pages/workspace/departments/departments-page/departments.css?v=3">
+  <link rel="stylesheet" href="/pages/workspace/departments/department-details/department-details.css?v=1">
+</head>
+<body class="dashboard-body org-page-body">
+  <div class="org-master-wrapper">
+    <div id="sidebar-mount" class="sidebar-mount-area"></div>
+    <div class="org-main-area">
+      <div id="navbar-mount"></div>
+
+      <nav class="org-subnav" aria-label="Organization Structure">
+        <a href="/pages/workspace/workspace.html" class="org-subnav-link">Workspace Overview</a>
+        <a href="/workspace/organization" class="org-subnav-link">Organization Data</a>
+        <a href="/pages/workspace/employees/employees.html" class="org-subnav-link">Employees</a>
+        <a href="/workspace/departments" class="org-subnav-link active">Departments</a>
+        <a href="/workspace/teams" class="org-subnav-link">Teams</a>
+        <a href="/pages/workspace/roles-permissions/roles-permissions.html" class="org-subnav-link">Roles &amp; Permissions</a>
+        <a href="/pages/workspace/employees/employees.html#structure" class="org-subnav-link">Team Structure</a>
+        <a href="/pages/workspace/employees/tabs/employee-invitations/invitations.html" class="org-subnav-link">Employee Onboarding</a>
+      </nav>
+
+      <main class="org-content">
+        <div class="org-breadcrumb">
+          <a href="/workspace/departments">DEPARTMENTS</a>
+          <span>/</span>
+          <span id="dd-breadcrumb-code">DETAILS</span>
+        </div>
+
+        <div id="dd-error-banner" class="org-error-banner org-hidden"></div>
+
+        <!-- Department Hero Banner & Tabs -->
+        <section class="org-detail-hero">
+          <div class="org-detail-cover" id="dd-cover-banner"></div>
+          <div class="org-detail-hero-body">
+            <div>
+              <div class="org-detail-title-row">
+                <div class="org-icon-badge" id="dd-hero-icon"></div>
+                <h1 class="org-detail-title" id="dd-title">Loading...</h1>
+                <span class="org-code-chip" id="dd-code">--</span>
+                <span id="dd-status-badge"></span>
+                <span id="dd-vis-badge"></span>
+              </div>
+              <p class="org-subtitle" id="dd-description"></p>
+              <div class="dd-hero-meta" id="dd-parent-meta"></div>
+            </div>
+            <div class="org-header-actions">
+              <button type="button" class="org-btn-secondary org-hidden" id="btn-dd-edit">Edit Department</button>
+              <button type="button" class="org-btn-secondary org-hidden" id="btn-dd-head">Change Head</button>
+              <button type="button" class="org-btn-primary org-hidden" id="btn-dd-create-team">+ Create Team</button>
+              <button type="button" class="org-btn-danger org-hidden" id="btn-dd-archive">Archive</button>
+            </div>
+          </div>
+
+          <div class="org-tabs-bar" role="tablist">
+            <button type="button" class="org-tab-btn active" data-tab="overview">Overview</button>
+            <button type="button" class="org-tab-btn" data-tab="teams">Teams</button>
+            <button type="button" class="org-tab-btn" data-tab="people">People</button>
+            <button type="button" class="org-tab-btn" data-tab="projects">Projects</button>
+            <button type="button" class="org-tab-btn" data-tab="activity">Activity</button>
+            <button type="button" class="org-tab-btn" data-tab="settings">Settings</button>
+          </div>
+        </section>
+
+        <!-- TAB 1: Overview -->
+        <section class="org-tab-pane active" id="pane-overview">
+          <div class="org-kpi-grid">
+            <div class="org-kpi-card org-kpi-card--accent">
+              <span class="org-kpi-label">Total Teams</span>
+              <span class="org-kpi-val" id="ov-team-count">0</span>
+            </div>
+            <div class="org-kpi-card">
+              <span class="org-kpi-label">Department Employees</span>
+              <span class="org-kpi-val" id="ov-member-count">0</span>
+            </div>
+            <div class="org-kpi-card">
+              <span class="org-kpi-label">Active Projects</span>
+              <span class="org-kpi-val" id="ov-project-count">0</span>
+            </div>
+            <div class="org-kpi-card">
+              <span class="org-kpi-label">Created Date</span>
+              <span class="org-kpi-val" style="font-size:1.25rem;" id="ov-created-date">--</span>
+            </div>
+          </div>
+
+          <div class="org-two-col">
+            <div class="org-card">
+              <h2 class="org-card-title">Department Summary &amp; Leadership</h2>
+              <p id="ov-full-desc" style="font-size:13.5px; line-height:1.55; color:var(--dash-text-body); margin:0;"></p>
+              <div class="org-meta-grid">
+                <div class="org-meta-box">
+                  <div class="org-meta-lbl">Department Head</div>
+                  <div class="org-meta-val" id="ov-head-name">Unassigned</div>
+                </div>
+                <div class="org-meta-box">
+                  <div class="org-meta-lbl">Assistant Head</div>
+                  <div class="org-meta-val" id="ov-assistant-name">None</div>
+                </div>
+                <div class="org-meta-box">
+                  <div class="org-meta-lbl">Reporting Manager</div>
+                  <div class="org-meta-val" id="ov-manager-name">None</div>
+                </div>
+                <div class="org-meta-box">
+                  <div class="org-meta-lbl">Category</div>
+                  <div class="org-meta-val" id="ov-category">General</div>
+                </div>
+              </div>
+              <div id="ov-subdepts-wrap" class="org-hidden">
+                <h3 class="org-card-title" style="margin-bottom:8px;">Sub-Departments</h3>
+                <div id="ov-subdepts-list" class="org-header-actions"></div>
+              </div>
+            </div>
+
+            <div class="org-card">
+              <h2 class="org-card-title">Recent Changes</h2>
+              <div class="org-timeline" id="ov-recent-activity"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- TAB 2: Teams -->
+        <section class="org-tab-pane" id="pane-teams">
+          <div class="org-toolbar">
+            <div class="org-search-wrap">
+              <svg class="org-search-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+              <input type="search" id="dd-team-search" class="org-input" placeholder="Search department teams...">
+            </div>
+            <div class="org-filter-group">
+              <div class="org-view-toggle" role="group" aria-label="Department teams view mode">
+                <button type="button" class="org-view-btn active" id="dd-teams-btn-cards" data-view="cards">Cards</button>
+                <button type="button" class="org-view-btn" id="dd-teams-btn-table" data-view="table">Table</button>
+              </div>
+              <select id="dd-team-status" class="org-select">
+                <option value="ALL">All Statuses</option>
+                <option value="ACTIVE">Active</option>
+                <option value="ARCHIVED">Archived</option>
+              </select>
+              <button type="button" class="org-btn-primary org-hidden" id="btn-tab-create-team">+ Create Team</button>
+            </div>
+          </div>
+          <div class="org-cards-grid" id="dd-teams-grid"></div>
+          <div class="org-dir-table-wrap" id="dd-teams-table-wrap" style="display:none;">
+            <div class="org-dir-table-scroll">
+              <table class="org-dir-table">
+                <thead>
+                  <tr>
+                    <th>Team</th>
+                    <th>Team Lead</th>
+                    <th>Members</th>
+                    <th>Projects</th>
+                    <th>Status</th>
+                    <th>Action</th>
+                  </tr>
+                </thead>
+                <tbody id="dd-teams-tbody"></tbody>
+              </table>
+            </div>
+          </div>
+          <div class="org-pagination-bar" id="dd-teams-pagination-bar" style="display:none;">
+            <div class="org-pagination-info" id="dd-teams-pagination-info"></div>
+            <div class="org-pagination-controls" id="dd-teams-pagination-controls"></div>
+          </div>
+        </section>
+
+        <!-- TAB 3: People -->
+        <section class="org-tab-pane" id="pane-people">
+          <div class="org-toolbar">
+            <div class="org-search-wrap">
+              <svg class="org-search-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+              <input type="search" id="dd-people-search" class="org-input" placeholder="Search members by name, email, or title...">
+            </div>
+            <div class="org-filter-group">
+              <div class="org-view-toggle" role="group" aria-label="Department people view mode">
+                <button type="button" class="org-view-btn active" id="dd-people-btn-cards" data-view="cards">Cards</button>
+                <button type="button" class="org-view-btn" id="dd-people-btn-table" data-view="table">Table</button>
+              </div>
+              <select id="dd-people-team-filter" class="org-select" aria-label="Filter by team">
+                <option value="">All Teams</option>
+              </select>
+              <select id="dd-people-status-filter" class="org-select" aria-label="Filter by status">
+                <option value="ALL">All Statuses</option>
+                <option value="ACTIVE">Active</option>
+                <option value="REMOVED">Removed</option>
+              </select>
+              <button type="button" class="org-btn-primary org-hidden" id="btn-dd-add-members">+ Assign Employees</button>
+            </div>
+          </div>
+          <div class="org-cards-grid" id="dd-people-cards"></div>
+          <div class="org-dir-table-wrap" id="dd-people-table-wrap" style="display:none;">
+            <div class="org-dir-table-scroll">
+              <table class="org-dir-table">
+                <thead>
+                  <tr>
+                    <th>Employee</th>
+                    <th>Job Title</th>
+                    <th>Teams</th>
+                    <th>Department Role</th>
+                    <th>Status</th>
+                    <th>Joined</th>
+                    <th>Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="dd-people-tbody"></tbody>
+              </table>
+            </div>
+          </div>
+          <div class="org-pagination-bar" id="dd-people-pagination-bar" style="display:none;">
+            <div class="org-pagination-info" id="dd-people-pagination-info"></div>
+            <div class="org-pagination-controls" id="dd-people-pagination-controls"></div>
+          </div>
+        </section>
+
+        <!-- TAB 4: Projects -->
+        <section class="org-tab-pane" id="pane-projects">
+          <div class="org-toolbar">
+            <div class="org-search-wrap">
+              <svg class="org-search-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+              <input type="search" id="dd-projects-search" class="org-input" placeholder="Search department projects...">
+            </div>
+            <div class="org-filter-group">
+              <div class="org-view-toggle" role="group" aria-label="Department projects view mode">
+                <button type="button" class="org-view-btn active" id="dd-projects-btn-cards" data-view="cards">Cards</button>
+                <button type="button" class="org-view-btn" id="dd-projects-btn-table" data-view="table">Table</button>
+              </div>
+              <select id="dd-projects-status-filter" class="org-select" aria-label="Filter projects by status">
+                <option value="ALL">All Statuses</option>
+                <option value="ACTIVE">Active</option>
+                <option value="PLANNING">Planning</option>
+                <option value="ON_HOLD">On Hold</option>
+                <option value="COMPLETED">Completed</option>
+              </select>
+            </div>
+          </div>
+          <div class="org-cards-grid" id="dd-projects-cards"></div>
+          <div class="org-dir-table-wrap" id="dd-projects-table-wrap" style="display:none;">
+            <div class="org-dir-table-scroll">
+              <table class="org-dir-table">
+                <thead>
+                  <tr>
+                    <th>Project</th>
+                    <th>Project Owner</th>
+                    <th>Team</th>
+                    <th>Priority</th>
+                    <th>Status</th>
+                    <th>Deadline</th>
+                    <th>Progress</th>
+                  </tr>
+                </thead>
+                <tbody id="dd-projects-tbody"></tbody>
+              </table>
+            </div>
+          </div>
+          <div class="org-pagination-bar" id="dd-projects-pagination-bar" style="display:none;">
+            <div class="org-pagination-info" id="dd-projects-pagination-info"></div>
+            <div class="org-pagination-controls" id="dd-projects-pagination-controls"></div>
+          </div>
+        </section>
+
+        <!-- TAB 5: Activity -->
+        <section class="org-tab-pane" id="pane-activity">
+          <div class="org-card">
+            <h2 class="org-card-title">Department Audit &amp; Activity History</h2>
+            <div class="org-timeline" id="dd-activity-timeline"></div>
+          </div>
+        </section>
+
+        <!-- TAB 6: Settings -->
+        <section class="org-tab-pane" id="pane-settings">
+          <div class="org-card">
+            <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:12px; flex-wrap:wrap; margin-bottom:14px;">
+              <div>
+                <h2 class="org-card-title">Department Configuration &amp; Lifecycle</h2>
+                <p class="org-subtitle" style="margin:2px 0 0;">Manage department metadata, leadership, team creation rules, and visibility.</p>
+              </div>
+              <button type="button" class="org-btn-danger org-hidden" id="btn-settings-archive-dept">Archive Department</button>
+            </div>
+            <form id="dd-settings-form" style="display:flex; flex-direction:column; gap:14px;">
+              <div class="org-form-grid-2">
+                <div class="org-field">
+                  <label class="org-label" for="ds-name">Department Name <span class="org-req">*</span></label>
+                  <input type="text" id="ds-name" class="org-input" required>
+                </div>
+                <div class="org-field">
+                  <label class="org-label" for="ds-category">Category</label>
+                  <input type="text" id="ds-category" class="org-input">
+                </div>
+              </div>
+              <div class="org-field">
+                <label class="org-label" for="ds-desc">Description <span class="org-req">*</span></label>
+                <textarea id="ds-desc" class="org-textarea" rows="3" required></textarea>
+              </div>
+              <div class="org-form-grid-2">
+                <div class="org-field">
+                  <label class="org-label" for="ds-head">Department Head</label>
+                  <select id="ds-head" class="org-select"><option value="">Unassigned</option></select>
+                </div>
+                <div class="org-field">
+                  <label class="org-label" for="ds-assistant">Assistant Department Head</label>
+                  <select id="ds-assistant" class="org-select"><option value="">None</option></select>
+                </div>
+              </div>
+              <div class="org-form-grid-2">
+                <div class="org-field">
+                  <label class="org-label" for="ds-visibility">Visibility</label>
+                  <select id="ds-visibility" class="org-select">
+                    <option value="ORGANIZATION_WIDE">Organization-wide</option>
+                    <option value="RESTRICTED">Restricted</option>
+                  </select>
+                </div>
+                <div class="org-field" style="display:flex; align-items:flex-end; padding-bottom:6px;">
+                  <label style="display:flex; align-items:center; gap:8px; font-size:13px; font-weight:600;">
+                    <input type="checkbox" id="ds-allow-teams" checked>
+                    <span>Allow creating teams in this department</span>
+                  </label>
+                </div>
+              </div>
+              <div id="ds-error" class="org-error-banner org-hidden"></div>
+              <div class="org-header-actions">
+                <button type="submit" class="org-btn-primary" id="btn-save-dept-settings">Save Department Settings</button>
+              </div>
+            </form>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <!-- Modal: Edit Department / Change Head -->
+  <div class="org-modal-backdrop" id="dd-edit-modal" role="dialog" aria-modal="true">
+    <div class="org-modal-card">
+      <div class="org-modal-header">
+        <div>
+          <div class="org-modal-eyebrow">DEPARTMENT SETTINGS</div>
+          <h2 class="org-modal-title" id="dd-edit-modal-title">Edit Department</h2>
+        </div>
+        <button type="button" class="org-modal-close" data-close-modal="dd-edit-modal">&times;</button>
+      </div>
+      <form id="dd-edit-form" class="org-modal-form" novalidate>
+        <div class="org-modal-body">
+          <div class="org-form-grid-split">
+            <div class="org-field">
+              <label class="org-label" for="ed-name">Department Name <span class="org-req">*</span></label>
+              <input type="text" id="ed-name" class="org-input" required>
+            </div>
+            <div class="org-field">
+              <label class="org-label" for="ed-visibility">Visibility</label>
+              <select id="ed-visibility" class="org-select">
+                <option value="ORGANIZATION_WIDE">Organization-wide</option>
+                <option value="RESTRICTED">Restricted</option>
+              </select>
+            </div>
+          </div>
+          <div class="org-field">
+            <label class="org-label" for="ed-desc">Description <span class="org-req">*</span></label>
+            <textarea id="ed-desc" class="org-textarea" required></textarea>
+          </div>
+          <div class="org-form-grid-3">
+            <div class="org-field">
+              <label class="org-label" for="ed-head">Department Head</label>
+              <select id="ed-head" class="org-select"><option value="">Unassigned</option></select>
+            </div>
+            <div class="org-field">
+              <label class="org-label" for="ed-assistant">Assistant Head</label>
+              <select id="ed-assistant" class="org-select"><option value="">None</option></select>
+            </div>
+            <div class="org-field">
+              <label class="org-label" for="ed-manager">Reporting Manager</label>
+              <select id="ed-manager" class="org-select"><option value="">None</option></select>
+            </div>
+          </div>
+          <div class="org-field">
+            <label class="org-label" for="ed-reason">Change Reason (Audit Log)</label>
+            <input type="text" id="ed-reason" class="org-input" placeholder="Optional note for audit history">
+          </div>
+          <div class="org-field" style="margin-top:8px;">
+            <label class="org-label">Teams &amp; Team Members</label>
+            <div class="dept-edit-teams-list" id="ed-teams-members-list">
+              <div class="dept-empty-note">Loading teams and team members...</div>
+            </div>
+          </div>
+        </div>
+        <div id="dd-edit-error" class="org-error-banner org-modal-error org-hidden"></div>
+        <div class="org-modal-footer">
+          <div class="org-modal-footer-actions">
+            <button type="button" class="org-btn-secondary" data-close-modal="dd-edit-modal">Cancel</button>
+            <button type="submit" class="org-btn-primary">Save Changes</button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal: Create Team Under This Department -->
+  <div class="org-modal-backdrop" id="dd-create-team-modal" role="dialog" aria-modal="true">
+    <div class="org-modal-card">
+      <div class="org-modal-header">
+        <div>
+          <div class="org-modal-eyebrow">NEW TEAM UNDER DEPARTMENT</div>
+          <h2 class="org-modal-title">create team.</h2>
+        </div>
+        <button type="button" class="org-modal-close" data-close-modal="dd-create-team-modal">&times;</button>
+      </div>
+      <form id="dd-create-team-form" class="org-modal-form" novalidate>
+        <div class="org-modal-body">
+          <div class="org-modal-section">
+            <div class="org-sec-header"><span class="org-sec-num">01</span><div><h3 class="org-sec-title">Team Identity</h3></div></div>
+            <div class="org-form-grid-split">
+              <div class="org-field">
+                <label class="org-label" for="ct-name">Team Name <span class="org-req">*</span></label>
+                <input type="text" id="ct-name" class="org-input" placeholder="e.g. Frontend Team" required>
+              </div>
+              <div class="org-field">
+                <label class="org-label" for="ct-code">Team Code <span class="org-badge-auto">AUTO</span></label>
+                <input type="text" id="ct-code" class="org-input org-input-readonly" readonly>
+              </div>
+            </div>
+            <div class="org-field">
+              <label class="org-label" for="ct-desc">Team Description <span class="org-req">*</span></label>
+              <textarea id="ct-desc" class="org-textarea" placeholder="Describe the team's mission and deliverables..." required></textarea>
+            </div>
+            <div class="org-form-grid-2">
+              <div class="org-field">
+                <label class="org-label" for="ct-category">Team Category</label>
+                <select id="ct-category" class="org-select"></select>
+              </div>
+              <div class="org-field">
+                <label class="org-label" for="ct-visibility">Team Visibility <span class="org-req">*</span></label>
+                <select id="ct-visibility" class="org-select">
+                  <option value="ORGANIZATION_WIDE">Organization-wide</option>
+                  <option value="RESTRICTED">Restricted</option>
+                </select>
+              </div>
+            </div>
+          </div>
+
+          <div class="org-modal-section">
+            <div class="org-sec-header"><span class="org-sec-num">02</span><div><h3 class="org-sec-title">Leadership &amp; Initial Members</h3></div></div>
+            <div class="org-form-grid-2">
+              <div class="org-field">
+                <label class="org-label" for="ct-lead">Team Lead</label>
+                <select id="ct-lead" class="org-select"></select>
+              </div>
+              <div class="org-field">
+                <label class="org-label" for="ct-assistant">Assistant Lead</label>
+                <select id="ct-assistant" class="org-select"><option value="">None (optional)</option></select>
+              </div>
+            </div>
+            <div class="org-field">
+              <label class="org-label">Additional Members (Optional — Cross-Department Allowed)</label>
+              <div class="org-member-picker-list" id="ct-members-picker"></div>
+            </div>
+          </div>
+        </div>
+        <div id="dd-create-team-error" class="org-error-banner org-modal-error org-hidden"></div>
+        <div class="org-modal-footer">
+          <div class="org-modal-footer-actions">
+            <button type="button" class="org-btn-secondary" data-close-modal="dd-create-team-modal">Cancel</button>
+            <button type="submit" class="org-btn-primary">Create Team</button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal: Assign Employees to Department -->
+  <div class="org-modal-backdrop" id="dd-assign-modal" role="dialog" aria-modal="true">
+    <div class="org-modal-card org-modal-card--sm">
+      <div class="org-modal-header">
+        <div>
+          <div class="org-modal-eyebrow">DEPARTMENT ROSTER</div>
+          <h2 class="org-modal-title">Assign Employees</h2>
+        </div>
+        <button type="button" class="org-modal-close" data-close-modal="dd-assign-modal">&times;</button>
+      </div>
+      <form id="dd-assign-form" class="org-modal-form" novalidate>
+        <div class="org-modal-body">
+          <div class="org-field">
+            <label class="org-label" for="am-role">Department Role / Responsibility</label>
+            <input type="text" id="am-role" class="org-input" placeholder="e.g. Senior Engineer or Member" value="Member">
+          </div>
+          <div class="org-field">
+            <label class="org-label">Select Organization Employees</label>
+            <div class="org-member-picker-list" id="am-picker-list"></div>
+          </div>
+          <label style="display:flex; align-items:center; gap:8px; font-size:12.5px; cursor:pointer;">
+            <input type="checkbox" id="am-confirm-reassign">
+            <span>Confirm transferring employees who currently belong to another department</span>
+          </label>
+        </div>
+        <div id="dd-assign-error" class="org-error-banner org-modal-error org-hidden"></div>
+        <div class="org-modal-footer">
+          <div class="org-modal-footer-actions">
+            <button type="button" class="org-btn-secondary" data-close-modal="dd-assign-modal">Cancel</button>
+            <button type="submit" class="org-btn-primary">Assign Selected</button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal: Controlled Employee Department Transfer -->
+  <div class="org-modal-backdrop" id="dd-transfer-modal" role="dialog" aria-modal="true">
+    <div class="org-modal-card org-modal-card--sm">
+      <div class="org-modal-header">
+        <div>
+          <div class="org-modal-eyebrow">CONTROLLED DEPARTMENT TRANSFER</div>
+          <h2 class="org-modal-title">Change Department</h2>
+          <p class="org-modal-sub" id="tr-emp-label"></p>
+        </div>
+        <button type="button" class="org-modal-close" data-close-modal="dd-transfer-modal">&times;</button>
+      </div>
+      <form id="dd-transfer-form" class="org-modal-form" novalidate>
+        <div class="org-modal-body">
+          <div class="org-field">
+            <label class="org-label" for="tr-target-dept">Target Department <span class="org-req">*</span></label>
+            <select id="tr-target-dept" class="org-select" required></select>
+          </div>
+          <div id="tr-preview-box" class="org-warning-banner org-hidden"></div>
+          <div id="tr-teams-box" class="org-field org-hidden">
+            <label class="org-label">Review Existing Teams (Select teams to remove on transfer)</label>
+            <div class="org-member-picker-list" id="tr-teams-list"></div>
+          </div>
+          <div class="org-field">
+            <label class="org-label" for="tr-reason">Audit Log Reason</label>
+            <input type="text" id="tr-reason" class="org-input" placeholder="Reason for moving employee">
+          </div>
+        </div>
+        <div id="dd-transfer-error" class="org-error-banner org-modal-error org-hidden"></div>
+        <div class="org-modal-footer">
+          <div class="org-modal-footer-actions">
+            <button type="button" class="org-btn-secondary" data-close-modal="dd-transfer-modal">Cancel</button>
+            <button type="submit" class="org-btn-primary" id="btn-confirm-transfer">Confirm Transfer</button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal: Archive / Reactivate Department -->
+  <div class="org-modal-backdrop" id="dd-archive-modal" role="dialog" aria-modal="true">
+    <div class="org-modal-card org-modal-card--sm">
+      <div class="org-modal-header">
+        <div>
+          <div class="org-modal-eyebrow">DEPARTMENT STATUS</div>
+          <h2 class="org-modal-title" id="dd-arch-title">Archive Department</h2>
+        </div>
+        <button type="button" class="org-modal-close" data-close-modal="dd-archive-modal">&times;</button>
+      </div>
+      <div class="org-modal-body">
+        <p id="dd-arch-msg" style="font-size:13.5px; line-height:1.5;"></p>
+        <div class="org-field">
+          <label class="org-label" for="dd-arch-reason">Reason</label>
+          <input type="text" id="dd-arch-reason" class="org-input" placeholder="Optional audit note">
+        </div>
+        <div id="dd-arch-error" class="org-error-banner org-hidden"></div>
+      </div>
+      <div class="org-modal-footer">
+        <div class="org-modal-footer-actions">
+          <button type="button" class="org-btn-secondary" data-close-modal="dd-archive-modal">Cancel</button>
+          <button type="button" class="org-btn-danger" id="btn-dd-confirm-archive">Confirm</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: Remove Employee from Department Confirmation -->
+  <div class="org-modal-backdrop" id="dd-remove-emp-modal" role="dialog" aria-modal="true">
+    <div class="org-modal-card org-modal-card--sm">
+      <div class="org-modal-header">
+        <div>
+          <div class="org-modal-eyebrow">DEPARTMENT MEMBERSHIP REMOVAL</div>
+          <h2 class="org-modal-title">Remove Employee from Department</h2>
+        </div>
+        <button type="button" class="org-modal-close" data-close-modal="dd-remove-emp-modal">&times;</button>
+      </div>
+      <div class="org-modal-body">
+        <p id="drm-intro" style="font-size:13.5px; line-height:1.5; margin-top:0;"></p>
+        <div id="drm-blocking" class="org-error-banner org-hidden"></div>
+        <div id="drm-impact-box" class="org-warning-banner" style="font-size:12.5px; line-height:1.5;"></div>
+        <label id="drm-teams-opt" style="display:flex; align-items:center; gap:8px; margin-top:10px; font-size:13px; font-weight:600;">
+          <input type="checkbox" id="drm-remove-teams" checked>
+          <span>Also remove employee from this department's teams</span>
+        </label>
+        <div id="drm-error" class="org-error-banner org-hidden" style="margin-top:8px;"></div>
+      </div>
+      <div class="org-modal-footer">
+        <div class="org-modal-footer-actions">
+          <button type="button" class="org-btn-secondary" data-close-modal="dd-remove-emp-modal">Cancel</button>
+          <button type="button" class="org-btn-danger" id="btn-drm-confirm">Confirm Removal</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="/fragments/company-data/company-data.js?v=2"></script>
+  <script src="/shared/js/api.js?v=2"></script>
+  <script src="/shared/js/auth.js?v=3"></script>
+  <script src="/fragments/sidebar/sidebar.js?v=17"></script>
+  <script src="/fragments/navbar/navbar.js?v=17"></script>
+  <script src="/shared/js/org-management.js?v=7"></script>
+  <script src="/pages/workspace/departments/department-details/department-details.js?v=5"></script>
+</body>
+</html>

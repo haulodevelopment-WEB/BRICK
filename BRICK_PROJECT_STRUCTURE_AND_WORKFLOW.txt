@@ -1,0 +1,1963 @@
+================================================================================
+BRICK - COMPLETE PROJECT STRUCTURE TREE & SYSTEM WORKFLOW
+Generated: 2026-12-14 10:19:03
+================================================================================
+
+1. COMPLETE PROJECT STRUCTURE TREE (d:\brick)
+--------------------------------------------------------------------------------
+brick/
+|-- backups/
+|   |-- brick_backup_20261203_115917.sql
+|   |-- brick_backup_20261203_120945.sql
+|   |-- brick_backup_before_admin_reset.sql
+|   |-- brick_backup_before_full_wipe.sql
+|   |-- brick_backup_before_halulo_purge.sql
+|   |-- brick_code_20261201_162016.zip
+|   |-- brick_db_20261201_162016.sql
+|   +-- brick_preseed_20261203.sql
+|-- data/
+|   +-- private-share-assets/
+|       |-- 03bb0ffa-93aa-47fc-9983-23438165114c/
+|       |   +-- bcdbf8d3-68d7-4434-b20c-46e0ca4c01ac/
+|       |       |-- card-578006ac-3074-4617-9ab4-9551b1fb2861.pdf
+|       |       |-- card-578006ac-3074-4617-9ab4-9551b1fb2861.png
+|       |       |-- card-59f93c35-5715-4ad2-ad81-0fb0c42bf873.pdf
+|       |       |-- card-59f93c35-5715-4ad2-ad81-0fb0c42bf873.png
+|       |       |-- doc-8eeac03e-5406-40c0-bed2-833210e99fc6.pdf
+|       |       +-- doc-e9df93c6-e57b-4414-b66a-9e6933de5555.pdf
+|       |-- 0a7107d3-f431-457d-83f8-b49d3f72b302/
+|       |   +-- 2d7eeafa-18e8-4bbc-ad25-5f03be1b69e5/
+|       |       +-- doc-6790cde3-b274-4643-aa39-1ae38b7c767a.pdf
+|       |-- 116a3b2b-c495-4d0e-a43a-70c814bad6e1/
+|       |   +-- dcab7d8d-d315-4d1f-b384-471a8d055fd0/
+|       |       +-- doc-0ac1aa0a-28d1-488e-a481-e2a7e371f61f.pdf
+|       |-- 14516d80-a6fc-4135-8f03-068e213e7130/
+|       |   +-- 65e65b65-723d-4038-932b-beeef924dd46/
+|       |       |-- card-4b7a392f-b707-4022-a106-5adcd43cf676.pdf
+|       |       |-- card-4b7a392f-b707-4022-a106-5adcd43cf676.png
+|       |       +-- doc-05bc3d23-1ebb-4032-9579-179cdf8f1acb.pdf
+|       |-- 1a7dbf8f-c920-4e6b-9d60-4cb54b98af94/
+|       |   +-- 9dc7133c-23ae-4a03-856e-549bb0f3f954/
+|       |       |-- card-85a58541-c9b2-44bc-845e-d488ebbd37eb.pdf
+|       |       |-- card-85a58541-c9b2-44bc-845e-d488ebbd37eb.png
+|       |       +-- doc-d1412c5b-535d-4488-94c0-0993882d3586.pdf
+|       |-- 476daf40-bdba-4276-b37b-fb2babfa1da8/
+|       |   +-- 0914de7b-f4c3-4187-96ac-fb1bb0c37224/
+|       |       |-- card-8d763faf-59d6-40c3-9f2d-af520c954ff3.pdf
+|       |       |-- card-8d763faf-59d6-40c3-9f2d-af520c954ff3.png
+|       |       +-- doc-4192d0bf-37a8-478b-bb3b-b9ef0e40b2bf.pdf
+|       |-- 482acf30-6829-4db2-99a1-622bcadb35e9/
+|       |   +-- 523bcbfc-a9ae-444b-99a1-1ef863869e60/
+|       |       |-- card-1c522042-4ba5-4f8a-89a0-e9502885895a.pdf
+|       |       |-- card-1c522042-4ba5-4f8a-89a0-e9502885895a.png
+|       |       |-- card-7efa3c94-b43c-4cae-bcae-9eae1f4fd3a6.pdf
+|       |       |-- card-7efa3c94-b43c-4cae-bcae-9eae1f4fd3a6.png
+|       |       |-- doc-856f1293-1a6d-4295-96f0-0fa77587fc75.pdf
+|       |       +-- doc-b32b01cd-c2c9-4ba9-b462-80fba7888cc1.pdf
+|       |-- 4cfdc142-a142-46fb-81b4-69760d89ce74/
+|       |   +-- df604970-31c6-4c7f-b5b8-975c10061cbe/
+|       |       +-- doc-a7d422f6-700e-42e5-b007-e6fdde12cf0f.pdf
+|       |-- 553d3a6e-cffe-4a42-b43e-604d8fb05eea/
+|       |   +-- 0f7a3137-310d-4632-af13-f20a21f28b55/
+|       |       |-- card-9ee72825-2091-419c-b905-2c00acec68f4.pdf
+|       |       |-- card-9ee72825-2091-419c-b905-2c00acec68f4.png
+|       |       |-- card-aa42c7e4-a6a9-4e35-9c3b-a8f8c71be80a.pdf
+|       |       |-- card-aa42c7e4-a6a9-4e35-9c3b-a8f8c71be80a.png
+|       |       |-- doc-58aacf9e-5920-4b4b-ba7d-6a9d248e0f0d.pdf
+|       |       +-- doc-956ceed1-2265-4877-8823-dd85b6567f10.pdf
+|       |-- 58d039cd-7541-436e-b6ce-f37b7572cb66/
+|       |   +-- d29e8076-48e8-4afe-902e-7fdd569b2f01/
+|       |       |-- card-bb6298e8-7818-4878-86cf-c26ee42c2e00.pdf
+|       |       |-- card-bb6298e8-7818-4878-86cf-c26ee42c2e00.png
+|       |       +-- doc-7797cbe0-25e8-4413-bd4b-80382f397820.pdf
+|       |-- 5f6069e9-f3f5-4229-8571-4f81eb9411eb/
+|       |   +-- 0d987a69-a815-4d24-8315-03597b6a12b6/
+|       |       |-- card-3ed0fdea-c08a-4028-aa7e-237472f528b8.pdf
+|       |       |-- card-3ed0fdea-c08a-4028-aa7e-237472f528b8.png
+|       |       +-- doc-0f413b23-3afc-4295-b09f-94f214c5ab17.pdf
+|       |-- 63852c87-969a-465e-8ccc-5735d9f8c376/
+|       |   +-- 6ff54e6a-6dab-4a37-8a94-b94c6f3da4e3/
+|       |       +-- doc-c894a114-dc2c-4fff-8bb0-5d44b4a6ae7e.pdf
+|       |-- 6b0898b7-ecff-467d-afef-e7b0052dc0ab/
+|       |   +-- 0ef48449-198c-4718-af12-04376dc41afc/
+|       |       |-- card-7139a520-1f91-481a-9cdf-5a70fb5d93a9.pdf
+|       |       |-- card-7139a520-1f91-481a-9cdf-5a70fb5d93a9.png
+|       |       +-- doc-bdd4e356-43d7-4982-8013-343929d13c1e.pdf
+|       |-- 6da18491-ef16-45da-855a-8398405e3ed0/
+|       |   +-- 271420a0-d2f7-461b-8d7e-67952e7fdae7/
+|       |       |-- card-bff282fd-d6eb-44c8-92be-3c8903d414bc.pdf
+|       |       |-- card-bff282fd-d6eb-44c8-92be-3c8903d414bc.png
+|       |       +-- doc-86e4a479-35a2-42d0-91a3-a860abe62ca6.pdf
+|       |-- 70cb6d0b-a19f-41d0-9fbb-e802eab1f88b/
+|       |   +-- a5e22531-bd2b-4250-9897-1d26ed6bd50d/
+|       |       |-- card-032f8afe-f8a0-4ab0-8e7a-6fc7036db549.pdf
+|       |       |-- card-032f8afe-f8a0-4ab0-8e7a-6fc7036db549.png
+|       |       +-- doc-ea036db7-c309-464e-811e-1e03a4b630c2.pdf
+|       |-- 766fe877-6625-4f79-a113-611e51f5334d/
+|       |   +-- 43392cc3-2897-458c-81b8-0e29b1007c2d/
+|       |       |-- card-714715c4-bb3e-4476-aaa6-7cca593558ac.pdf
+|       |       |-- card-714715c4-bb3e-4476-aaa6-7cca593558ac.png
+|       |       +-- doc-94c39da8-802a-481b-8968-1d6aae5dda1b.pdf
+|       |-- 79337f65-f234-480c-b2ef-858e2c8f5931/
+|       |   +-- 8a83872c-ead3-4674-8eaf-cb95ba8da4ac/
+|       |       |-- card-4d888dfa-c0cc-471f-b606-3536e95efdb0.pdf
+|       |       |-- card-4d888dfa-c0cc-471f-b606-3536e95efdb0.png
+|       |       |-- card-524d194e-42bb-4a87-bd4b-ab80bf6faef4.pdf
+|       |       |-- card-524d194e-42bb-4a87-bd4b-ab80bf6faef4.png
+|       |       |-- doc-6da67e9e-be9a-447d-a6db-989aff1c5961.pdf
+|       |       +-- doc-89884425-d85f-49f2-9d71-c2dd213b6d9f.pdf
+|       |-- 7e98f785-7d17-45f2-9cb9-071e01bf0c75/
+|       |   +-- de4bce75-741d-4add-b3b3-68c3d41f7c85/
+|       |       |-- card-d4b61625-5047-4da4-ad13-1b0b55e08373.pdf
+|       |       |-- card-d4b61625-5047-4da4-ad13-1b0b55e08373.png
+|       |       |-- card-e827018e-0656-4be0-9531-b3eb09b0a205.pdf
+|       |       |-- card-e827018e-0656-4be0-9531-b3eb09b0a205.png
+|       |       |-- doc-71b403a3-f668-4c5d-bdbf-251024409595.pdf
+|       |       +-- doc-d7751893-d032-42e5-9f8c-00cfb0673374.pdf
+|       |-- 8037731f-badc-4b79-80e3-49903e0afcb8/
+|       |   +-- d3eee225-5811-4578-8461-d07adc8b0d04/
+|       |       |-- card-a163cdbd-637e-4b1d-b985-7820d88fc260.pdf
+|       |       |-- card-a163cdbd-637e-4b1d-b985-7820d88fc260.png
+|       |       |-- card-f8115315-8472-470f-a3c7-e38583a92fc0.pdf
+|       |       |-- card-f8115315-8472-470f-a3c7-e38583a92fc0.png
+|       |       |-- doc-cf252db3-ac90-44a8-b60f-563f65c90552.pdf
+|       |       +-- doc-e63a850e-2528-4234-b6c8-f7e4724f6fda.pdf
+|       |-- 80fef367-d1ec-4a74-b854-e1cdb861608f/
+|       |   +-- ddc9fbd6-e5f3-4985-b23b-bce5bddceb3d/
+|       |       |-- card-095c5140-6cea-4bc1-88e2-9cd7d989bebb.pdf
+|       |       |-- card-095c5140-6cea-4bc1-88e2-9cd7d989bebb.png
+|       |       |-- card-d3fe0f8b-156b-420b-8e11-4f1990226136.pdf
+|       |       |-- card-d3fe0f8b-156b-420b-8e11-4f1990226136.png
+|       |       |-- doc-659f2de9-4114-49c9-bcd0-fc1718848ad6.pdf
+|       |       +-- doc-b8bfd084-9cf5-4efd-93f2-cb3be9ec9d90.pdf
+|       |-- 89ec7647-87d9-4d8c-8013-9a916fc5111b/
+|       |   +-- 18968007-c20f-4239-977c-2b0176919fad/
+|       |       +-- doc-7b24b2df-b815-4f5d-ace7-01874f9854f5.pdf
+|       |-- 8a237d81-f5b1-4e3b-a44e-8fb30724ad17/
+|       |   +-- 70e3fd01-9cc7-487a-a971-5f8e9a248cff/
+|       |       +-- doc-dff83b88-0e24-4fa2-8985-b1ca15471350.pdf
+|       |-- 8c64de1e-3ca8-4323-ac55-d88b09483f25/
+|       |   +-- badc6597-1886-4245-93c6-bdd01d2c2213/
+|       |       |-- card-5b0511b1-b0ea-4704-b70c-1194baf0c6ca.pdf
+|       |       |-- card-5b0511b1-b0ea-4704-b70c-1194baf0c6ca.png
+|       |       |-- card-91c1cd6a-1719-4d6f-8884-b6f82cb885bb.pdf
+|       |       |-- card-91c1cd6a-1719-4d6f-8884-b6f82cb885bb.png
+|       |       |-- doc-eb004b6d-0f5e-4061-9ea6-c9b29a81ff0c.pdf
+|       |       +-- doc-fcd44f3b-fda1-4f6b-9236-915c309b72ac.pdf
+|       |-- 8dc094ad-aca3-44ef-a111-a180172a5132/
+|       |   +-- cf462868-eb7a-4365-815f-5aff358801bd/
+|       |       |-- card-f82b5321-12da-43b9-9deb-4dc34f2b0a69.pdf
+|       |       |-- card-f82b5321-12da-43b9-9deb-4dc34f2b0a69.png
+|       |       +-- doc-e5f8dfb3-dc52-408e-aa2b-02e1c992d739.pdf
+|       |-- 92faf990-2320-4f5b-a626-04ece9c27b8a/
+|       |   +-- 992f4517-b0fc-48cd-8d53-90c75b72c984/
+|       |       |-- card-474daceb-ba1b-4324-8fdb-67a08f8ae982.pdf
+|       |       |-- card-474daceb-ba1b-4324-8fdb-67a08f8ae982.png
+|       |       |-- card-e759fab7-631c-484a-9a02-eaef0491da7e.pdf
+|       |       |-- card-e759fab7-631c-484a-9a02-eaef0491da7e.png
+|       |       |-- doc-00598ff9-1419-4c80-8bfc-2a9c2e1233ac.pdf
+|       |       +-- doc-b19986bb-f900-47d1-bc15-20b1e36da4b1.pdf
+|       |-- 933eb107-d4d8-462c-83f0-a4e757623236/
+|       |   +-- 29af9979-ae75-496b-ab2c-34ce60d511d7/
+|       |       |-- card-3626d667-891e-4eb8-a05e-da46747fb859.pdf
+|       |       |-- card-3626d667-891e-4eb8-a05e-da46747fb859.png
+|       |       |-- card-d6d0a18d-85aa-46db-8321-4470807fb87c.pdf
+|       |       |-- card-d6d0a18d-85aa-46db-8321-4470807fb87c.png
+|       |       |-- doc-4f367fdb-a6fd-4d46-b863-6b420c46f489.pdf
+|       |       +-- doc-f056133d-5340-4880-a494-7d2296abc7be.pdf
+|       |-- 95387d4d-4ac6-49bc-99ce-84df9f514e92/
+|       |   +-- c50ab040-d4e7-4f45-b301-f6fe12bafc72/
+|       |       |-- card-cc371c65-33e0-4873-94d4-262d0dd2db96.pdf
+|       |       |-- card-cc371c65-33e0-4873-94d4-262d0dd2db96.png
+|       |       +-- doc-b6e0b61a-91a2-4ae0-a59c-6f3642992bfb.pdf
+|       |-- 96743a8a-ae3a-4d84-81b9-adcbb68d7984/
+|       |   +-- ac1938d7-47f6-445a-9d6f-bef25ae6d759/
+|       |       |-- card-1a018bd7-cfd0-4b03-8a49-5672ae2f0b8c.pdf
+|       |       |-- card-1a018bd7-cfd0-4b03-8a49-5672ae2f0b8c.png
+|       |       |-- card-bafea049-93fb-4dac-b2fe-c498f9d268c6.pdf
+|       |       |-- card-bafea049-93fb-4dac-b2fe-c498f9d268c6.png
+|       |       |-- doc-430d3995-ce4e-4f01-8abe-01f94a3f79d3.pdf
+|       |       +-- doc-6f9dedc7-11aa-45e0-a1aa-a02aca9c8de1.pdf
+|       |-- 9b7c0c7b-21ba-4b4d-bf67-e1bdc2c9a0d3/
+|       |   +-- f024aa66-b774-45c4-8cc5-b89e0747fcd9/
+|       |       |-- card-70bfa1f8-9c07-48d8-9861-f2b7f418d0ab.pdf
+|       |       |-- card-70bfa1f8-9c07-48d8-9861-f2b7f418d0ab.png
+|       |       |-- card-f09562c5-b7e8-4f73-bff8-3733cd0c651a.pdf
+|       |       |-- card-f09562c5-b7e8-4f73-bff8-3733cd0c651a.png
+|       |       |-- doc-a276ec74-6f64-4cc5-959a-fdc65b03147c.pdf
+|       |       +-- doc-be34c65d-b5be-4a43-bf94-3e4a77ca5c30.pdf
+|       |-- a179de05-5fc5-4e5d-a44e-2baf47e35ee6/
+|       |   +-- dce1b433-ac30-4990-8e0d-6730d494088f/
+|       |       +-- doc-65b09eff-e3d5-4af2-ba8b-b4c1d1b7e903.pdf
+|       |-- a9a7c8e8-8812-490f-b504-55a46e1b8923/
+|       |   +-- 905b1e89-3548-443b-99cc-d078e31ed6c4/
+|       |       |-- card-3b128f69-0926-4223-b7e7-39a07059691d.pdf
+|       |       |-- card-3b128f69-0926-4223-b7e7-39a07059691d.png
+|       |       +-- doc-858dea11-9ae5-4234-a01f-17ca67835b2f.pdf
+|       |-- ae73e556-0eb5-47c1-81c0-0d508fd4c02b/
+|       |   +-- 3f559d2a-4575-473d-ae80-cbfdbe76c4fa/
+|       |       |-- card-929853f9-7afe-4a40-8e45-312d762031f0.pdf
+|       |       |-- card-929853f9-7afe-4a40-8e45-312d762031f0.png
+|       |       +-- doc-1a3403e0-84ba-4d34-93d7-b0c9826830c7.pdf
+|       |-- b34252be-1566-4538-9045-45290c86e677/
+|       |   +-- 07be0608-df76-44f8-bede-e19c7ddd4a99/
+|       |       |-- card-7d138bc5-9725-44d4-b434-f76e095a5872.pdf
+|       |       |-- card-7d138bc5-9725-44d4-b434-f76e095a5872.png
+|       |       +-- doc-dd091d0b-a0e9-4af8-aba2-da0796f83279.pdf
+|       |-- b394421a-1929-42b0-a032-df9538ca1a6e/
+|       |   +-- 9b672437-b4e5-44b6-ad60-620e35d2eef8/
+|       |       |-- card-124fbe61-0d02-4f85-9768-caf121f7c275.pdf
+|       |       |-- card-124fbe61-0d02-4f85-9768-caf121f7c275.png
+|       |       |-- card-ccec44f6-b328-4f6b-9ffc-68257de62552.pdf
+|       |       |-- card-ccec44f6-b328-4f6b-9ffc-68257de62552.png
+|       |       |-- doc-17753908-68a5-4452-ae29-d227269d63b7.pdf
+|       |       +-- doc-d1b4a7d6-e533-4ab0-841b-5496ded15445.pdf
+|       |-- b692bb0e-aa93-4004-90e6-17498fcc493e/
+|       |   +-- 7351ca6d-e53a-41df-b2a6-0730a5a7f2fa/
+|       |       |-- card-2a0d3984-eeae-49f8-9689-b1374449f99a.pdf
+|       |       |-- card-2a0d3984-eeae-49f8-9689-b1374449f99a.png
+|       |       |-- card-e6483d10-ff9f-4deb-9d09-d2d39cd32c7d.pdf
+|       |       |-- card-e6483d10-ff9f-4deb-9d09-d2d39cd32c7d.png
+|       |       |-- doc-33c16502-4b3e-41fc-922b-26baa5a1cb88.pdf
+|       |       +-- doc-a33eac3a-c9ce-4460-991b-005fd4211214.pdf
+|       |-- d037eddd-a8ca-4451-b793-b8e1ca3076bc/
+|       |   +-- 3a2e11c1-16df-4201-9ab3-b60f96a911aa/
+|       |       |-- card-6f08107d-9f88-48d2-a270-bd6303e11cbb.pdf
+|       |       |-- card-6f08107d-9f88-48d2-a270-bd6303e11cbb.png
+|       |       +-- doc-0e7fd62e-6c89-4999-8acd-0100f38ab131.pdf
+|       |-- d674083c-23d8-40f2-9a8b-2e8c6c5e93de/
+|       |   +-- be09ed64-f987-4c06-a275-9252050a240e/
+|       |       |-- card-3e09c7da-f9fa-4fd8-8cdd-10a0cbc498bf.pdf
+|       |       |-- card-3e09c7da-f9fa-4fd8-8cdd-10a0cbc498bf.png
+|       |       +-- doc-a88d45df-a8b9-4579-abac-1a88682e412a.pdf
+|       |-- e01008e1-344e-46e1-a3d7-2289d0aa75af/
+|       |   +-- b4ccea64-7dd8-4541-8da8-aaed9420e7d7/
+|       |       |-- card-23cc9bba-e717-4af3-8dfe-5dd6651ec007.pdf
+|       |       |-- card-23cc9bba-e717-4af3-8dfe-5dd6651ec007.png
+|       |       +-- doc-b45ff5c7-b831-48b2-ab1c-db7d716f6dff.pdf
+|       |-- e1c753b3-5477-4a87-b440-adabd60816a4/
+|       |   +-- 45d5ba43-166f-49f5-bb56-e943646c78cb/
+|       |       +-- doc-476168ad-3efd-43b3-9eb6-d76254e22594.pdf
+|       |-- e392db20-cbc2-4cfd-b62d-c312f3799313/
+|       |   +-- 3eaf43c5-5411-490c-aeb3-7bbf1b4a38f5/
+|       |       |-- card-260e650f-bb7e-4b7f-b5e6-9c9b99a40675.pdf
+|       |       |-- card-260e650f-bb7e-4b7f-b5e6-9c9b99a40675.png
+|       |       |-- card-7f13d951-840f-469a-befb-94eefbb9a741.pdf
+|       |       |-- card-7f13d951-840f-469a-befb-94eefbb9a741.png
+|       |       |-- doc-81357fa0-6187-45b0-acd7-0bbadd1b9c94.pdf
+|       |       +-- doc-bffaaf12-eb32-4e6b-a3e9-8bfa6799d9ef.pdf
+|       |-- e4bca4eb-7aee-4e46-b43c-1e135ef963cc/
+|       |   +-- 67ae337c-16a5-431a-aa97-27826721667c/
+|       |       |-- card-069898ce-1432-4ba5-8e78-4bd77eb5e834.pdf
+|       |       |-- card-069898ce-1432-4ba5-8e78-4bd77eb5e834.png
+|       |       |-- card-2a7a981e-14cd-47ac-88d7-99b020425ae0.pdf
+|       |       |-- card-2a7a981e-14cd-47ac-88d7-99b020425ae0.png
+|       |       |-- doc-076a0f36-53ae-457e-872f-d7cfaae67b03.pdf
+|       |       +-- doc-62259948-0dc1-4913-aa3a-c34f2cf91fac.pdf
+|       |-- e8087102-2559-4089-8782-226e9b0e2269/
+|       |   +-- f1e892f1-0cf9-4f67-9631-97b71818a77c/
+|       |       |-- card-b80d551a-f7f9-41f6-971c-4cd31f08c09e.pdf
+|       |       |-- card-b80d551a-f7f9-41f6-971c-4cd31f08c09e.png
+|       |       +-- doc-ab586445-dd3d-44c5-b0e6-ac7a4289c32d.pdf
+|       |-- f032a6ed-5c0d-4a00-9b0c-9e94d3d8c753/
+|       |   +-- b3002acb-bb85-4c22-8494-f534481415c9/
+|       |       |-- card-34e6d086-2aa7-49f7-bc39-a750236c006e.pdf
+|       |       |-- card-34e6d086-2aa7-49f7-bc39-a750236c006e.png
+|       |       |-- card-41a42871-dee5-48c8-994e-5ac13e1aedb7.pdf
+|       |       |-- card-41a42871-dee5-48c8-994e-5ac13e1aedb7.png
+|       |       |-- doc-48d5ba6f-84c3-4dcc-9260-4b386c6e0822.pdf
+|       |       +-- doc-60949fd4-a238-415d-8f06-2eb6b3fe9685.pdf
+|       +-- f2e6ab18-c6f5-4ab7-a7d4-fbae8036906d/
+|           +-- 5899122c-b209-41f9-b668-fd6748d3dd50/
+|               +-- doc-93e10414-bf53-44f7-89e5-009894e1bfd8.pdf
+|-- dev use/
+|   |-- dev use.css
+|   |-- dev use.html
+|   |-- dev use.md
+|   +-- index.html
+|-- scripts/
+|   |-- reset_keep_admin.sql
+|   |-- seed_3_depts_9_teams_45_members.ps1
+|   |-- seed_brick_workspace.sql
+|   |-- seed_halulo_work.ps1
+|   +-- seed_office_org.ps1
+|-- src/
+|   |-- main/
+|   |   |-- java/
+|   |   |   +-- com/
+|   |   |       +-- brick/
+|   |   |           |-- activity/
+|   |   |           |   |-- controller/
+|   |   |           |   |   +-- ActivityController.java
+|   |   |           |   |-- dto/
+|   |   |           |   |   +-- ActivityPageDataDto.java
+|   |   |           |   |-- entity/
+|   |   |           |   |   |-- ActivityEvent.java
+|   |   |           |   |   |-- ActivityEventType.java
+|   |   |           |   |   +-- AuditLog.java
+|   |   |           |   |-- repository/
+|   |   |           |   |   |-- ActivityEventRepository.java
+|   |   |           |   |   +-- AuditLogRepository.java
+|   |   |           |   +-- service/
+|   |   |           |       |-- ActivityService.java
+|   |   |           |       +-- AuditLogService.java
+|   |   |           |-- attendance/
+|   |   |           |   |-- entity/
+|   |   |           |   |   |-- AttendanceRecord.java
+|   |   |           |   |   +-- AttendanceStatus.java
+|   |   |           |   +-- repository/
+|   |   |           |       +-- AttendanceRecordRepository.java
+|   |   |           |-- auth/
+|   |   |           |   |-- controller/
+|   |   |           |   |   +-- AuthController.java
+|   |   |           |   |-- dto/
+|   |   |           |   |   |-- AuthResponse.java
+|   |   |           |   |   |-- CsrfResponse.java
+|   |   |           |   |   |-- LoginRequest.java
+|   |   |           |   |   +-- UserProfileDto.java
+|   |   |           |   +-- service/
+|   |   |           |       +-- AuthService.java
+|   |   |           |-- calendar/
+|   |   |           |   |-- config/
+|   |   |           |   |   +-- GoogleCalendarProperties.java
+|   |   |           |   |-- controller/
+|   |   |           |   |   |-- CalendarController.java
+|   |   |           |   |   |-- CalendarIntegrationController.java
+|   |   |           |   |   |-- CalendarSettingsController.java
+|   |   |           |   |   |-- CalendarSyncController.java
+|   |   |           |   |   +-- GoogleOAuthController.java
+|   |   |           |   |-- dto/
+|   |   |           |   |   |-- CalendarEventDto.java
+|   |   |           |   |   |-- CalendarIntegrationDto.java
+|   |   |           |   |   |-- CalendarPageDataDto.java
+|   |   |           |   |   |-- CalendarSyncLogDto.java
+|   |   |           |   |   |-- CalendarSyncResultDto.java
+|   |   |           |   |   |-- CalendarSyncSettingsDto.java
+|   |   |           |   |   |-- CalendarSyncStatusDto.java
+|   |   |           |   |   |-- ConnectedCalendarDto.java
+|   |   |           |   |   |-- CreateCalendarEventRequestDto.java
+|   |   |           |   |   |-- ExternalCalendarDto.java
+|   |   |           |   |   |-- GoogleCalendarQuickLinkDto.java
+|   |   |           |   |   |-- GoogleConnectInitResponseDto.java
+|   |   |           |   |   |-- GoogleOAuthAppConfigDto.java
+|   |   |           |   |   |-- NeedsSchedulingDto.java
+|   |   |           |   |   |-- NextCommitmentDto.java
+|   |   |           |   |   |-- SaveGoogleOAuthAppConfigRequest.java
+|   |   |           |   |   |-- SelectExternalCalendarsRequestDto.java
+|   |   |           |   |   |-- TeamMemberAvailabilityDto.java
+|   |   |           |   |   |-- UpcomingCommitmentDto.java
+|   |   |           |   |   |-- UpdateCalendarEventRequestDto.java
+|   |   |           |   |   +-- UpdateCalendarSyncSettingsRequestDto.java
+|   |   |           |   |-- entity/
+|   |   |           |   |   |-- CalendarCommitment.java
+|   |   |           |   |   |-- CalendarEvent.java
+|   |   |           |   |   |-- CalendarEventSync.java
+|   |   |           |   |   |-- CalendarIntegration.java
+|   |   |           |   |   |-- CalendarNeedsScheduling.java
+|   |   |           |   |   |-- CalendarOAuthState.java
+|   |   |           |   |   |-- CalendarProviderConfig.java
+|   |   |           |   |   |-- CalendarSource.java
+|   |   |           |   |   |-- CalendarSyncLog.java
+|   |   |           |   |   |-- CalendarSyncSettings.java
+|   |   |           |   |   |-- CalendarSyncState.java
+|   |   |           |   |   |-- CalendarTeamAvailability.java
+|   |   |           |   |   +-- ExternalCalendar.java
+|   |   |           |   |-- enums/
+|   |   |           |   |   |-- CalendarProvider.java
+|   |   |           |   |   |-- IntegrationConnectionStatus.java
+|   |   |           |   |   |-- SyncDirection.java
+|   |   |           |   |   |-- SyncEntityType.java
+|   |   |           |   |   |-- SyncSource.java
+|   |   |           |   |   +-- SyncStatus.java
+|   |   |           |   |-- repository/
+|   |   |           |   |   |-- CalendarCommitmentRepository.java
+|   |   |           |   |   |-- CalendarEventRepository.java
+|   |   |           |   |   |-- CalendarEventSyncRepository.java
+|   |   |           |   |   |-- CalendarIntegrationRepository.java
+|   |   |           |   |   |-- CalendarNeedsSchedulingRepository.java
+|   |   |           |   |   |-- CalendarOAuthStateRepository.java
+|   |   |           |   |   |-- CalendarProviderConfigRepository.java
+|   |   |           |   |   |-- CalendarSourceRepository.java
+|   |   |           |   |   |-- CalendarSyncLogRepository.java
+|   |   |           |   |   |-- CalendarSyncSettingsRepository.java
+|   |   |           |   |   |-- CalendarSyncStateRepository.java
+|   |   |           |   |   |-- CalendarTeamAvailabilityRepository.java
+|   |   |           |   |   +-- ExternalCalendarRepository.java
+|   |   |           |   |-- scheduler/
+|   |   |           |   |   +-- CalendarSyncScheduler.java
+|   |   |           |   |-- security/
+|   |   |           |   |   +-- TokenEncryptionService.java
+|   |   |           |   |-- service/
+|   |   |           |   |   |-- CalendarEventMapper.java
+|   |   |           |   |   |-- CalendarIntegrationService.java
+|   |   |           |   |   |-- CalendarService.java
+|   |   |           |   |   |-- CalendarSyncDomainEvent.java
+|   |   |           |   |   |-- CalendarSyncService.java
+|   |   |           |   |   |-- GoogleCalendarApiClient.java
+|   |   |           |   |   |-- GoogleOAuthService.java
+|   |   |           |   |   +-- HttpGoogleCalendarApiClient.java
+|   |   |           |   +-- webhook/
+|   |   |           |       +-- GoogleCalendarWebhookController.java
+|   |   |           |-- common/
+|   |   |           |   |-- controller/
+|   |   |           |   |   |-- MediaUploadController.java
+|   |   |           |   |   +-- UploadAccessController.java
+|   |   |           |   |-- exception/
+|   |   |           |   |   |-- ApiException.java
+|   |   |           |   |   |-- BadRequestException.java
+|   |   |           |   |   |-- ConflictException.java
+|   |   |           |   |   |-- ForbiddenException.java
+|   |   |           |   |   |-- GlobalExceptionHandler.java
+|   |   |           |   |   |-- ResourceNotFoundException.java
+|   |   |           |   |   +-- UnauthorizedException.java
+|   |   |           |   |-- response/
+|   |   |           |   |   +-- ApiResponse.java
+|   |   |           |   +-- service/
+|   |   |           |       +-- ImageStorageService.java
+|   |   |           |-- config/
+|   |   |           |   |-- WebMvcConfig.java
+|   |   |           |   +-- WorkspaceViewController.java
+|   |   |           |-- dailyupdate/
+|   |   |           |   |-- controller/
+|   |   |           |   |   |-- DailyUpdateController.java
+|   |   |           |   |   |-- ProjectDailyUpdateController.java
+|   |   |           |   |   +-- TeamDeptDailyUpdateController.java
+|   |   |           |   |-- dto/
+|   |   |           |   |   |-- DailyUpdateRequestDto.java
+|   |   |           |   |   |-- DailyUpdateResponseDto.java
+|   |   |           |   |   |-- DailyUpdateSuggestionDto.java
+|   |   |           |   |   +-- DailyUpdateWorkflowDto.java
+|   |   |           |   |-- entity/
+|   |   |           |   |   |-- BlockerCategory.java
+|   |   |           |   |   |-- BlockerSeverity.java
+|   |   |           |   |   |-- BlockerStatus.java
+|   |   |           |   |   |-- DailyUpdate.java
+|   |   |           |   |   |-- DailyUpdateAttachment.java
+|   |   |           |   |   |-- DailyUpdateBlocker.java
+|   |   |           |   |   |-- DailyUpdateComment.java
+|   |   |           |   |   |-- DailyUpdateMood.java
+|   |   |           |   |   |-- DailyUpdatePolicy.java
+|   |   |           |   |   |-- DailyUpdateReminder.java
+|   |   |           |   |   |-- DailyUpdateReview.java
+|   |   |           |   |   |-- DailyUpdateReviewAction.java
+|   |   |           |   |   |-- DailyUpdateStatus.java
+|   |   |           |   |   |-- DailyUpdateTask.java
+|   |   |           |   |   |-- DailyUpdateTaskRelation.java
+|   |   |           |   |   +-- DailyUpdateVersion.java
+|   |   |           |   |-- repository/
+|   |   |           |   |   |-- DailyUpdateAttachmentRepository.java
+|   |   |           |   |   |-- DailyUpdateBlockerRepository.java
+|   |   |           |   |   |-- DailyUpdateCommentRepository.java
+|   |   |           |   |   |-- DailyUpdatePolicyRepository.java
+|   |   |           |   |   |-- DailyUpdateReminderRepository.java
+|   |   |           |   |   |-- DailyUpdateRepository.java
+|   |   |           |   |   |-- DailyUpdateReviewRepository.java
+|   |   |           |   |   |-- DailyUpdateTaskRepository.java
+|   |   |           |   |   +-- DailyUpdateVersionRepository.java
+|   |   |           |   +-- service/
+|   |   |           |       |-- DailyUpdateMapper.java
+|   |   |           |       |-- DailyUpdateNotificationHelper.java
+|   |   |           |       |-- DailyUpdatePermissionService.java
+|   |   |           |       |-- DailyUpdatePolicyService.java
+|   |   |           |       |-- DailyUpdateService.java
+|   |   |           |       +-- DailyUpdateWorkflowService.java
+|   |   |           |-- dashboard/
+|   |   |           |   |-- controller/
+|   |   |           |   |   +-- DashboardController.java
+|   |   |           |   |-- dto/
+|   |   |           |   |   |-- ActivityItemDto.java
+|   |   |           |   |   |-- AttentionAlertDto.java
+|   |   |           |   |   |-- DailyUpdateSummaryDto.java
+|   |   |           |   |   |-- DashboardAssignedProjectDto.java
+|   |   |           |   |   |-- DashboardDataDto.java
+|   |   |           |   |   |-- HeroPriorityDto.java
+|   |   |           |   |   |-- MoveTaskRequestDto.java
+|   |   |           |   |   |-- PriorityTaskDto.java
+|   |   |           |   |   +-- ScheduleItemDto.java
+|   |   |           |   +-- service/
+|   |   |           |       +-- DashboardService.java
+|   |   |           |-- department/
+|   |   |           |   |-- controller/
+|   |   |           |   |   +-- DepartmentController.java
+|   |   |           |   |-- dto/
+|   |   |           |   |   |-- AssignDepartmentMembersRequestDto.java
+|   |   |           |   |   |-- ChangeEmployeeDepartmentRequestDto.java
+|   |   |           |   |   |-- DepartmentActivityDto.java
+|   |   |           |   |   |-- DepartmentDetailResponseDto.java
+|   |   |           |   |   |-- DepartmentListingResponseDto.java
+|   |   |           |   |   |-- DepartmentMemberDto.java
+|   |   |           |   |   |-- DepartmentMemberRemovalPreviewDto.java
+|   |   |           |   |   |-- DepartmentOptionsDto.java
+|   |   |           |   |   |-- DepartmentProjectDto.java
+|   |   |           |   |   |-- DepartmentTransferPreviewDto.java
+|   |   |           |   |   |-- UpdateDepartmentRequestDto.java
+|   |   |           |   |   +-- UpdateStatusRequestDto.java
+|   |   |           |   |-- entity/
+|   |   |           |   |   |-- DepartmentActivity.java
+|   |   |           |   |   |-- DepartmentHeadAssignment.java
+|   |   |           |   |   |-- DepartmentMember.java
+|   |   |           |   |   +-- EmployeeTransfer.java
+|   |   |           |   |-- repository/
+|   |   |           |   |   |-- DepartmentActivityRepository.java
+|   |   |           |   |   |-- DepartmentHeadAssignmentRepository.java
+|   |   |           |   |   |-- DepartmentMemberRepository.java
+|   |   |           |   |   +-- EmployeeTransferRepository.java
+|   |   |           |   +-- service/
+|   |   |           |       +-- DepartmentService.java
+|   |   |           |-- dev/
+|   |   |           |   |-- controller/
+|   |   |           |   |   +-- DevPortalController.java
+|   |   |           |   |-- dto/
+|   |   |           |   |   |-- ColumnMetadataDto.java
+|   |   |           |   |   |-- DevOverviewDto.java
+|   |   |           |   |   |-- DevSetPasswordRequest.java
+|   |   |           |   |   |-- DevUserDto.java
+|   |   |           |   |   |-- TableDataDto.java
+|   |   |           |   |   +-- TableMetadataDto.java
+|   |   |           |   +-- service/
+|   |   |           |       |-- DevPortalService.java
+|   |   |           |       +-- WorkspaceDemoSeederService.java
+|   |   |           |-- employee/
+|   |   |           |   |-- controller/
+|   |   |           |   |   |-- EmployeeController.java
+|   |   |           |   |   +-- EmployeeInvitationController.java
+|   |   |           |   |-- dto/
+|   |   |           |   |   |-- AcceptInvitationRequestDto.java
+|   |   |           |   |   |-- AddResponsibilityRequestDto.java
+|   |   |           |   |   |-- CreateDepartmentRequestDto.java
+|   |   |           |   |   |-- CreateEmployeeInvitationRequestDto.java
+|   |   |           |   |   |-- CreateEmployeeRequestDto.java
+|   |   |           |   |   |-- DepartmentDto.java
+|   |   |           |   |   |-- EmployeeCollaborationDto.java
+|   |   |           |   |   |-- EmployeeDetailDto.java
+|   |   |           |   |   |-- EmployeeDirectoryResponseDto.java
+|   |   |           |   |   |-- EmployeeDto.java
+|   |   |           |   |   |-- EmployeeInvitationDto.java
+|   |   |           |   |   |-- EmployeePlacementDto.java
+|   |   |           |   |   |-- EmployeeProfileResponseDto.java
+|   |   |           |   |   |-- EmployeeResponsibilityDto.java
+|   |   |           |   |   |-- EmployeeSharedDocumentDto.java
+|   |   |           |   |   |-- EmployeeTaskSummaryDto.java
+|   |   |           |   |   |-- InvitationManagementDto.java
+|   |   |           |   |   |-- TeamStructureNodeDto.java
+|   |   |           |   |   +-- WorkspaceRoleDto.java
+|   |   |           |   |-- entity/
+|   |   |           |   |   |-- Department.java
+|   |   |           |   |   |-- Employee.java
+|   |   |           |   |   |-- EmployeeCollaboration.java
+|   |   |           |   |   |-- EmployeeInvitation.java
+|   |   |           |   |   |-- EmployeeInvitationDelivery.java
+|   |   |           |   |   |-- EmployeeInvitationEvent.java
+|   |   |           |   |   |-- EmployeeResponsibility.java
+|   |   |           |   |   |-- EmployeeSharedDocument.java
+|   |   |           |   |   |-- ReportingRelationship.java
+|   |   |           |   |   +-- WorkspaceRole.java
+|   |   |           |   |-- repository/
+|   |   |           |   |   |-- DepartmentRepository.java
+|   |   |           |   |   |-- EmployeeCollaborationRepository.java
+|   |   |           |   |   |-- EmployeeInvitationDeliveryRepository.java
+|   |   |           |   |   |-- EmployeeInvitationEventRepository.java
+|   |   |           |   |   |-- EmployeeInvitationRepository.java
+|   |   |           |   |   |-- EmployeeRepository.java
+|   |   |           |   |   |-- EmployeeResponsibilityRepository.java
+|   |   |           |   |   |-- EmployeeSharedDocumentRepository.java
+|   |   |           |   |   |-- ReportingRelationshipRepository.java
+|   |   |           |   |   +-- WorkspaceRoleRepository.java
+|   |   |           |   +-- service/
+|   |   |           |       |-- EmployeeInvitationExpiryScheduler.java
+|   |   |           |       |-- EmployeeInvitationService.java
+|   |   |           |       |-- EmployeePlacementService.java
+|   |   |           |       |-- EmployeeService.java
+|   |   |           |       +-- InvitationEmailService.java
+|   |   |           |-- inbox/
+|   |   |           |   |-- controller/
+|   |   |           |   |   |-- InboxController.java
+|   |   |           |   |   +-- PersonalInboxController.java
+|   |   |           |   |-- dto/
+|   |   |           |   |   |-- CreateInboxItemRequestDto.java
+|   |   |           |   |   |-- CreatePersonalConversationRequestDto.java
+|   |   |           |   |   |-- DeadlinesOverviewDto.java
+|   |   |           |   |   |-- InboxActionDecisionRequestDto.java
+|   |   |           |   |   |-- InboxActionDto.java
+|   |   |           |   |   |-- InboxActionHistoryDto.java
+|   |   |           |   |   |-- InboxCountsDto.java
+|   |   |           |   |   |-- InboxFollowDto.java
+|   |   |           |   |   |-- InboxFollowRequestDto.java
+|   |   |           |   |   |-- InboxItemDto.java
+|   |   |           |   |   |-- InboxMuteDto.java
+|   |   |           |   |   |-- InboxMuteRequestDto.java
+|   |   |           |   |   |-- InboxResponseDto.java
+|   |   |           |   |   |-- InboxSnoozeRequestDto.java
+|   |   |           |   |   |-- NotificationPreferencesDto.java
+|   |   |           |   |   |-- PersonalAttachmentDto.java
+|   |   |           |   |   |-- PersonalComposeOptionsDto.java
+|   |   |           |   |   |-- PersonalConversationDetailDto.java
+|   |   |           |   |   |-- PersonalConversationSummaryDto.java
+|   |   |           |   |   |-- PersonalCountsDto.java
+|   |   |           |   |   |-- PersonalInboxResponseDto.java
+|   |   |           |   |   |-- PersonalMessageDto.java
+|   |   |           |   |   |-- PersonalParticipantDto.java
+|   |   |           |   |   |-- PersonalRequestDto.java
+|   |   |           |   |   |-- PersonalRequestHistoryDto.java
+|   |   |           |   |   |-- SendPersonalReplyRequestDto.java
+|   |   |           |   |   +-- UpdatePersonalRequestStatusDto.java
+|   |   |           |   |-- entity/
+|   |   |           |   |   |-- DeadlineReminder.java
+|   |   |           |   |   |-- InboxAction.java
+|   |   |           |   |   |-- InboxActionHistory.java
+|   |   |           |   |   |-- InboxFollow.java
+|   |   |           |   |   |-- InboxItem.java
+|   |   |           |   |   |-- InboxMute.java
+|   |   |           |   |   |-- InboxPreference.java
+|   |   |           |   |   |-- PersonalConversation.java
+|   |   |           |   |   |-- PersonalConversationMember.java
+|   |   |           |   |   |-- PersonalMessage.java
+|   |   |           |   |   |-- PersonalMessageAttachment.java
+|   |   |           |   |   |-- PersonalMessageRequest.java
+|   |   |           |   |   +-- PersonalMessageRequestHistory.java
+|   |   |           |   |-- repository/
+|   |   |           |   |   |-- DeadlineReminderRepository.java
+|   |   |           |   |   |-- InboxActionHistoryRepository.java
+|   |   |           |   |   |-- InboxActionRepository.java
+|   |   |           |   |   |-- InboxFollowRepository.java
+|   |   |           |   |   |-- InboxItemRepository.java
+|   |   |           |   |   |-- InboxMuteRepository.java
+|   |   |           |   |   |-- InboxPreferenceRepository.java
+|   |   |           |   |   |-- PersonalConversationMemberRepository.java
+|   |   |           |   |   |-- PersonalConversationRepository.java
+|   |   |           |   |   |-- PersonalMessageAttachmentRepository.java
+|   |   |           |   |   |-- PersonalMessageRepository.java
+|   |   |           |   |   |-- PersonalMessageRequestHistoryRepository.java
+|   |   |           |   |   +-- PersonalMessageRequestRepository.java
+|   |   |           |   +-- service/
+|   |   |           |       |-- DeadlineReminderScheduler.java
+|   |   |           |       |-- DeadlineReminderService.java
+|   |   |           |       |-- InboxActionCompletedEvent.java
+|   |   |           |       |-- InboxActionService.java
+|   |   |           |       |-- InboxControlService.java
+|   |   |           |       |-- InboxDtoMapper.java
+|   |   |           |       |-- InboxEventService.java
+|   |   |           |       |-- InboxNotificationEvent.java
+|   |   |           |       |-- InboxService.java
+|   |   |           |       |-- InboxSnoozeScheduler.java
+|   |   |           |       |-- InboxSseService.java
+|   |   |           |       |-- PersonalAttachmentService.java
+|   |   |           |       |-- PersonalInboxService.java
+|   |   |           |       +-- PersonalRequestScheduler.java
+|   |   |           |-- meeting/
+|   |   |           |   |-- controller/
+|   |   |           |   |   |-- MeetingCommentController.java
+|   |   |           |   |   |-- MeetingController.java
+|   |   |           |   |   +-- MeetingResponseController.java
+|   |   |           |   |-- dto/
+|   |   |           |   |   |-- AddMeetingParticipantsRequestDto.java
+|   |   |           |   |   |-- ConvertActionItemTaskRequestDto.java
+|   |   |           |   |   |-- CreateAgendaItemRequestDto.java
+|   |   |           |   |   |-- CreateMeetingCommentRequestDto.java
+|   |   |           |   |   |-- CreateMeetingRequestDto.java
+|   |   |           |   |   |-- CreateRescheduleRequestDto.java
+|   |   |           |   |   |-- EmployeeMentionSearchDto.java
+|   |   |           |   |   |-- MeetingActivityDto.java
+|   |   |           |   |   |-- MeetingAgendaItemDto.java
+|   |   |           |   |   |-- MeetingAttachmentDto.java
+|   |   |           |   |   |-- MeetingCommentDto.java
+|   |   |           |   |   |-- MeetingDetailDto.java
+|   |   |           |   |   |-- MeetingInvitationHistoryDto.java
+|   |   |           |   |   |-- MeetingInviteOptionsDto.java
+|   |   |           |   |   |-- MeetingParticipantDto.java
+|   |   |           |   |   |-- MeetingRescheduleRequestDto.java
+|   |   |           |   |   |-- MeetingResponseActionRequestDto.java
+|   |   |           |   |   |-- MeetingResponseSummaryDto.java
+|   |   |           |   |   |-- MentionTokenDto.java
+|   |   |           |   |   |-- ReviewRescheduleRequestDto.java
+|   |   |           |   |   |-- UpdateAgendaItemRequestDto.java
+|   |   |           |   |   |-- UpdateMeetingCommentRequestDto.java
+|   |   |           |   |   +-- UpdateMeetingRequestDto.java
+|   |   |           |   |-- entity/
+|   |   |           |   |   |-- Meeting.java
+|   |   |           |   |   |-- MeetingActivity.java
+|   |   |           |   |   |-- MeetingAgendaItem.java
+|   |   |           |   |   |-- MeetingAttachment.java
+|   |   |           |   |   |-- MeetingComment.java
+|   |   |           |   |   |-- MeetingCommentRecipient.java
+|   |   |           |   |   |-- MeetingInvitationHistory.java
+|   |   |           |   |   |-- MeetingMention.java
+|   |   |           |   |   |-- MeetingParticipant.java
+|   |   |           |   |   |-- MeetingReminder.java
+|   |   |           |   |   +-- MeetingRescheduleRequest.java
+|   |   |           |   |-- enums/
+|   |   |           |   |   |-- MeetingAttachmentVisibility.java
+|   |   |           |   |   |-- MeetingCommentType.java
+|   |   |           |   |   |-- MeetingMentionSourceType.java
+|   |   |           |   |   |-- MeetingReminderStatus.java
+|   |   |           |   |   |-- MeetingStatus.java
+|   |   |           |   |   |-- ParticipantResponseStatus.java
+|   |   |           |   |   |-- ParticipantRole.java
+|   |   |           |   |   +-- RescheduleRequestStatus.java
+|   |   |           |   |-- repository/
+|   |   |           |   |   |-- MeetingActivityRepository.java
+|   |   |           |   |   |-- MeetingAgendaItemRepository.java
+|   |   |           |   |   |-- MeetingAttachmentRepository.java
+|   |   |           |   |   |-- MeetingCommentRecipientRepository.java
+|   |   |           |   |   |-- MeetingCommentRepository.java
+|   |   |           |   |   |-- MeetingInvitationHistoryRepository.java
+|   |   |           |   |   |-- MeetingMentionRepository.java
+|   |   |           |   |   |-- MeetingParticipantRepository.java
+|   |   |           |   |   |-- MeetingReminderRepository.java
+|   |   |           |   |   |-- MeetingRepository.java
+|   |   |           |   |   +-- MeetingRescheduleRequestRepository.java
+|   |   |           |   +-- service/
+|   |   |           |       |-- MeetingAttachmentService.java
+|   |   |           |       |-- MeetingCommentService.java
+|   |   |           |       |-- MeetingMapperHelper.java
+|   |   |           |       |-- MeetingPermissionService.java
+|   |   |           |       |-- MeetingReminderScheduler.java
+|   |   |           |       |-- MeetingResponseService.java
+|   |   |           |       +-- MeetingService.java
+|   |   |           |-- notification/
+|   |   |           |   |-- controller/
+|   |   |           |   |   +-- NotificationController.java
+|   |   |           |   |-- dto/
+|   |   |           |   |   |-- CreateNotificationRequestDto.java
+|   |   |           |   |   |-- NotificationCountsDto.java
+|   |   |           |   |   |-- NotificationDto.java
+|   |   |           |   |   +-- NotificationResponseDto.java
+|   |   |           |   |-- entity/
+|   |   |           |   |   +-- Notification.java
+|   |   |           |   |-- repository/
+|   |   |           |   |   +-- NotificationRepository.java
+|   |   |           |   +-- service/
+|   |   |           |       +-- NotificationService.java
+|   |   |           |-- organization/
+|   |   |           |   |-- entity/
+|   |   |           |   |   |-- LegalAcceptance.java
+|   |   |           |   |   |-- MembershipRole.java
+|   |   |           |   |   |-- MembershipStatus.java
+|   |   |           |   |   |-- Organization.java
+|   |   |           |   |   |-- OrganizationAddress.java
+|   |   |           |   |   |-- OrganizationMembership.java
+|   |   |           |   |   +-- OrganizationStatus.java
+|   |   |           |   +-- repository/
+|   |   |           |       |-- LegalAcceptanceRepository.java
+|   |   |           |       |-- OrganizationAddressRepository.java
+|   |   |           |       |-- OrganizationMembershipRepository.java
+|   |   |           |       +-- OrganizationRepository.java
+|   |   |           |-- overview/
+|   |   |           |   |-- controller/
+|   |   |           |   |   +-- OverviewController.java
+|   |   |           |   |-- dto/
+|   |   |           |   |   |-- InsightsDataDto.java
+|   |   |           |   |   +-- OverviewDataDto.java
+|   |   |           |   +-- service/
+|   |   |           |       |-- OverviewService.java
+|   |   |           |       +-- WorkspacePulseService.java
+|   |   |           |-- profile/
+|   |   |           |   |-- controller/
+|   |   |           |   |   |-- LoginActivityController.java
+|   |   |           |   |   |-- MyProfileController.java
+|   |   |           |   |   |-- ProfileApiController.java
+|   |   |           |   |   |-- ProfilePreferencesController.java
+|   |   |           |   |   +-- ProfileSecurityController.java
+|   |   |           |   |-- dto/
+|   |   |           |   |   |-- EmployeePrivacyDto.java
+|   |   |           |   |   |-- LoginActivityDto.java
+|   |   |           |   |   |-- MyProfileDto.java
+|   |   |           |   |   |-- ProfessionalInfoDto.java
+|   |   |           |   |   |-- ProfileOverviewDto.java
+|   |   |           |   |   |-- ProfileSecurityDto.java
+|   |   |           |   |   |-- ProfileWorkDto.java
+|   |   |           |   |   |-- RoleProfileContextDto.java
+|   |   |           |   |   |-- UpdateMyProfileRequest.java
+|   |   |           |   |   +-- UserPreferencesDto.java
+|   |   |           |   |-- entity/
+|   |   |           |   |   |-- EmergencyContact.java
+|   |   |           |   |   |-- EmployeePrivacySetting.java
+|   |   |           |   |   |-- UserAddress.java
+|   |   |           |   |   |-- UserCertification.java
+|   |   |           |   |   |-- UserEducation.java
+|   |   |           |   |   |-- UserLanguage.java
+|   |   |           |   |   |-- UserLoginEvent.java
+|   |   |           |   |   |-- UserLoginFailure.java
+|   |   |           |   |   |-- UserPreference.java
+|   |   |           |   |   |-- UserSecurityEvent.java
+|   |   |           |   |   |-- UserSession.java
+|   |   |           |   |   |-- UserSkill.java
+|   |   |           |   |   +-- UserWorkExperience.java
+|   |   |           |   |-- enums/
+|   |   |           |   |   +-- SecurityEventType.java
+|   |   |           |   |-- overview/
+|   |   |           |   |   |-- controller/
+|   |   |           |   |   |   +-- PersonalOverviewController.java
+|   |   |           |   |   |-- dto/
+|   |   |           |   |   |   |-- OverviewFilterCriteria.java
+|   |   |           |   |   |   |-- PerformanceTrendDTO.java
+|   |   |           |   |   |   |-- PersonalOverviewDTO.java
+|   |   |           |   |   |   |-- ProjectStatisticsDTO.java
+|   |   |           |   |   |   |-- TaskStatisticsDTO.java
+|   |   |           |   |   |   +-- TimeStatisticsDTO.java
+|   |   |           |   |   |-- entity/
+|   |   |           |   |   |   |-- TaskAssignment.java
+|   |   |           |   |   |   |-- TaskStatusHistory.java
+|   |   |           |   |   |   |-- TimeEntry.java
+|   |   |           |   |   |   +-- Timesheet.java
+|   |   |           |   |   |-- repository/
+|   |   |           |   |   |   |-- TaskAssignmentRepository.java
+|   |   |           |   |   |   |-- TaskStatusHistoryRepository.java
+|   |   |           |   |   |   |-- TimeEntryRepository.java
+|   |   |           |   |   |   +-- TimesheetRepository.java
+|   |   |           |   |   +-- service/
+|   |   |           |   |       |-- OverviewFilterResolver.java
+|   |   |           |   |       |-- PerformanceTrendService.java
+|   |   |           |   |       |-- PersonalOverviewService.java
+|   |   |           |   |       |-- ProjectStatisticsService.java
+|   |   |           |   |       |-- TaskHistoryService.java
+|   |   |           |   |       |-- TaskStatisticsService.java
+|   |   |           |   |       +-- TimeStatisticsService.java
+|   |   |           |   |-- repository/
+|   |   |           |   |   |-- EmergencyContactRepository.java
+|   |   |           |   |   |-- EmployeePrivacySettingRepository.java
+|   |   |           |   |   |-- UserAddressRepository.java
+|   |   |           |   |   |-- UserCertificationRepository.java
+|   |   |           |   |   |-- UserEducationRepository.java
+|   |   |           |   |   |-- UserLanguageRepository.java
+|   |   |           |   |   |-- UserLoginEventRepository.java
+|   |   |           |   |   |-- UserLoginFailureRepository.java
+|   |   |           |   |   |-- UserPreferenceRepository.java
+|   |   |           |   |   |-- UserSecurityEventRepository.java
+|   |   |           |   |   |-- UserSessionRepository.java
+|   |   |           |   |   |-- UserSkillRepository.java
+|   |   |           |   |   +-- UserWorkExperienceRepository.java
+|   |   |           |   |-- security/
+|   |   |           |   |   +-- ProfileSessionFilter.java
+|   |   |           |   |-- service/
+|   |   |           |   |   |-- LoginActivityService.java
+|   |   |           |   |   |-- LoginEventRecorder.java
+|   |   |           |   |   |-- MyProfileService.java
+|   |   |           |   |   |-- ProfileImageService.java
+|   |   |           |   |   |-- ProfilePreferencesService.java
+|   |   |           |   |   |-- ProfilePrivacyService.java
+|   |   |           |   |   |-- ProfileSecurityService.java
+|   |   |           |   |   |-- ProfileUpdateService.java
+|   |   |           |   |   +-- RoleProfileContextService.java
+|   |   |           |   +-- sharing/
+|   |   |           |       |-- controller/
+|   |   |           |       |   |-- ProfileSharingController.java
+|   |   |           |       |   +-- PublicSharedProfileController.java
+|   |   |           |       |-- dto/
+|   |   |           |       |   +-- ProfileSharingDto.java
+|   |   |           |       |-- entity/
+|   |   |           |       |   |-- ProfileShareCard.java
+|   |   |           |       |   |-- ProfileShareDocument.java
+|   |   |           |       |   |-- ProfileShareHistory.java
+|   |   |           |       |   |-- ProfileShareLink.java
+|   |   |           |       |   |-- ProfileSharePreference.java
+|   |   |           |       |   +-- ProfileShareRecipient.java
+|   |   |           |       |-- generator/
+|   |   |           |       |   |-- ProfileCardGenerator.java
+|   |   |           |       |   |-- ProfilePdfGenerator.java
+|   |   |           |       |   +-- QrCodeGenerator.java
+|   |   |           |       |-- repository/
+|   |   |           |       |   |-- ProfileShareCardRepository.java
+|   |   |           |       |   |-- ProfileShareDocumentRepository.java
+|   |   |           |       |   |-- ProfileShareHistoryRepository.java
+|   |   |           |       |   |-- ProfileShareLinkRepository.java
+|   |   |           |       |   |-- ProfileSharePreferenceRepository.java
+|   |   |           |       |   +-- ProfileShareRecipientRepository.java
+|   |   |           |       +-- service/
+|   |   |           |           +-- ProfileSharingService.java
+|   |   |           |-- project/
+|   |   |           |   |-- activity/
+|   |   |           |   |   |-- controller/
+|   |   |           |   |   |   +-- ProjectActivityController.java
+|   |   |           |   |   |-- dto/
+|   |   |           |   |   |   +-- ProjectActivityJournalDto.java
+|   |   |           |   |   |-- entity/
+|   |   |           |   |   |   |-- ProjectActivityComment.java
+|   |   |           |   |   |   |-- ProjectActivityMention.java
+|   |   |           |   |   |   |-- ProjectActivityRead.java
+|   |   |           |   |   |   +-- UserProjectActivityCursor.java
+|   |   |           |   |   |-- repository/
+|   |   |           |   |   |   |-- ProjectActivityCommentRepository.java
+|   |   |           |   |   |   |-- ProjectActivityMentionRepository.java
+|   |   |           |   |   |   |-- ProjectActivityReadRepository.java
+|   |   |           |   |   |   +-- UserProjectActivityCursorRepository.java
+|   |   |           |   |   +-- service/
+|   |   |           |   |       |-- ProjectActivityExportService.java
+|   |   |           |   |       |-- ProjectActivityRecorder.java
+|   |   |           |   |       +-- ProjectActivityService.java
+|   |   |           |   |-- controller/
+|   |   |           |   |   |-- ProjectController.java
+|   |   |           |   |   |-- ProjectLegacyRedirectController.java
+|   |   |           |   |   +-- ProjectMilestoneController.java
+|   |   |           |   |-- dto/
+|   |   |           |   |   |-- AssignLeadRequestDto.java
+|   |   |           |   |   |-- AssignProjectTeamsRequestDto.java
+|   |   |           |   |   |-- CreateDocumentRequestDto.java
+|   |   |           |   |   |-- CreateMilestoneRequestDto.java
+|   |   |           |   |   |-- CreateProjectAccessGrantRequestDto.java
+|   |   |           |   |   |-- CreateProjectRequestDto.java
+|   |   |           |   |   |-- DecisionItemDto.java
+|   |   |           |   |   |-- OngoingProjectOptionDto.java
+|   |   |           |   |   |-- PinnedProjectDto.java
+|   |   |           |   |   |-- ProjectAccessSummaryDto.java
+|   |   |           |   |   |-- ProjectActivityDto.java
+|   |   |           |   |   |-- ProjectAttentionDto.java
+|   |   |           |   |   |-- ProjectDashboardDto.java
+|   |   |           |   |   |-- ProjectDocumentsDto.java
+|   |   |           |   |   |-- ProjectItemDto.java
+|   |   |           |   |   |-- ProjectMemberRequestDto.java
+|   |   |           |   |   |-- ProjectMilestoneDto.java
+|   |   |           |   |   |-- ProjectOptionsDto.java
+|   |   |           |   |   |-- ProjectOverviewDto.java
+|   |   |           |   |   |-- ProjectReportSummaryDto.java
+|   |   |           |   |   |-- ProjectTasksDto.java
+|   |   |           |   |   |-- ProjectTransferPreviewDto.java
+|   |   |           |   |   |-- TransferProjectTeamRequestDto.java
+|   |   |           |   |   |-- UpcomingMilestoneDto.java
+|   |   |           |   |   |-- UpdateMilestoneRequestDto.java
+|   |   |           |   |   +-- UpdateProjectSpecificationRequestDto.java
+|   |   |           |   |-- entity/
+|   |   |           |   |   |-- DecisionStatus.java
+|   |   |           |   |   |-- MilestoneStatus.java
+|   |   |           |   |   |-- Project.java
+|   |   |           |   |   |-- ProjectAccessGrant.java
+|   |   |           |   |   |-- ProjectDecision.java
+|   |   |           |   |   |-- ProjectDocument.java
+|   |   |           |   |   |-- ProjectDocumentAccess.java
+|   |   |           |   |   |-- ProjectDocumentCollaborator.java
+|   |   |           |   |   |-- ProjectMember.java
+|   |   |           |   |   |-- ProjectMilestone.java
+|   |   |           |   |   |-- ProjectSpecification.java
+|   |   |           |   |   |-- ProjectStatus.java
+|   |   |           |   |   |-- ProjectTaskAccess.java
+|   |   |           |   |   |-- ProjectTeamAssignment.java
+|   |   |           |   |   +-- UserPinnedProject.java
+|   |   |           |   |-- repository/
+|   |   |           |   |   |-- ProjectAccessGrantRepository.java
+|   |   |           |   |   |-- ProjectDecisionRepository.java
+|   |   |           |   |   |-- ProjectDocumentAccessRepository.java
+|   |   |           |   |   |-- ProjectDocumentCollaboratorRepository.java
+|   |   |           |   |   |-- ProjectDocumentRepository.java
+|   |   |           |   |   |-- ProjectMemberRepository.java
+|   |   |           |   |   |-- ProjectMilestoneRepository.java
+|   |   |           |   |   |-- ProjectRepository.java
+|   |   |           |   |   |-- ProjectSpecificationRepository.java
+|   |   |           |   |   |-- ProjectTaskAccessRepository.java
+|   |   |           |   |   |-- ProjectTeamAssignmentRepository.java
+|   |   |           |   |   +-- UserPinnedProjectRepository.java
+|   |   |           |   +-- service/
+|   |   |           |       |-- ProjectAccessAndTransferService.java
+|   |   |           |       |-- ProjectMilestoneService.java
+|   |   |           |       +-- ProjectService.java
+|   |   |           |-- provisioning/
+|   |   |           |   |-- controller/
+|   |   |           |   |   +-- SetupController.java
+|   |   |           |   |-- dto/
+|   |   |           |   |   |-- CompleteRegistrationRequestDto.java
+|   |   |           |   |   |-- SetupRequest.java
+|   |   |           |   |   |-- SetupStatusResponse.java
+|   |   |           |   |   |-- VerificationCodeRequestDto.java
+|   |   |           |   |   +-- VerifyCodeRequestDto.java
+|   |   |           |   |-- entity/
+|   |   |           |   |   +-- EmailVerification.java
+|   |   |           |   |-- repository/
+|   |   |           |   |   +-- EmailVerificationRepository.java
+|   |   |           |   +-- service/
+|   |   |           |       +-- SetupService.java
+|   |   |           |-- search/
+|   |   |           |   |-- controller/
+|   |   |           |   |   +-- GlobalSearchController.java
+|   |   |           |   |-- dto/
+|   |   |           |   |   |-- ConnectedContextDto.java
+|   |   |           |   |   |-- GlobalSearchResponseDto.java
+|   |   |           |   |   |-- GlobalSearchResultDto.java
+|   |   |           |   |   +-- SavedSearchDto.java
+|   |   |           |   +-- service/
+|   |   |           |       +-- GlobalSearchService.java
+|   |   |           |-- security/
+|   |   |           |   |-- controller/
+|   |   |           |   |   |-- AccessControlController.java
+|   |   |           |   |   |-- PlatformAdminController.java
+|   |   |           |   |   +-- RoleManagementController.java
+|   |   |           |   |-- dto/
+|   |   |           |   |   |-- AccessLevelDto.java
+|   |   |           |   |   |-- CreatePlatformSupportGrantRequestDto.java
+|   |   |           |   |   |-- PlatformSupportGrantDto.java
+|   |   |           |   |   |-- RoleManagementDto.java
+|   |   |           |   |   |-- UpdateUserAccessRequestDto.java
+|   |   |           |   |   +-- UserAccessSummaryDto.java
+|   |   |           |   |-- entity/
+|   |   |           |   |   |-- AccessLevel.java
+|   |   |           |   |   |-- CustomOperationalTier.java
+|   |   |           |   |   |-- OrgRole.java
+|   |   |           |   |   |-- OrgRolePermission.java
+|   |   |           |   |   |-- PermissionDefinition.java
+|   |   |           |   |   |-- PlatformSupportGrant.java
+|   |   |           |   |   |-- RoleChangeHistory.java
+|   |   |           |   |   |-- RoleScopeAssignment.java
+|   |   |           |   |   +-- UserRoleAssignment.java
+|   |   |           |   |-- repository/
+|   |   |           |   |   |-- AccessLevelRepository.java
+|   |   |           |   |   |-- CustomOperationalTierRepository.java
+|   |   |           |   |   |-- OrgRolePermissionRepository.java
+|   |   |           |   |   |-- OrgRoleRepository.java
+|   |   |           |   |   |-- PermissionDefinitionRepository.java
+|   |   |           |   |   |-- PlatformSupportGrantRepository.java
+|   |   |           |   |   |-- RoleChangeHistoryRepository.java
+|   |   |           |   |   |-- RoleScopeAssignmentRepository.java
+|   |   |           |   |   +-- UserRoleAssignmentRepository.java
+|   |   |           |   |-- service/
+|   |   |           |   |   |-- PermissionCatalogRegistry.java
+|   |   |           |   |   |-- RbacBackfillService.java
+|   |   |           |   |   +-- RoleManagementService.java
+|   |   |           |   |-- AccessScopeService.java
+|   |   |           |   |-- CustomUserDetails.java
+|   |   |           |   |-- CustomUserDetailsService.java
+|   |   |           |   |-- HierarchyRoleTemplateCatalog.java
+|   |   |           |   |-- OrganizationAccessService.java
+|   |   |           |   |-- PasswordEncoderConfig.java
+|   |   |           |   |-- PermissionActionCode.java
+|   |   |           |   |-- PermissionScopeType.java
+|   |   |           |   |-- PlatformAdminService.java
+|   |   |           |   |-- SecurityConfig.java
+|   |   |           |   +-- SecurityUtils.java
+|   |   |           |-- settings/
+|   |   |           |   |-- controller/
+|   |   |           |   |   +-- SettingsController.java
+|   |   |           |   |-- dto/
+|   |   |           |   |   |-- CreateManagerScopeRequestDto.java
+|   |   |           |   |   |-- CreatePermissionOverrideRequestDto.java
+|   |   |           |   |   |-- HierarchyRolesPageDto.java
+|   |   |           |   |   |-- HierarchyRoleTemplateDto.java
+|   |   |           |   |   |-- IntegrationSettingDto.java
+|   |   |           |   |   |-- InviteMemberRequestDto.java
+|   |   |           |   |   |-- ManagerScopeDto.java
+|   |   |           |   |   |-- MemberSettingDto.java
+|   |   |           |   |   |-- RoleAuditLogDto.java
+|   |   |           |   |   |-- RolePermissionDto.java
+|   |   |           |   |   |-- SecurityPolicyDto.java
+|   |   |           |   |   |-- SettingsPageDataDto.java
+|   |   |           |   |   |-- TransferOwnershipRequestDto.java
+|   |   |           |   |   |-- UpdateMemberRoleRequestDto.java
+|   |   |           |   |   |-- UpdateOrganizationRequestDto.java
+|   |   |           |   |   |-- UpdateRolePermissionsRequestDto.java
+|   |   |           |   |   |-- UserPermissionOverrideDto.java
+|   |   |           |   |   +-- WorkspaceSettingDto.java
+|   |   |           |   |-- entity/
+|   |   |           |   |   |-- ManagerScopeAssignment.java
+|   |   |           |   |   |-- ManagerScopeType.java
+|   |   |           |   |   |-- PermissionOverrideEffect.java
+|   |   |           |   |   |-- RolePermission.java
+|   |   |           |   |   |-- RolePermissionCategory.java
+|   |   |           |   |   |-- UserPermissionOverride.java
+|   |   |           |   |   |-- WorkspaceIntegration.java
+|   |   |           |   |   |-- WorkspaceRolePermission.java
+|   |   |           |   |   |-- WorkspaceSecurityPolicy.java
+|   |   |           |   |   +-- WorkspaceSetting.java
+|   |   |           |   |-- repository/
+|   |   |           |   |   |-- ManagerScopeAssignmentRepository.java
+|   |   |           |   |   |-- RolePermissionRepository.java
+|   |   |           |   |   |-- UserPermissionOverrideRepository.java
+|   |   |           |   |   |-- WorkspaceIntegrationRepository.java
+|   |   |           |   |   |-- WorkspaceRolePermissionRepository.java
+|   |   |           |   |   |-- WorkspaceSecurityPolicyRepository.java
+|   |   |           |   |   +-- WorkspaceSettingRepository.java
+|   |   |           |   +-- service/
+|   |   |           |       +-- SettingsService.java
+|   |   |           |-- task/
+|   |   |           |   |-- controller/
+|   |   |           |   |   +-- TaskController.java
+|   |   |           |   |-- dto/
+|   |   |           |   |   |-- CreateTaskRequestDto.java
+|   |   |           |   |   +-- TaskOptionsDto.java
+|   |   |           |   |-- entity/
+|   |   |           |   |   |-- KanbanColumn.java
+|   |   |           |   |   |-- Task.java
+|   |   |           |   |   |-- TaskLinkedDocument.java
+|   |   |           |   |   |-- TaskPriority.java
+|   |   |           |   |   |-- TaskStatus.java
+|   |   |           |   |   +-- TaskSubtask.java
+|   |   |           |   |-- repository/
+|   |   |           |   |   |-- TaskLinkedDocumentRepository.java
+|   |   |           |   |   |-- TaskRepository.java
+|   |   |           |   |   +-- TaskSubtaskRepository.java
+|   |   |           |   +-- service/
+|   |   |           |       +-- TaskService.java
+|   |   |           |-- team/
+|   |   |           |   |-- controller/
+|   |   |           |   |   +-- TeamController.java
+|   |   |           |   |-- dto/
+|   |   |           |   |   |-- AddTeamMembersRequestDto.java
+|   |   |           |   |   |-- ChangeTeamLeadRequestDto.java
+|   |   |           |   |   |-- CreateTeamRequestDto.java
+|   |   |           |   |   |-- TeamActivityDto.java
+|   |   |           |   |   |-- TeamDepartmentTransferPreviewDto.java
+|   |   |           |   |   |-- TeamDto.java
+|   |   |           |   |   |-- TeamListingResponseDto.java
+|   |   |           |   |   |-- TeamMemberDto.java
+|   |   |           |   |   |-- TeamMemberInputDto.java
+|   |   |           |   |   |-- TeamOptionsDto.java
+|   |   |           |   |   |-- TeamReportsDto.java
+|   |   |           |   |   |-- TeamTaskDto.java
+|   |   |           |   |   |-- TransferTeamDepartmentRequestDto.java
+|   |   |           |   |   |-- UpdateTeamMemberRoleRequestDto.java
+|   |   |           |   |   |-- UpdateTeamPermissionsRequestDto.java
+|   |   |           |   |   +-- UpdateTeamRequestDto.java
+|   |   |           |   |-- entity/
+|   |   |           |   |   |-- Team.java
+|   |   |           |   |   |-- TeamActivity.java
+|   |   |           |   |   |-- TeamLeadAssignment.java
+|   |   |           |   |   |-- TeamMember.java
+|   |   |           |   |   |-- TeamPermission.java
+|   |   |           |   |   +-- TeamTransfer.java
+|   |   |           |   |-- repository/
+|   |   |           |   |   |-- TeamActivityRepository.java
+|   |   |           |   |   |-- TeamLeadAssignmentRepository.java
+|   |   |           |   |   |-- TeamMemberRepository.java
+|   |   |           |   |   |-- TeamPermissionRepository.java
+|   |   |           |   |   |-- TeamRepository.java
+|   |   |           |   |   +-- TeamTransferRepository.java
+|   |   |           |   +-- service/
+|   |   |           |       +-- TeamService.java
+|   |   |           |-- user/
+|   |   |           |   |-- entity/
+|   |   |           |   |   |-- User.java
+|   |   |           |   |   |-- UserProfile.java
+|   |   |           |   |   +-- UserStatus.java
+|   |   |           |   +-- repository/
+|   |   |           |       |-- UserProfileRepository.java
+|   |   |           |       +-- UserRepository.java
+|   |   |           |-- workspace/
+|   |   |           |   |-- controller/
+|   |   |           |   |   |-- WorkspaceController.java
+|   |   |           |   |   +-- WorkspaceOverviewController.java
+|   |   |           |   |-- dto/
+|   |   |           |   |   |-- WorkspaceDataDto.java
+|   |   |           |   |   +-- WorkspaceOverviewDto.java
+|   |   |           |   +-- service/
+|   |   |           |       |-- WorkspaceOverviewService.java
+|   |   |           |       +-- WorkspaceService.java
+|   |   |           +-- BrickApplication.java
+|   |   +-- resources/
+|   |       |-- db/
+|   |       |   +-- migration/
+|   |       |       |-- V1__init_schema.sql
+|   |       |       |-- V10__notifications_schema.sql
+|   |       |       |-- V11__employee_management_schema.sql
+|   |       |       |-- V12__workspace_settings_schema.sql
+|   |       |       |-- V13__role_permissions_schema.sql
+|   |       |       |-- V14__user_pinned_projects_schema.sql
+|   |       |       |-- V15__inbox_items_schema.sql
+|   |       |       |-- V16__organization_registration_schema.sql
+|   |       |       |-- V17__universal_create_document_support.sql
+|   |       |       |-- V18__brick_project_creation_fields.sql
+|   |       |       |-- V19__brick_teams_and_members_schema.sql
+|   |       |       |-- V2__project_flow_tables.sql
+|   |       |       |-- V20__department_team_management_schema.sql
+|   |       |       |-- V21__employee_invitations_and_transfers.sql
+|   |       |       |-- V22__inbox_workflows_and_controls.sql
+|   |       |       |-- V23__backfill_action_required_inbox_items.sql
+|   |       |       |-- V24__deadlines_and_reminders.sql
+|   |       |       |-- V25__personal_messages_and_requests.sql
+|   |       |       |-- V26__google_calendar_integration.sql
+|   |       |       |-- V27__calendar_provider_configs.sql
+|   |       |       |-- V28__schema_integrity_and_constraints.sql
+|   |       |       |-- V29__meeting_workflow_invitations_and_comments.sql
+|   |       |       |-- V3__kanban_task_columns_and_ordering.sql
+|   |       |       |-- V30__my_profile_schema.sql
+|   |       |       |-- V31__personal_overview_time_and_history.sql
+|   |       |       |-- V32__hierarchy_rbac_and_scopes.sql
+|   |       |       |-- V33__profile_privacy_settings.sql
+|   |       |       |-- V34__profile_phone_default_management.sql
+|   |       |       |-- V35__user_scoped_notifications_cleanup.sql
+|   |       |       |-- V36__access_levels_platform_and_scoped_overrides.sql
+|   |       |       |-- V37__login_activity_tracker.sql
+|   |       |       |-- V38__roles_and_permissions_module.sql
+|   |       |       |-- V39__employee_reporting_hierarchy.sql
+|   |       |       |-- V4__calendar_events.sql
+|   |       |       |-- V40__profile_sharing_module.sql
+|   |       |       |-- V41__project_activity_journal.sql
+|   |       |       |-- V42__daily_update_workflow.sql
+|   |       |       |-- V43__project_data_separation_and_grants.sql
+|   |       |       |-- V44__drop_duplicate_activity_index.sql
+|   |       |       |-- V45__consolidate_rbac_to_v38.sql
+|   |       |       |-- V46__custom_operational_tiers.sql
+|   |       |       |-- V47__employee_invitations_enhancements.sql
+|   |       |       |-- V5__calendar_full_data_tables.sql
+|   |       |       |-- V6__activity_events_full_data.sql
+|   |       |       |-- V7__project_chronicle_activity_schema.sql
+|   |       |       |-- V8__daily_updates_schema.sql
+|   |       |       +-- V9__daily_update_reference_image.sql
+|   |       |-- static/
+|   |       |   |-- assets/
+|   |       |   |   |-- bric-icon.png
+|   |       |   |   |-- bric-typography.png
+|   |       |   |   |-- icon.png
+|   |       |   |   +-- logo.png
+|   |       |   |-- fragments/
+|   |       |   |   |-- company-data/
+|   |       |   |   |   +-- company-data.js
+|   |       |   |   |-- components/
+|   |       |   |   |   +-- components.css
+|   |       |   |   |-- create/
+|   |       |   |   |   |-- universal-create.css
+|   |       |   |   |   |-- universal-create.html
+|   |       |   |   |   +-- universal-create.js
+|   |       |   |   |-- fonts/
+|   |       |   |   |   |-- fonts.css
+|   |       |   |   |   |-- MonumentExtended-Regular.woff
+|   |       |   |   |   +-- MonumentExtended-Ultrabold.woff
+|   |       |   |   |-- navbar/
+|   |       |   |   |   |-- navbar.css
+|   |       |   |   |   |-- navbar.html
+|   |       |   |   |   +-- navbar.js
+|   |       |   |   |-- search/
+|   |       |   |   |   |-- search-modal.css
+|   |       |   |   |   +-- search-modal.js
+|   |       |   |   |-- sidebar/
+|   |       |   |   |   |-- sidebar.css
+|   |       |   |   |   |-- sidebar.html
+|   |       |   |   |   +-- sidebar.js
+|   |       |   |   |-- theme/
+|   |       |   |   |   |-- reset.css
+|   |       |   |   |   +-- theme.css
+|   |       |   |   +-- utilities/
+|   |       |   |       +-- utilities.css
+|   |       |   |-- pages/
+|   |       |   |   |-- activity/
+|   |       |   |   |   |-- activity.css
+|   |       |   |   |   |-- activity.html
+|   |       |   |   |   +-- activity.js
+|   |       |   |   |-- calendar/
+|   |       |   |   |   |-- calendar-page/
+|   |       |   |   |   |   |-- calendar.css
+|   |       |   |   |   |   |-- calendar.html
+|   |       |   |   |   |   +-- calendar.js
+|   |       |   |   |   |-- meeting-detail/
+|   |       |   |   |   |   |-- tabs/
+|   |       |   |   |   |   |   |-- activity/
+|   |       |   |   |   |   |   |   |-- activity.css
+|   |       |   |   |   |   |   |   |-- activity.html
+|   |       |   |   |   |   |   |   +-- activity.js
+|   |       |   |   |   |   |   |-- agenda/
+|   |       |   |   |   |   |   |   |-- agenda.css
+|   |       |   |   |   |   |   |   |-- agenda.html
+|   |       |   |   |   |   |   |   +-- agenda.js
+|   |       |   |   |   |   |   |-- attachments/
+|   |       |   |   |   |   |   |   |-- attachments.css
+|   |       |   |   |   |   |   |   |-- attachments.html
+|   |       |   |   |   |   |   |   +-- attachments.js
+|   |       |   |   |   |   |   |-- comments/
+|   |       |   |   |   |   |   |   |-- comments.css
+|   |       |   |   |   |   |   |   |-- comments.html
+|   |       |   |   |   |   |   |   +-- comments.js
+|   |       |   |   |   |   |   |-- overview/
+|   |       |   |   |   |   |   |   |-- overview.css
+|   |       |   |   |   |   |   |   |-- overview.html
+|   |       |   |   |   |   |   |   +-- overview.js
+|   |       |   |   |   |   |   +-- participants/
+|   |       |   |   |   |   |       |-- participants.css
+|   |       |   |   |   |   |       |-- participants.html
+|   |       |   |   |   |   |       +-- participants.js
+|   |       |   |   |   |   |-- meeting-detail.css
+|   |       |   |   |   |   |-- meeting-detail.html
+|   |       |   |   |   |   +-- meeting-detail.js
+|   |       |   |   |   +-- meetings/
+|   |       |   |   |       |-- components/
+|   |       |   |   |       |   |-- agenda-manager.js
+|   |       |   |   |       |   |-- attendee-selector.js
+|   |       |   |   |       |   |-- employee-mention.js
+|   |       |   |   |       |   |-- meeting-attachments.js
+|   |       |   |   |       |   |-- participant-list.js
+|   |       |   |   |       |   |-- private-comments.js
+|   |       |   |   |       |   |-- public-comments.js
+|   |       |   |   |       |   +-- response-panel.js
+|   |       |   |   |       |-- services/
+|   |       |   |   |       |   |-- meeting-api.js
+|   |       |   |   |       |   |-- meeting-comment-api.js
+|   |       |   |   |       |   +-- participant-api.js
+|   |       |   |   |       |-- meeting-create.html
+|   |       |   |   |       |-- meeting-create.js
+|   |       |   |   |       |-- meeting-details.html
+|   |       |   |   |       |-- meeting-details.js
+|   |       |   |   |       +-- meetings.css
+|   |       |   |   |-- dashboard/
+|   |       |   |   |   |-- dashboard.css
+|   |       |   |   |   |-- dashboard.html
+|   |       |   |   |   +-- dashboard.js
+|   |       |   |   |-- discovery/
+|   |       |   |   |   |-- discovery.css
+|   |       |   |   |   |-- discovery.html
+|   |       |   |   |   +-- discovery.js
+|   |       |   |   |-- inbox/
+|   |       |   |   |   |-- deadlines/
+|   |       |   |   |   |   |-- deadlines.css
+|   |       |   |   |   |   |-- deadlines.html
+|   |       |   |   |   |   +-- deadlines.js
+|   |       |   |   |   |-- needs-action/
+|   |       |   |   |   |   |-- needs-action.css
+|   |       |   |   |   |   |-- needs-action.html
+|   |       |   |   |   |   +-- needs-action.js
+|   |       |   |   |   |-- personal/
+|   |       |   |   |   |   |-- components/
+|   |       |   |   |   |   |   |-- attachment-manager.js
+|   |       |   |   |   |   |   |-- conversation-detail.js
+|   |       |   |   |   |   |   |-- conversation-list.js
+|   |       |   |   |   |   |   |-- message-composer.js
+|   |       |   |   |   |   |   +-- request-details.js
+|   |       |   |   |   |   |-- services/
+|   |       |   |   |   |   |   +-- personal-api.js
+|   |       |   |   |   |   |-- personal.css
+|   |       |   |   |   |   |-- personal.html
+|   |       |   |   |   |   +-- personal.js
+|   |       |   |   |   |-- services/
+|   |       |   |   |   |   +-- inbox-api.js
+|   |       |   |   |   |-- inbox.css
+|   |       |   |   |   |-- inbox.html
+|   |       |   |   |   +-- inbox.js
+|   |       |   |   |-- legal/
+|   |       |   |   |   |-- legal.css
+|   |       |   |   |   |-- privacy.html
+|   |       |   |   |   +-- terms.html
+|   |       |   |   |-- login-register/
+|   |       |   |   |   |-- accept-invitation/
+|   |       |   |   |   |   |-- accept-invitation.html
+|   |       |   |   |   |   +-- accept-invitation.js
+|   |       |   |   |   |-- login/
+|   |       |   |   |   |   |-- login.css
+|   |       |   |   |   |   |-- login.html
+|   |       |   |   |   |   +-- login.js
+|   |       |   |   |   +-- register/
+|   |       |   |   |       |-- register.css
+|   |       |   |   |       |-- register.html
+|   |       |   |   |       +-- register.js
+|   |       |   |   |-- overview/
+|   |       |   |   |   |-- insights/
+|   |       |   |   |   |   |-- insights.css
+|   |       |   |   |   |   |-- insights.html
+|   |       |   |   |   |   +-- insights.js
+|   |       |   |   |   |-- insights.html
+|   |       |   |   |   |-- overview.css
+|   |       |   |   |   |-- overview.html
+|   |       |   |   |   +-- overview.js
+|   |       |   |   |-- profile-page/
+|   |       |   |   |   |-- components/
+|   |       |   |   |   |   |-- profile-header/
+|   |       |   |   |   |   |   |-- profile-header.css
+|   |       |   |   |   |   |   |-- profile-header.html
+|   |       |   |   |   |   |   +-- profile-header.js
+|   |       |   |   |   |   |-- profile-sidebar/
+|   |       |   |   |   |   |   |-- profile-sidebar.css
+|   |       |   |   |   |   |   |-- profile-sidebar.html
+|   |       |   |   |   |   |   +-- profile-sidebar.js
+|   |       |   |   |   |   +-- profile-tabs/
+|   |       |   |   |   |       |-- profile-tabs.css
+|   |       |   |   |   |       |-- profile-tabs.html
+|   |       |   |   |   |       +-- profile-tabs.js
+|   |       |   |   |   |-- modals/
+|   |       |   |   |   |   |-- change-avatar/
+|   |       |   |   |   |   |   |-- change-avatar-modal.css
+|   |       |   |   |   |   |   |-- change-avatar-modal.html
+|   |       |   |   |   |   |   +-- change-avatar-modal.js
+|   |       |   |   |   |   |-- change-password/
+|   |       |   |   |   |   |   |-- change-password-modal.css
+|   |       |   |   |   |   |   |-- change-password-modal.html
+|   |       |   |   |   |   |   +-- change-password-modal.js
+|   |       |   |   |   |   |-- edit-profile/
+|   |       |   |   |   |   |   |-- edit-profile-modal.css
+|   |       |   |   |   |   |   |-- edit-profile-modal.html
+|   |       |   |   |   |   |   +-- edit-profile-modal.js
+|   |       |   |   |   |   |-- log-time/
+|   |       |   |   |   |   |   |-- log-time-modal.css
+|   |       |   |   |   |   |   |-- log-time-modal.html
+|   |       |   |   |   |   |   +-- log-time-modal.js
+|   |       |   |   |   |   +-- terminate-session/
+|   |       |   |   |   |       |-- terminate-session-modal.css
+|   |       |   |   |   |       |-- terminate-session-modal.html
+|   |       |   |   |   |       +-- terminate-session-modal.js
+|   |       |   |   |   |-- services/
+|   |       |   |   |   |   |-- profile-api.js
+|   |       |   |   |   |   |-- profile-permissions.js
+|   |       |   |   |   |   |-- profile-state.js
+|   |       |   |   |   |   +-- profile-utils.js
+|   |       |   |   |   |-- share-profile/
+|   |       |   |   |   |   |-- shared-profile-viewer.css
+|   |       |   |   |   |   |-- shared-profile-viewer.html
+|   |       |   |   |   |   |-- share-profile.css
+|   |       |   |   |   |   |-- share-profile.html
+|   |       |   |   |   |   +-- share-profile.js
+|   |       |   |   |   |-- tabs/
+|   |       |   |   |   |   |-- activity-work/
+|   |       |   |   |   |   |   |-- login-activity/
+|   |       |   |   |   |   |   |   |-- login-activity.css
+|   |       |   |   |   |   |   |   |-- login-activity.html
+|   |       |   |   |   |   |   |   +-- login-activity.js
+|   |       |   |   |   |   |   |-- meetings/
+|   |       |   |   |   |   |   |   |-- profile-meetings.css
+|   |       |   |   |   |   |   |   |-- profile-meetings.html
+|   |       |   |   |   |   |   |   +-- profile-meetings.js
+|   |       |   |   |   |   |   |-- projects/
+|   |       |   |   |   |   |   |   |-- profile-projects.css
+|   |       |   |   |   |   |   |   |-- profile-projects.html
+|   |       |   |   |   |   |   |   +-- profile-projects.js
+|   |       |   |   |   |   |   |-- tasks/
+|   |       |   |   |   |   |   |   |-- profile-tasks.css
+|   |       |   |   |   |   |   |   |-- profile-tasks.html
+|   |       |   |   |   |   |   |   +-- profile-tasks.js
+|   |       |   |   |   |   |   |-- timeline/
+|   |       |   |   |   |   |   |   |-- activity-timeline.css
+|   |       |   |   |   |   |   |   |-- activity-timeline.html
+|   |       |   |   |   |   |   |   +-- activity-timeline.js
+|   |       |   |   |   |   |   |-- activity-work.css
+|   |       |   |   |   |   |   |-- activity-work.html
+|   |       |   |   |   |   |   +-- activity-work.js
+|   |       |   |   |   |   |-- overview/
+|   |       |   |   |   |   |   |-- components/
+|   |       |   |   |   |   |   |   |-- personal-overview.js
+|   |       |   |   |   |   |   |   +-- profile-overview.js
+|   |       |   |   |   |   |   |-- overview.css
+|   |       |   |   |   |   |   |-- overview.html
+|   |       |   |   |   |   |   +-- overview.js
+|   |       |   |   |   |   |-- personal/
+|   |       |   |   |   |   |   |-- personal.css
+|   |       |   |   |   |   |   |-- personal.html
+|   |       |   |   |   |   |   +-- personal.js
+|   |       |   |   |   |   |-- preferences/
+|   |       |   |   |   |   |   |-- preferences.css
+|   |       |   |   |   |   |   |-- preferences.html
+|   |       |   |   |   |   |   +-- preferences.js
+|   |       |   |   |   |   |-- professional/
+|   |       |   |   |   |   |   |-- professional.css
+|   |       |   |   |   |   |   |-- professional.html
+|   |       |   |   |   |   |   +-- professional.js
+|   |       |   |   |   |   |-- role-views/
+|   |       |   |   |   |   |   |-- hr-overview/
+|   |       |   |   |   |   |   |   +-- hr-overview.js
+|   |       |   |   |   |   |   |-- my-department/
+|   |       |   |   |   |   |   |   +-- my-department.js
+|   |       |   |   |   |   |   |-- my-team/
+|   |       |   |   |   |   |   |   +-- my-team.js
+|   |       |   |   |   |   |   |-- organization/
+|   |       |   |   |   |   |   |   +-- organization.js
+|   |       |   |   |   |   |   |-- role-views.css
+|   |       |   |   |   |   |   |-- role-views.html
+|   |       |   |   |   |   |   +-- role-views.js
+|   |       |   |   |   |   +-- security/
+|   |       |   |   |   |       |-- security.css
+|   |       |   |   |   |       |-- security.html
+|   |       |   |   |   |       +-- security.js
+|   |       |   |   |   |-- profile.css
+|   |       |   |   |   |-- profile.html
+|   |       |   |   |   +-- profile.js
+|   |       |   |   |-- projects/
+|   |       |   |   |   |-- project-tabs/
+|   |       |   |   |   |   |-- create-project/
+|   |       |   |   |   |   |   |-- create-project.css
+|   |       |   |   |   |   |   |-- create-project.html
+|   |       |   |   |   |   |   +-- create-project.js
+|   |       |   |   |   |   |-- project-access/
+|   |       |   |   |   |   |   |-- project-access.css
+|   |       |   |   |   |   |   |-- project-access.html
+|   |       |   |   |   |   |   +-- project-access.js
+|   |       |   |   |   |   |-- project-activity/
+|   |       |   |   |   |   |   |-- project-activity.css
+|   |       |   |   |   |   |   |-- project-activity.html
+|   |       |   |   |   |   |   +-- project-activity.js
+|   |       |   |   |   |   |-- project-daily-updates/
+|   |       |   |   |   |   |   |-- create.html
+|   |       |   |   |   |   |   |-- daily-update-create.js
+|   |       |   |   |   |   |   |-- project-daily-updates.css
+|   |       |   |   |   |   |   |-- project-daily-updates.html
+|   |       |   |   |   |   |   +-- project-daily-updates.js
+|   |       |   |   |   |   |-- project-detail/
+|   |       |   |   |   |   |   |-- project-detail.css
+|   |       |   |   |   |   |   |-- project-detail.html
+|   |       |   |   |   |   |   +-- project-detail.js
+|   |       |   |   |   |   |-- project-documents/
+|   |       |   |   |   |   |   |-- project-documents.css
+|   |       |   |   |   |   |   |-- project-documents.html
+|   |       |   |   |   |   |   +-- project-documents.js
+|   |       |   |   |   |   |-- project-overview/
+|   |       |   |   |   |   |   |-- project-overview.css
+|   |       |   |   |   |   |   |-- project-overview.html
+|   |       |   |   |   |   |   +-- project-overview.js
+|   |       |   |   |   |   +-- project-tasks/
+|   |       |   |   |   |       |-- project-tasks.css
+|   |       |   |   |   |       |-- project-tasks.html
+|   |       |   |   |   |       +-- project-tasks.js
+|   |       |   |   |   |-- projects.css
+|   |       |   |   |   |-- projects.html
+|   |       |   |   |   +-- projects.js
+|   |       |   |   |-- settings/
+|   |       |   |   |   |-- notifications/
+|   |       |   |   |   |   |-- notifications.css
+|   |       |   |   |   |   |-- notifications.html
+|   |       |   |   |   |   +-- notifications.js
+|   |       |   |   |   |-- settings.css
+|   |       |   |   |   |-- settings.html
+|   |       |   |   |   +-- settings.js
+|   |       |   |   |-- tasks/
+|   |       |   |   |   |-- create.css
+|   |       |   |   |   |-- create.html
+|   |       |   |   |   +-- create.js
+|   |       |   |   +-- workspace/
+|   |       |   |       |-- components/
+|   |       |   |       |   |-- attention-items.js
+|   |       |   |       |   |-- department-overview.js
+|   |       |   |       |   |-- employee-distribution.js
+|   |       |   |       |   |-- organization-hierarchy.js
+|   |       |   |       |   |-- quick-modals.js
+|   |       |   |       |   |-- summary-cards.js
+|   |       |   |       |   |-- team-overview.js
+|   |       |   |       |   +-- workspace-activity.js
+|   |       |   |       |-- departments/
+|   |       |   |       |   |-- department-details/
+|   |       |   |       |   |   |-- department-details.css
+|   |       |   |       |   |   |-- department-details.html
+|   |       |   |       |   |   +-- department-details.js
+|   |       |   |       |   +-- departments-page/
+|   |       |   |       |       |-- departments.css
+|   |       |   |       |       |-- departments.html
+|   |       |   |       |       +-- departments.js
+|   |       |   |       |-- employees/
+|   |       |   |       |   |-- tabs/
+|   |       |   |       |   |   |-- employee-invitations/
+|   |       |   |       |   |   |   |-- components/
+|   |       |   |       |   |   |   |   |-- invitation-actions.js
+|   |       |   |       |   |   |   |   |-- invitation-filters.js
+|   |       |   |       |   |   |   |   |-- invitation-summary.js
+|   |       |   |       |   |   |   |   +-- invitation-table.js
+|   |       |   |       |   |   |   |-- modals/
+|   |       |   |       |   |   |   |   |-- bulk-invitation-modal.js
+|   |       |   |       |   |   |   |   |-- invitation-details-modal.js
+|   |       |   |       |   |   |   |   |-- resend-invitation-modal.js
+|   |       |   |       |   |   |   |   |-- revoke-invitation-modal.js
+|   |       |   |       |   |   |   |   +-- send-invitation-modal.js
+|   |       |   |       |   |   |   |-- services/
+|   |       |   |       |   |   |   |   +-- invitations-api.js
+|   |       |   |       |   |   |   |-- employee-invitations.css
+|   |       |   |       |   |   |   |-- employee-invitations.html
+|   |       |   |       |   |   |   |-- employee-invitations.js
+|   |       |   |       |   |   |   |-- invitations.css
+|   |       |   |       |   |   |   |-- invitations.html
+|   |       |   |       |   |   |   +-- invitations.js
+|   |       |   |       |   |   |-- roles-permissions/
+|   |       |   |       |   |   |   |-- roles-permissions.css
+|   |       |   |       |   |   |   |-- roles-permissions.html
+|   |       |   |       |   |   |   +-- roles-permissions.js
+|   |       |   |       |   |   +-- team-structure/
+|   |       |   |       |   |       |-- team-structure.css
+|   |       |   |       |   |       |-- team-structure.html
+|   |       |   |       |   |       +-- team-structure.js
+|   |       |   |       |   |-- employee-details.css
+|   |       |   |       |   |-- employee-details.html
+|   |       |   |       |   |-- employee-details.js
+|   |       |   |       |   |-- employees.css
+|   |       |   |       |   |-- employees.html
+|   |       |   |       |   +-- employees.js
+|   |       |   |       |-- roles-permissions/
+|   |       |   |       |   |-- roles-permissions.css
+|   |       |   |       |   |-- roles-permissions.html
+|   |       |   |       |   +-- roles-permissions.js
+|   |       |   |       |-- tabs/
+|   |       |   |       |   +-- overview/
+|   |       |   |       |       |-- overview.css
+|   |       |   |       |       |-- overview.html
+|   |       |   |       |       +-- overview.js
+|   |       |   |       |-- team-libraries/
+|   |       |   |       |   |-- team-libraries.css
+|   |       |   |       |   |-- team-libraries.html
+|   |       |   |       |   +-- team-libraries.js
+|   |       |   |       |-- teams/
+|   |       |   |       |   |-- team-details/
+|   |       |   |       |   |   |-- team-details.css
+|   |       |   |       |   |   |-- team-details.html
+|   |       |   |       |   |   +-- team-details.js
+|   |       |   |       |   +-- teams-page/
+|   |       |   |       |       |-- teams.css
+|   |       |   |       |       |-- teams.html
+|   |       |   |       |       +-- teams.js
+|   |       |   |       |-- workspace.css
+|   |       |   |       |-- workspace.html
+|   |       |   |       +-- workspace.js
+|   |       |   |-- shared/
+|   |       |   |   |-- components/
+|   |       |   |   |   |-- daily-update-modal.js
+|   |       |   |   |   +-- notification-preferences.js
+|   |       |   |   |-- css/
+|   |       |   |   |   |-- daily-update.css
+|   |       |   |   |   +-- org-management.css
+|   |       |   |   +-- js/
+|   |       |   |       |-- api.js
+|   |       |   |       |-- auth.js
+|   |       |   |       +-- org-management.js
+|   |       |   +-- index.html
+|   |       |-- templates/
+|   |       |-- application.yaml
+|   |       +-- application-local.yaml
+|   +-- test/
+|       |-- java/
+|       |   +-- com/
+|       |       +-- brick/
+|       |           |-- activity/
+|       |           |   +-- ActivityIntegrationTest.java
+|       |           |-- audit/
+|       |           |   +-- FullAuditRegressionIntegrationTest.java
+|       |           |-- auth/
+|       |           |   +-- AuthenticationIntegrationTest.java
+|       |           |-- calendar/
+|       |           |   |-- CalendarIntegrationTest.java
+|       |           |   |-- GoogleCalendarIntegrationTest.java
+|       |           |   +-- MeetingDetailIntegrationTest.java
+|       |           |-- dailyupdate/
+|       |           |   |-- DailyUpdateIntegrationTest.java
+|       |           |   +-- DailyUpdateWorkflowIntegrationTest.java
+|       |           |-- dashboard/
+|       |           |   +-- DashboardKanbanIntegrationTest.java
+|       |           |-- department/
+|       |           |   +-- DepartmentIntegrationTest.java
+|       |           |-- dev/
+|       |           |   |-- DevPortalIntegrationTest.java
+|       |           |   +-- WorkspaceDemoSeederIntegrationTest.java
+|       |           |-- employee/
+|       |           |   |-- EmployeeIntegrationTest.java
+|       |           |   |-- EmployeePlacementAndHierarchyIntegrationTest.java
+|       |           |   +-- InvitationIntegrationTest.java
+|       |           |-- inbox/
+|       |           |   |-- DeadlineReminderIntegrationTest.java
+|       |           |   |-- InboxIntegrationTest.java
+|       |           |   |-- InboxWorkflowIntegrationTest.java
+|       |           |   +-- PersonalInboxIntegrationTest.java
+|       |           |-- meeting/
+|       |           |   +-- MeetingWorkflowIntegrationTest.java
+|       |           |-- notification/
+|       |           |   +-- NotificationIntegrationTest.java
+|       |           |-- overview/
+|       |           |   +-- OverviewIntegrationTest.java
+|       |           |-- profile/
+|       |           |   |-- overview/
+|       |           |   |   +-- PersonalOverviewIntegrationTest.java
+|       |           |   |-- LoginActivityIntegrationTest.java
+|       |           |   |-- MyProfileIntegrationTest.java
+|       |           |   |-- ProfileSharingIntegrationTest.java
+|       |           |   +-- RoleProfileAndPrivacyIntegrationTest.java
+|       |           |-- project/
+|       |           |   |-- activity/
+|       |           |   |   +-- ProjectActivityIntegrationTest.java
+|       |           |   |-- ProjectDataSeparationIntegrationTest.java
+|       |           |   |-- ProjectFlowIntegrationTest.java
+|       |           |   |-- ProjectIntegrationTest.java
+|       |           |   |-- ProjectMilestoneIntegrationTest.java
+|       |           |   +-- UserPinnedProjectsIntegrationTest.java
+|       |           |-- provisioning/
+|       |           |   +-- SetupIntegrationTest.java
+|       |           |-- search/
+|       |           |   +-- GlobalSearchIntegrationTest.java
+|       |           |-- security/
+|       |           |   |-- AccessControlSpecIntegrationTest.java
+|       |           |   |-- DefaultProfileDevPortalBlockedTest.java
+|       |           |   |-- HierarchyRbacIntegrationTest.java
+|       |           |   |-- MultiOrganizationIsolationTest.java
+|       |           |   |-- Phase1SecurityRegressionTest.java
+|       |           |   |-- Phase3SecurityRegressionTest.java
+|       |           |   |-- RbacV45MigrationIntegrationTest.java
+|       |           |   +-- RoleManagementIntegrationTest.java
+|       |           |-- settings/
+|       |           |   +-- SettingsIntegrationTest.java
+|       |           |-- task/
+|       |           |   +-- TaskIntegrationTest.java
+|       |           |-- team/
+|       |           |   |-- TeamIntegrationTest.java
+|       |           |   +-- TeamRoleRbacIntegrationTest.java
+|       |           |-- workspace/
+|       |           |   +-- WorkspaceOverviewIntegrationTest.java
+|       |           +-- BrickApplicationTests.java
+|       +-- resources/
+|           +-- application-test.yaml
+|-- storage/
+|   |-- meeting-attachments/
+|   |   |-- 105311c7-741c-419c-97e0-446ee9bec964/
+|   |   |   +-- a3851685-1a66-4bd1-83af-c4c4b00ef60f/
+|   |   |       +-- dd02d2a7-656b-4d06-9318-c50c907faa49.txt
+|   |   |-- 281b7d4e-d717-4830-ad20-c318778f95d7/
+|   |   |   +-- a51ba975-e205-42c8-9d07-4e897fcc6d67/
+|   |   |       +-- 11b97f44-65f6-4887-a73d-c4402b5982a6.txt
+|   |   |-- 2f00d73b-c4ba-4698-83f1-4d7d8d1fef4b/
+|   |   |   +-- c057dd9d-edfb-446a-b225-2fca32a75ea6/
+|   |   |       +-- f0865762-cdea-4a86-9085-021b93694024.txt
+|   |   |-- 396100ad-bbd5-48b3-9e3b-b6d6ea854b45/
+|   |   |   +-- 1f605c6c-8d0c-4fad-9503-522e96928f6c/
+|   |   |       +-- c96b0024-9b1b-4b54-9509-d7945b614677.txt
+|   |   |-- 42a3a841-e626-47b2-8a55-7dbe191a11fb/
+|   |   |   +-- d5a876f8-903e-44aa-997d-8a0601dfbb06/
+|   |   |       +-- c0551477-6b17-41be-8ef6-08167eb6dba9.txt
+|   |   |-- 529248c6-db4d-4f70-94ed-2ff67f7e5f3b/
+|   |   |   +-- 65399edb-a603-4e6e-b244-11c354b5ad82/
+|   |   |       +-- e56c4a9e-38e4-4e62-86a8-617eef5a04af.txt
+|   |   |-- 61c120b6-2669-4827-b356-e12cf41ba37a/
+|   |   |   +-- f77a8a0a-8389-4d85-a519-55fc5b277c01/
+|   |   |       +-- 75163140-f0cb-4e91-8967-543a67a45d19.txt
+|   |   |-- 77d7203e-d161-4997-830b-425ad6f20be2/
+|   |   |   +-- 88a5f508-e853-493b-95db-79f5d35503aa/
+|   |   |       +-- add18042-e666-44bc-9d8b-752628e19ebb.txt
+|   |   |-- 7804cf0a-daa3-4b32-8210-31e35129d83c/
+|   |   |   +-- 56c3a734-f097-4852-ab5b-e46228c6e09b/
+|   |   |       +-- 4ee5b542-dd72-437e-b96e-b96d1cd9c875.txt
+|   |   |-- 7941f4cf-e828-43c6-9743-5efba77e02c9/
+|   |   |   +-- ada5d8e6-290a-47c2-bded-6e72f73f0d79/
+|   |   |       +-- e5408f99-b096-4941-b4aa-534661798126.txt
+|   |   |-- 7b55f4b3-da4c-4bef-8f94-00316b2f9630/
+|   |   |   +-- e1605d3b-8a07-4a04-bb1b-1900f4892bb6/
+|   |   |       +-- 30d6ccb7-fe7a-4496-9861-7096d64c08f1.txt
+|   |   |-- 89701ff5-2888-469d-bea4-fa613d7a1634/
+|   |   |   +-- 0280f811-f107-4f82-8c2d-d78c5758fa00/
+|   |   |       +-- cef84ca6-1288-416b-ba4a-df8621074ec4.txt
+|   |   |-- 93e83a09-f817-4bed-948f-abf4b1beb564/
+|   |   |   +-- dcfb01b4-f4b0-4bac-9857-3cb8de688a71/
+|   |   |       +-- d497c150-9079-4db0-899c-a0025462b6d8.txt
+|   |   |-- 95ea0df0-909e-42fc-8cab-23c7fe9ec763/
+|   |   |   +-- fb8d60b3-db4c-4ad4-8bec-cd0c550fc760/
+|   |   |       +-- 40d8319c-a77b-46f0-934e-69e8eb1db9a2.txt
+|   |   |-- 9bf5745c-65b5-4dc4-bbd1-c9d2612074f3/
+|   |   |   +-- dbc6c8b5-631e-46be-9799-1258d42514a2/
+|   |   |       +-- 84e943f5-e790-4930-beb4-31d623e4638a.txt
+|   |   |-- ae1c1f20-2048-4792-9104-db66c58df688/
+|   |   |   +-- 23f14b78-34b1-436b-88d5-1dce148c4d5d/
+|   |   |       +-- 965759f8-967d-4939-9cb5-d4152342b145.txt
+|   |   |-- aecdce68-5211-4964-889e-af51e53afc81/
+|   |   |   +-- 643b9c2a-319c-428a-bceb-2623a1762340/
+|   |   |       +-- b8bdbb78-7e2c-432e-9e71-60825297deec.txt
+|   |   |-- b968e41d-85a6-4a26-b6bd-d2d919052d00/
+|   |   |   +-- 7dd1c991-041c-489d-846e-c20ba5b5998d/
+|   |   |       +-- 26e47326-6d46-4407-9eaf-3fcd48891348.txt
+|   |   |-- c52f190c-80c4-4c6f-b0db-1ef2b1900865/
+|   |   |   +-- f99dcc06-3f15-4885-a4dd-1c1f63e7c7f3/
+|   |   |       +-- 1246d791-f519-4596-9bc9-d3709202c284.txt
+|   |   |-- c587a0b1-cbb7-4065-a06a-f05f968eb2f1/
+|   |   |   +-- e5e9248a-fb17-41fa-be30-9c53a91b31d2/
+|   |   |       +-- de32c105-8352-486d-868c-fbee940f9855.txt
+|   |   |-- c63b1251-fdc2-4090-939c-c12c76725a7b/
+|   |   |   +-- 341ac5d1-bd37-424c-bec7-ba2164380fa9/
+|   |   |       +-- 37be1761-9329-42c3-9e8e-5d01639ed21b.txt
+|   |   |-- cccdfcea-2b5f-4e28-b5aa-932fe53e0f54/
+|   |   |   +-- d7094b96-1029-4663-9d3c-143dd494ef31/
+|   |   |       +-- 0614a128-c9b0-4659-9b1f-6e93f9e3afb8.txt
+|   |   |-- dbc0a430-545e-4f79-a73f-2805d970b4fd/
+|   |   |   +-- e5d696f5-219f-41f3-8e56-aaf33027eeb4/
+|   |   |       +-- fc684be2-cf50-4768-81d2-61d24b3e95de.txt
+|   |   +-- e9d25fbe-e72a-4d89-89d9-0504847bddc8/
+|   |       +-- d7da5f1a-b6e9-4dea-a5e2-5cb28a1cb81c/
+|   |           +-- 68b616fd-fa2e-4d87-a3df-5c0e36ac37d8.txt
+|   +-- personal-attachments/
+|       |-- 0037a9fe-015c-436e-b22c-72869a95637a/
+|       |   +-- 7e371e77-762b-4e11-a82e-6384259f00e4_design-spec.txt
+|       |-- 049ad2af-f29f-4901-a30c-753db0ae5fa1/
+|       |   +-- 7229bfe5-dc0b-42e7-9292-c91b83de3314_design-spec.txt
+|       |-- 1484be1e-f875-40bd-b2f5-00a0b2955f9a/
+|       |   +-- 9ac7baac-f8ee-4767-8ec3-40312acfa062_design-spec.txt
+|       |-- 18b979fb-2e97-4e2a-a488-fcdc85f2e5a9/
+|       |   +-- 05f88b39-0179-4ce4-b691-b009346d3059_design-spec.txt
+|       |-- 1b2ad9f7-7e09-4324-8f9c-2c6aec1d1661/
+|       |   +-- 2e9238a7-44fc-49fe-afcb-c8b61fb93b9c_design-spec.txt
+|       |-- 2184097a-d36b-4e9c-b3b3-d3bf4d7ae19c/
+|       |   +-- 666a4501-6f6a-431b-8dbb-d387b69e6a48_design-spec.txt
+|       |-- 365d903f-0b45-4cdb-a2dc-0e88df72c7b5/
+|       |   +-- 7e347df1-1e96-4926-98a5-72d76839fa14_design-spec.txt
+|       |-- 4b4f7c22-e9fb-4df2-a28d-311ee6d1c71e/
+|       |   +-- 045e0f2b-52a1-41ef-b6dc-5ac9f6f1b657_design-spec.txt
+|       |-- 4f548815-2702-4028-baa3-0f72c0c32cc9/
+|       |   +-- 06a5db78-b4ac-4fa6-a2b3-a72ff82c2abd_design-spec.txt
+|       |-- 55adfa89-aa92-4ce5-9482-3c16ab331f50/
+|       |   +-- 53caebef-2670-4625-8f57-8d8cba32b6aa_design-spec.txt
+|       |-- 58332af0-50e7-4f16-9285-82e48da55ad1/
+|       |   +-- 7580779b-1408-46ec-8a26-16b51ab04427_design-spec.txt
+|       |-- 606aa5ce-f931-4f92-ac3f-e1289bdfebb7/
+|       |   +-- dfe583f6-512e-4eff-85a3-b99d33430b3e_design-spec.txt
+|       |-- 95845e17-f6f0-41e5-a566-868ef0f8dc58/
+|       |   +-- 3d1942c5-7cb7-455e-915e-7a0ae4ac9119_design-spec.txt
+|       |-- 9d3c7592-bea5-4899-8f64-0fb92b0a0c86/
+|       |   +-- 2664001d-6466-4053-84d6-c2056e5cece7_design-spec.txt
+|       |-- 9f1cb6a7-9cd4-4e75-8921-b6cc52cc6d6f/
+|       |   +-- ff913209-c424-4759-976d-a6272f945874_design-spec.txt
+|       |-- a18a3e6a-fdc7-43ff-84c1-9564c5e45de3/
+|       |   +-- bc43d26e-d960-48be-aef2-fce06a3b4a3d_design-spec.txt
+|       |-- adc061bf-511e-4227-be4f-192aa073a3d0/
+|       |   +-- 93437c1c-e768-4b3c-ae2c-178ccce1e5a3_design-spec.txt
+|       |-- b57558ff-abf9-4444-bf75-ebd3e34a8275/
+|       |   +-- 60a47080-d26c-4376-9145-06c9bb087de4_design-spec.txt
+|       |-- bc48719f-fe58-42b1-9177-cb96a22e95a8/
+|       |   +-- 45b6b63b-55b6-4915-a92c-15bd65bfaae1_design-spec.txt
+|       |-- d005e916-20b7-41e8-a2d1-88f3eca7b67f/
+|       |   +-- ed225252-6908-4d8d-ad22-095e4c7cf778_design-spec.txt
+|       |-- d13946b1-8432-43f3-aef1-250c33016cfe/
+|       |   +-- a40de275-2840-4b6e-90f8-7cebf84444b8_design-spec.txt
+|       +-- d63baa0c-d696-4db0-9d12-599deff9d742/
+|           +-- cb144832-a504-4d8f-bed1-04559b675e36_design-spec.txt
+|-- uploads/
+|   |-- avatars/
+|   |-- departments/
+|   +-- personal/
+|-- .env.example
+|-- .gitattributes
+|-- .gitignore
+|-- Brick Minimalist icon.png
+|-- Brick Minimalist Logo.png
+|-- Brick_Complete_Page_List_and_Workflow.docx
+|-- capture_mobile.ps1
+|-- HELP.md
+|-- mvnw
+|-- mvnw.cmd
+|-- pom.xml
+|-- purge_db.bat
+|-- README.md
+|-- start.bat
+|-- workfrom home.txt
++-- workreport.txt
+
+
+================================================================================
+2. BRICK - COMPLETE SYSTEM & MODULE WORKFLOW
+================================================================================
+
+Technology Stack:
+  - Backend: Java 17, Spring Boot, Spring Security, Spring Data JPA, Spring Web
+  - Database: PostgreSQL with Flyway forward-only migrations (V1 - V47)
+  - Frontend: Static HTML5, CSS3, Vanilla JS under src/main/resources/static/
+  - Shared UI Fragments: /fragments/sidebar/, /fragments/navbar/, /fragments/theme/, /fragments/fonts/
+  - Shared JS/CSS: /shared/js/auth.js, /shared/js/api.js (CSRF-aware), /shared/js/org-management.js
+
+--------------------------------------------------------------------------------
+2.1 Authentication, Provisioning & Session Security
+--------------------------------------------------------------------------------
+  1. New Organization Provisioning (/pages/login-register/register/ + SetupController):
+     - Email OTP verification -> Organization & Owner account creation ->
+       LegalAcceptance recorded -> 5 standard V38 OrgRoles seeded (ORG_OWNER L5,
+       ORG_ADMIN L4, DEPARTMENT_HEAD L3, TEAM_LEAD L2, EMPLOYEE L1).
+  2. Login (/pages/login-register/login/ + AuthController / AuthService):
+     - Session-based authentication (HttpSession) with CSRF protection
+       (CsrfTokenRequestAttributeHandler, /api/auth/csrf).
+     - Records genuine successful login events in user_login_events (for the
+       Personal Profile Login Activity heatmap & security tracking).
+  3. Dev Portal (/api/dev/**):
+     - Restricted to dev/local/test profiles; blocked under default/prod profiles.
+
+--------------------------------------------------------------------------------
+2.2 RBAC & Access Hierarchy (V38 + V45 + V46)
+--------------------------------------------------------------------------------
+  - Authoritative model: OrgRole, OrgRolePermission, RoleScopeAssignment,
+    UserRoleAssignment, RoleChangeHistory (consolidated in V45).
+  - Standard Access Levels:
+      Level 05: Organization Owner (ORG_OWNER)
+      Level 04: Organization Admin (ORG_ADMIN)
+      Level 03: Department Head (DEPARTMENT_HEAD)
+      Level 02: Team Lead (TEAM_LEAD)
+      Level 01: Employee (EMPLOYEE)
+  - Custom Roles & Custom Operational Tiers (V46):
+      - Role Wizard (/pages/workspace/roles-permissions/roles-permissions.html):
+          Step 01 Basic Info -> Predefined (L1-L5) or Custom Operational Level
+                  (custom_operational_tiers, descriptive metadata only; never
+                  grants L1-L5 system authority).
+          Step 02 Access Scope -> PERSONAL, ASSIGNED_TEAM, DEPARTMENT,
+                  ASSIGNED_PROJECTS, ORGANIZATION (with org-validated resource IDs).
+          Step 03 Permissions -> Expandable backend permission catalog modules with
+                  automatic dependency enforcement & non-system Select All guard.
+          Step 04 Review -> Impact preview, advisories, audit reason, Create/Save.
+      - Effective Access = UserRoleAssignment ^ OrgRolePermission ^ RoleScopeAssignment
+                           ^ Organization/Team/Project Isolation Rules.
+
+--------------------------------------------------------------------------------
+2.3 Workspace, Departments, Teams & Employees
+--------------------------------------------------------------------------------
+  - Workspace Sub-Navigation (consistent 7-tab pill strip across Workspace pages):
+      1. Workspace Overview   (/pages/workspace/workspace.html)
+      2. Employees            (/pages/workspace/employees/employees.html)
+      3. Departments          (/workspace/departments)
+      4. Teams                (/workspace/teams)
+      5. Roles & Permissions  (/pages/workspace/roles-permissions/roles-permissions.html)
+      6. Team Structure       (/pages/workspace/employees/employees.html#structure)
+      7. Employee Invitations (/pages/workspace/employees/tabs/employee-invitations/invitations.html)
+  - Workspace Overview (/workspace + WorkspacePulseService + OverviewService):
+      - KPI pulse (Active Projects, Pending Decisions, Blocked Handoffs,
+        Upcoming Milestones), Delivery Landscape, Decision Desk, Dependencies,
+        Executive Insights sidebar, date-range & team filters.
+  - Departments & Teams:
+      - Department CRUD, Department Heads, subordinate Teams, Team Leads,
+        Team Members, and audited Department/Team Transfers.
+  - Employees Directory & Profile Drawer:
+      - Filterable by Access Level, Role, Department, Team, Lead, Head, Status;
+        shows organizational placement & reporting hierarchy from DB assignments.
+
+--------------------------------------------------------------------------------
+2.4 Employee Invitations & Onboarding Workflow (V21 + V47)
+--------------------------------------------------------------------------------
+  1. Management Page (/pages/workspace/employees/tabs/employee-invitations/invitations.html):
+     - Tabs: All Invitations, Pending, Accepted, Expired, Revoked, Drafts.
+     - 4-Step Send Invitation Wizard:
+         Step 01 Personal Info (normalized email, duplicate/member checks)
+         Step 02 Organization Placement (Department -> Team cascade, Manager, Type, Date)
+         Step 03 Role & Access (V38 OrgRole + Scope with delegation ceiling checks)
+         Step 04 Review & Send (Send Invitation or Save as Draft)
+     - Supports Resend (invalidates old token, refreshes 7-day expiry), Revoke
+       (clears token, records reason), Bulk Resend/Revoke, Activity Timeline
+       (employee_invitation_events), and Delivery Tracking (employee_invitation_deliveries).
+  2. Acceptance Flow (/accept-invitation or /invitation/accept):
+     - Cryptographically random single-use token (stored as SHA-256 hash).
+     - Recipient validates token (/api/invitations/validate), registers or signs in
+       with matching email, reviews placement/role, and accepts (/api/invitations/accept)
+       or declines (/api/invitations/decline).
+     - Single DB transaction creates/activates OrganizationMembership, assigns the
+       invited V38 OrgRole, creates Employee/DepartmentMember/TeamMember records,
+       marks invitation ACCEPTED, writes audit logs, and notifies the inviter.
+  3. Expiry Scheduler (EmployeeInvitationExpiryScheduler):
+     - Marks overdue pending invitations EXPIRED and invalidates tokens
+       (gated by brick.scheduler.enabled=true).
+
+--------------------------------------------------------------------------------
+2.5 Projects, Data Isolation, Tasks & Daily Updates
+--------------------------------------------------------------------------------
+  - Projects (/pages/projects/):
+      - Project-tabs: project-detail, create-project, project-overview,
+        project-tasks, project-documents, project-activity, project-daily-updates,
+        project-access.
+      - Strict Team/Department/Project Data Isolation (V43):
+          Team A members & Team A Lead cannot access Team B projects by default
+          even within the same department; explicit membership or access grant
+          is required.
+      - Project Activity Journal (V41): Important, All Activity, Mentions,
+        date jump & filters, deadline-change tracking.
+  - Tasks (/pages/tasks/ + Dashboard Kanban):
+      - Task creation, assignment, priority/status/deadline updates, subtasks,
+        linked documents, comments, and task activity history.
+  - Daily Updates (V42 - DailyUpdateWorkflowService + DailyUpdatePolicyService):
+      - Unified submission workflow across Today page, Project cards, and
+        Project Daily Updates tab (Not Started, Draft, Pending Submission,
+        Submitted, Reviewed, Needs Clarification, Resubmitted, Late, Missed).
+      - Enforces cutoff, late submission, edit-after-submit, and project/team
+        authorization rules consistently (no projectId == null bypass).
+
+--------------------------------------------------------------------------------
+2.6 Calendar, Meetings, Inbox & Notifications
+--------------------------------------------------------------------------------
+  - Calendar & Meetings (/pages/calendar/calendar-page/ & meeting-detail/tabs/):
+      - Internal events, meetings (Overview, Participants & Responses, Agenda &
+        Action Items, Comments, Attachments, Activity), and Google Calendar OAuth
+        sync integration.
+  - Inbox & Notifications (/pages/inbox/ + /fragments/navbar/):
+      - Unified inbox items, deadline reminders (DeadlineReminderScheduler),
+        unread counts, card/table views, and per-card mark-as-read actions.
+
+--------------------------------------------------------------------------------
+2.7 Personal Profile, Login Activity & Profile Sharing
+--------------------------------------------------------------------------------
+  - Profile Page (/pages/profile-page/):
+      - Modular tabs: Overview, Personal, Professional, Activity & Work (including
+        Login Activity monthly heatmap in user timezone), Role Views (My Team,
+        My Department, Organization, HR Overview), Security, Preferences.
+  - Share Profile (V40):
+      - Generates customizable Detailed Profile Document and Digital Profile Card
+        with token-based public viewer (/shared-profile-viewer.html), optional
+        password protection, expiry, revocation, and CSRF-protected downloads.
+
+================================================================================
+END OF DOCUMENT
+================================================================================

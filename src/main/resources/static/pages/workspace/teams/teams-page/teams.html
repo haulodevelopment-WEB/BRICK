@@ -1,0 +1,356 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>brick — teams.</title>
+  <link rel="icon" type="image/png" href="/assets/bric-icon.png" data-company="icon">
+  <script>
+    (function () {
+      var t = localStorage.getItem('brick-theme') || 'light';
+      document.documentElement.dataset.theme = t;
+      if (localStorage.getItem('brick-sidebar-collapsed') === 'true') {
+        document.documentElement.classList.add('sidebar-collapsed');
+      }
+    })();
+  </script>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Inter+Tight:wght@400;500;600;700;800;900&family=Montserrat:wght@400;500;600;700;800;900&display=swap">
+  <link rel="stylesheet" href="/fragments/fonts/fonts.css?v=12">
+  <link rel="stylesheet" href="/fragments/theme/theme.css?v=15">
+  <link rel="stylesheet" href="/fragments/theme/reset.css">
+  <link rel="stylesheet" href="/fragments/sidebar/sidebar.css?v=17">
+  <link rel="stylesheet" href="/fragments/navbar/navbar.css?v=17">
+  <link rel="stylesheet" href="/shared/css/org-management.css?v=9">
+  <link rel="stylesheet" href="/pages/workspace/teams/teams-page/teams.css?v=3">
+</head>
+<body class="dashboard-body org-page-body">
+  <div class="org-master-wrapper">
+    <div id="sidebar-mount" class="sidebar-mount-area"></div>
+    <div class="org-main-area">
+      <div id="navbar-mount"></div>
+
+      <nav class="org-subnav" aria-label="Organization Structure">
+        <a href="/pages/workspace/workspace.html" class="org-subnav-link">Workspace Overview</a>
+        <a href="/workspace/organization" class="org-subnav-link">Organization Data</a>
+        <a href="/pages/workspace/employees/employees.html" class="org-subnav-link">Employees</a>
+        <a href="/workspace/departments" class="org-subnav-link">Departments</a>
+        <a href="/workspace/teams" class="org-subnav-link active">Teams</a>
+        <a href="/pages/workspace/roles-permissions/roles-permissions.html" class="org-subnav-link">Roles &amp; Permissions</a>
+        <a href="/pages/workspace/employees/employees.html#structure" class="org-subnav-link">Team Structure</a>
+        <a href="/pages/workspace/employees/tabs/employee-invitations/invitations.html" class="org-subnav-link">Employee Onboarding</a>
+      </nav>
+
+      <main class="org-content">
+        <header class="org-header-row">
+          <div>
+            <div class="org-breadcrumb">YOUR WORKSPACE / ORGANIZATION / TEAMS <span id="tm-role-pill" class="tm-role-context-pill org-hidden"></span></div>
+            <h1 class="org-title">Your teams<span class="org-title-dot">.</span></h1>
+            <p class="org-subtitle">People, collaboration and delivery in one place.</p>
+          </div>
+          <div class="org-header-actions">
+            <a href="/workspace/departments" id="btn-manage-depts" class="org-btn-secondary org-hidden">Manage Departments</a>
+            <button type="button" id="btn-create-team" class="org-btn-primary org-hidden">+ Create Team</button>
+          </div>
+        </header>
+
+        <!-- Dynamic Role-Scoped Tabs -->
+        <div class="tm-tabs-wrap" id="tm-tabs-wrap">
+          <nav class="tm-tabs-bar" aria-label="Teams views">
+            <button type="button" class="tm-scope-tab active" data-tab="my" id="tab-btn-my">My Teams</button>
+            <button type="button" class="tm-scope-tab org-hidden" data-tab="all" id="tab-btn-all">All Teams</button>
+            <button type="button" class="tm-scope-tab" data-tab="members" id="tab-btn-members">Members</button>
+            <button type="button" class="tm-scope-tab" data-tab="projects" id="tab-btn-projects">Projects</button>
+            <button type="button" class="tm-scope-tab" data-tab="activity" id="tab-btn-activity">Activity</button>
+            <button type="button" class="tm-scope-tab org-hidden" data-tab="settings" id="tab-btn-settings">Settings</button>
+            <button type="button" class="tm-scope-tab org-hidden" data-tab="archived" id="tab-btn-archived">Archived</button>
+          </nav>
+          <span class="tm-scope-note" id="tm-scope-note">Loading scope...</span>
+        </div>
+
+        <!-- Summary Cards -->
+        <section class="org-kpi-grid" aria-label="Team Summary">
+          <div class="org-kpi-card org-kpi-card--accent">
+            <span class="org-kpi-label">Visible Teams</span>
+            <span class="org-kpi-val" id="kpi-total-teams">0</span>
+            <span class="org-kpi-hint" id="kpi-active-teams-hint">0 active in scope</span>
+          </div>
+          <div class="org-kpi-card">
+            <span class="org-kpi-label">Team Members</span>
+            <span class="org-kpi-val" id="kpi-distinct-members">0</span>
+            <span class="org-kpi-hint">Within authorized teams</span>
+          </div>
+          <div class="org-kpi-card">
+            <span class="org-kpi-label">Active Projects</span>
+            <span class="org-kpi-val" id="kpi-active-projects">0</span>
+            <span class="org-kpi-hint">Assigned deliverables</span>
+          </div>
+          <div class="org-kpi-card">
+            <span class="org-kpi-label">Open Tasks</span>
+            <span class="org-kpi-val" id="kpi-open-tasks">0</span>
+            <span class="org-kpi-hint">Pending or in progress</span>
+          </div>
+        </section>
+
+        <!-- Search & Filters -->
+        <section class="org-toolbar" id="teams-list-toolbar" aria-label="Filter Teams">
+          <div class="org-search-wrap">
+            <svg class="org-search-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+            <input type="search" id="teams-search-input" class="org-input" placeholder="Search teams by name, code, department, or lead...">
+          </div>
+          <div class="org-filter-group">
+            <div class="org-view-toggle" role="group" aria-label="Teams view mode">
+              <button type="button" class="org-view-btn active" id="btn-teams-view-cards" data-view="cards" title="Cards view">Cards</button>
+              <button type="button" class="org-view-btn" id="btn-teams-view-table" data-view="table" title="Table view">Table</button>
+            </div>
+            <select id="teams-dept-filter" class="org-select" aria-label="Filter by department">
+              <option value="">All Departments</option>
+            </select>
+            <select id="teams-lead-filter" class="org-select" aria-label="Filter by team lead">
+              <option value="">All Team Leads</option>
+            </select>
+            <select id="teams-status-filter" class="org-select" aria-label="Filter by status">
+              <option value="ALL">All Statuses</option>
+              <option value="ACTIVE">Active</option>
+              <option value="ARCHIVED">Archived</option>
+            </select>
+          </div>
+        </section>
+
+        <div id="teams-error-banner" class="org-error-banner org-hidden"></div>
+
+        <!-- Two-Column Teams Cards Grid -->
+        <section class="org-cards-grid" id="teams-cards-container" aria-label="Teams Cards">
+          <div class="org-state-box" style="grid-column: 1 / -1;">Loading teams...</div>
+        </section>
+
+        <!-- Team Table -->
+        <section class="org-dir-table-wrap" id="teams-table-container" aria-label="Teams Table" style="display: none;">
+          <div class="org-dir-table-scroll">
+            <table class="org-dir-table">
+              <thead>
+                <tr id="teams-table-head-row">
+                  <th>Team</th>
+                  <th>Department</th>
+                  <th>Team Lead</th>
+                  <th>Members</th>
+                  <th>Projects</th>
+                  <th>Status</th>
+                  <th>Created</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody id="teams-table-body">
+                <tr><td colspan="8"><div class="org-state-box">Loading teams...</div></td></tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- Pagination Bar (10 per page across Cards & Table) -->
+        <div class="org-pagination-bar" id="teams-pagination-bar" style="display: none;">
+          <div class="org-pagination-info" id="teams-pagination-info">Showing 1–10 of 10</div>
+          <div class="org-pagination-controls" id="teams-pagination-controls"></div>
+        </div>
+
+        <!-- Secondary Tabs Panel (Members / Projects / Activity / Settings) -->
+        <section id="teams-subtab-container" class="org-hidden" aria-label="Scoped Team View"></section>
+      </main>
+    </div>
+  </div>
+
+  <!-- Create / Edit Team Modal (4 Sections) -->
+  <div class="org-modal-backdrop" id="team-form-modal" role="dialog" aria-modal="true" aria-labelledby="tm-modal-title">
+    <div class="org-modal-card">
+      <div class="org-modal-header">
+        <div>
+          <div class="org-modal-eyebrow">BRICK / TEAMS</div>
+          <h2 class="org-modal-title" id="tm-modal-title">create team.</h2>
+          <p class="org-modal-sub">Organize people around a department, lead, and deliverables.</p>
+        </div>
+        <button type="button" class="org-modal-close" id="btn-close-tm-modal" aria-label="Close">&times;</button>
+      </div>
+
+      <form id="tm-modal-form" class="org-modal-form" novalidate>
+        <div class="org-modal-body">
+          <!-- Section 1: Basic Team Information -->
+          <div class="org-modal-section">
+            <div class="org-sec-header">
+              <span class="org-sec-num">01</span>
+              <div>
+                <h3 class="org-sec-title">Basic Team Information</h3>
+                <p class="org-sec-desc">Team identity, department parent, category, icon, and image.</p>
+              </div>
+            </div>
+
+            <div class="org-form-grid-split">
+              <div class="org-field">
+                <label class="org-label" for="tf-name">Team Name <span class="org-req">*</span></label>
+                <input type="text" id="tf-name" class="org-input" placeholder="e.g. Frontend Team, Backend Team, QA Team" required>
+              </div>
+              <div class="org-field">
+                <label class="org-label" for="tf-code">Team Code / ID <span class="org-badge-auto">AUTO</span></label>
+                <input type="text" id="tf-code" class="org-input org-input-readonly" readonly>
+              </div>
+            </div>
+
+            <div class="org-field">
+              <label class="org-label" for="tf-description">Team Description <span class="org-req">*</span></label>
+              <textarea id="tf-description" class="org-textarea" placeholder="Describe objectives, responsibilities, and deliverables..." required></textarea>
+            </div>
+
+            <div class="org-form-grid-2">
+              <div class="org-field">
+                <label class="org-label" for="tf-department">Department <span class="org-req">*</span></label>
+                <select id="tf-department" class="org-select" required></select>
+              </div>
+              <div class="org-field">
+                <label class="org-label" for="tf-category">Team Category</label>
+                <select id="tf-category" class="org-select"></select>
+              </div>
+            </div>
+
+            <div class="org-field">
+              <label class="org-label">Team Icon</label>
+              <div class="org-icon-grid" id="tf-icon-picker"></div>
+            </div>
+
+            <div class="org-field">
+              <label class="org-label" for="tf-image-file">Team Image (Optional)</label>
+              <div class="org-upload-zone">
+                <span id="tf-image-label">PNG, JPEG, WebP up to 5MB</span>
+                <div class="org-row-actions">
+                  <input type="file" id="tf-image-file" accept="image/png,image/jpeg,image/webp,image/gif" class="org-hidden">
+                  <button type="button" class="org-btn-secondary org-btn-sm" id="btn-choose-team-img">Upload Image</button>
+                  <button type="button" class="org-btn-secondary org-btn-sm org-hidden" id="btn-clear-team-img">Clear</button>
+                </div>
+              </div>
+              <div id="tf-image-preview" class="teams-img-preview org-hidden"></div>
+            </div>
+          </div>
+
+          <!-- Section 2: Team Leadership -->
+          <div class="org-modal-section">
+            <div class="org-sec-header">
+              <span class="org-sec-num">02</span>
+              <div>
+                <h3 class="org-sec-title">Team Leadership</h3>
+                <p class="org-sec-desc">Assign any active employee as Team Lead, Assistant Lead, or Reporting Manager.</p>
+              </div>
+            </div>
+
+            <div class="org-form-grid-3">
+              <div class="org-field">
+                <label class="org-label" for="tf-lead">Team Lead</label>
+                <select id="tf-lead" class="org-select"></select>
+              </div>
+              <div class="org-field">
+                <label class="org-label" for="tf-assistant">Assistant Lead</label>
+                <select id="tf-assistant" class="org-select"><option value="">None (optional)</option></select>
+              </div>
+              <div class="org-field">
+                <label class="org-label" for="tf-manager">Reporting Manager</label>
+                <select id="tf-manager" class="org-select"><option value="">None (optional)</option></select>
+              </div>
+            </div>
+          </div>
+
+          <!-- Section 3: Team Members (Create mode) -->
+          <div class="org-modal-section" id="tf-members-section">
+            <div class="org-sec-header">
+              <span class="org-sec-num">03</span>
+              <div>
+                <h3 class="org-sec-title">Team Members (Optional)</h3>
+                <p class="org-sec-desc">Team Lead is enrolled automatically. Additional members can come from any department.</p>
+              </div>
+            </div>
+
+            <div class="org-member-picker-list" id="tf-members-picker"></div>
+          </div>
+
+          <!-- Section 4: Team Settings -->
+          <div class="org-modal-section">
+            <div class="org-sec-header">
+              <span class="org-sec-num">04</span>
+              <div>
+                <h3 class="org-sec-title">Team Settings</h3>
+                <p class="org-sec-desc">Visibility, active status, and system defaults.</p>
+              </div>
+            </div>
+
+            <div class="org-form-grid-2">
+              <div class="org-field">
+                <label class="org-label" for="tf-visibility">Team Visibility <span class="org-req">*</span></label>
+                <select id="tf-visibility" class="org-select" required>
+                  <option value="ORGANIZATION_WIDE">Organization-wide</option>
+                  <option value="RESTRICTED">Restricted</option>
+                </select>
+              </div>
+              <div class="org-field">
+                <label class="org-label">Team Status</label>
+                <input type="text" id="tf-status-display" class="org-input org-input-readonly" value="Active (Default)" readonly>
+              </div>
+            </div>
+
+            <div class="org-form-grid-2">
+              <div class="org-field">
+                <label class="org-label">Created By</label>
+                <input type="text" id="tf-created-by" class="org-input org-input-readonly" readonly>
+              </div>
+              <div class="org-field">
+                <label class="org-label">Created Date</label>
+                <input type="text" id="tf-created-date" class="org-input org-input-readonly" readonly>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div id="tm-modal-error" class="org-error-banner org-modal-error org-hidden"></div>
+
+        <div class="org-modal-footer">
+          <span style="font-size:12px; color:var(--dash-text-light);"><span class="org-req">*</span> Required fields</span>
+          <div class="org-modal-footer-actions">
+            <button type="button" class="org-btn-secondary" id="btn-cancel-tm-modal">Cancel</button>
+            <button type="submit" class="org-btn-primary" id="btn-submit-tm-modal">Create Team</button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Archive Team Modal -->
+  <div class="org-modal-backdrop" id="tm-archive-modal" role="dialog" aria-modal="true">
+    <div class="org-modal-card org-modal-card--sm">
+      <div class="org-modal-header">
+        <div>
+          <div class="org-modal-eyebrow">TEAM LIFECYCLE</div>
+          <h2 class="org-modal-title" id="tm-arch-title">Archive Team</h2>
+        </div>
+        <button type="button" class="org-modal-close" id="btn-close-tm-archive">&times;</button>
+      </div>
+      <div class="org-modal-body">
+        <p id="tm-arch-msg" style="font-size:13.5px; line-height:1.5;"></p>
+        <div class="org-field">
+          <label class="org-label" for="tm-arch-reason">Reason (Audit Log)</label>
+          <input type="text" id="tm-arch-reason" class="org-input" placeholder="e.g. Squad merged or completed">
+        </div>
+        <div id="tm-arch-error" class="org-error-banner org-hidden"></div>
+      </div>
+      <div class="org-modal-footer">
+        <div class="org-modal-footer-actions">
+          <button type="button" class="org-btn-secondary" id="btn-cancel-tm-archive">Cancel</button>
+          <button type="button" class="org-btn-danger" id="btn-confirm-tm-archive">Confirm</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="/fragments/company-data/company-data.js?v=2"></script>
+  <script src="/shared/js/api.js?v=8"></script>
+  <script src="/shared/js/auth.js?v=6"></script>
+  <script src="/fragments/sidebar/sidebar.js?v=17"></script>
+  <script src="/fragments/navbar/navbar.js?v=17"></script>
+  <script src="/shared/js/org-management.js?v=8"></script>
+  <script src="/pages/workspace/components/workspace-scope-filter.js?v=5"></script>
+  <script src="/pages/workspace/teams/teams-page/teams.js?v=8"></script>
+</body>
+</html>

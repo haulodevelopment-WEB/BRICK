@@ -1,0 +1,588 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>brick — project.</title>
+  <link rel="icon" type="image/png" href="/assets/bric-icon.png" data-company="icon">
+  <script>
+    (function () {
+      var t = localStorage.getItem('brick-theme') || 'light';
+      document.documentElement.dataset.theme = t;
+      if (localStorage.getItem('brick-sidebar-collapsed') === 'true') {
+        document.documentElement.classList.add('sidebar-collapsed');
+      }
+    })();
+  </script>
+
+  <!-- Typography & Central Design Tokens -->
+  <link rel="stylesheet"
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Inter+Tight:wght@400;500;600;700;800;900&family=Montserrat:ital,wght@0,300;0,400;0,500;0,600;0,700;0,800;0,900;1,400;1,600;1,700&family=Unbounded:wght@800;900&display=swap">
+  <link rel="stylesheet" href="/fragments/fonts/fonts.css?v=12">
+  <link rel="stylesheet" href="/fragments/theme/theme.css?v=15">
+  <link rel="stylesheet" href="/fragments/theme/reset.css">
+
+  <!-- Shared Fragment Styles -->
+  <link rel="stylesheet" href="/fragments/sidebar/sidebar.css?v=17">
+  <link rel="stylesheet" href="/fragments/navbar/navbar.css?v=17">
+
+  <!-- Project & Overview Styles -->
+  <link rel="stylesheet" href="project-detail.css?v=9">
+  <link rel="stylesheet" href="/pages/projects/project-tabs/project-overview/project-overview.css?v=6">
+  <link rel="stylesheet" href="/pages/projects/project-tabs/project-tasks/project-tasks.css?v=6">
+  <link rel="stylesheet" href="/pages/projects/project-tabs/project-documents/project-documents.css?v=6">
+  <link rel="stylesheet" href="/pages/projects/project-tabs/project-activity/project-activity.css?v=7">
+  <link rel="stylesheet" href="/shared/css/daily-update.css?v=1">
+  <link rel="stylesheet" href="/pages/projects/project-tabs/project-daily-updates/project-daily-updates.css?v=5">
+  <link rel="stylesheet" href="/pages/projects/project-tabs/project-access/project-access.css?v=4">
+</head>
+
+<body class="dashboard-body project-body">
+
+  <div class="dash-master-wrapper">
+    <!-- Modular Sidebar Mount (Loaded dynamically from /fragments/sidebar/sidebar.html?v=17) -->
+    <div id="sidebar-mount" class="sidebar-mount-area"></div>
+
+    <!-- Main Workspace Container -->
+    <div class="dash-main-area dash-app-main">
+      <!-- Modular Topbar Mount (Loaded dynamically from /fragments/navbar/navbar.html) -->
+      <div id="navbar-mount" class="navbar-mount-area"></div>
+
+      <!-- Main Project Container with Master Split Layout -->
+      <main class="project-content-container project-content-split">
+
+        <!-- ===================================================================
+             LEFT/CENTER COLUMN (Hero Header + Tabs + Tab Panes)
+             =================================================================== -->
+        <div class="project-center-column">
+
+          <!-- PROJECT HERO HEADER & METADATA -->
+          <header class="project-hero-header">
+            <!-- Top Breadcrumb & Status Actions Row -->
+            <div class="project-breadcrumb-row">
+              <span class="project-breadcrumb" id="project-breadcrumb">PROJECTS</span>
+
+              <div class="project-header-actions-right">
+                <button type="button" class="project-status-pill-btn" id="btn-project-follow"
+                  title="Follow updates in Inbox" style="display:none;">
+                  <span id="project-follow-label">Follow</span>
+                </button>
+
+                <button type="button" class="project-status-pill-btn" id="project-status-btn" title="Change Status">
+                  <span class="project-status-dot"></span>
+                  <span id="project-status-label">ACTIVE</span>
+                  <span class="project-status-chevron">⌄</span>
+                </button>
+
+                <button type="button" class="project-more-btn" id="btn-project-more" title="More project options"
+                  aria-label="More options">•••</button>
+              </div>
+            </div>
+
+            <!-- Two-line Oversized Headline + Single-column Metadata Stack -->
+            <div class="project-title-meta-split">
+              <div class="project-title-desc-block">
+                <h1 class="project-title-huge" id="project-title-display">project<span class="title-inline-status"><span
+                      class="project-status-dot"></span></span></h1>
+                <p class="project-desc-hero" id="project-desc-display">Loading project details...</p>
+                <div class="project-meta-inline" id="project-meta-inline" style="display: none;">
+                  <span id="meta-inline-dept">General</span>
+                  <span class="meta-inline-dot">·</span>
+                  <span id="meta-inline-team">Team</span>
+                  <span class="meta-inline-dot">·</span>
+                  <span id="meta-inline-deadline">No deadline</span>
+                  <span class="meta-inline-dot">·</span>
+                  <span id="meta-inline-progress">0% complete</span>
+                  <button type="button" class="btn-edit-deadline-inline" id="btn-edit-deadline-inline"
+                    style="display:none;" title="Update project deadline">Edit deadline</button>
+                </div>
+              </div>
+
+              <!-- Project Metadata Strip (Single vertical column aligned to right) -->
+              <div class="project-meta-strip">
+                <div class="meta-field-block">
+                  <span class="meta-field-label">TEAM LEAD</span>
+                  <span class="meta-field-val" id="meta-owner-val">—</span>
+                </div>
+
+                <div class="meta-field-block">
+                  <span class="meta-field-label">DEADLINE</span>
+                  <span class="meta-field-val" id="meta-due-val">—</span>
+                </div>
+
+                <div class="meta-field-block">
+                  <span class="meta-field-label">DEPARTMENT · TEAM</span>
+                  <span class="meta-field-val" id="meta-type-val">—</span>
+                </div>
+
+                <div class="meta-field-block">
+                  <span class="meta-field-label">PROGRESS &amp; HEALTH</span>
+                  <span class="meta-field-val" id="meta-health-val">
+                    <span class="health-val-dot"></span>
+                    <span>On Track</span>
+                  </span>
+                </div>
+              </div>
+            </div>
+          </header>
+
+          <!-- PROJECT TAB NAVIGATION -->
+          <nav class="project-tabs-bar" aria-label="Project Tabs">
+            <button type="button" class="project-tab-btn active" id="tab-btn-overview" aria-current="page"
+              data-tab="overview">
+              Overview
+            </button>
+            <button type="button" class="project-tab-btn" id="tab-btn-tasks" data-tab="tasks">
+              Tasks
+            </button>
+            <button type="button" class="project-tab-btn" id="tab-btn-documents" data-tab="documents">
+              Documents
+            </button>
+            <button type="button" class="project-tab-btn" id="tab-btn-activity" data-tab="activity">
+              Activity
+            </button>
+            <button type="button" class="project-tab-btn" id="tab-btn-daily-updates" data-tab="daily-updates">
+              Daily Updates
+            </button>
+            <button type="button" class="project-tab-btn" id="tab-btn-access" data-tab="access">
+              Access &amp; Teams
+            </button>
+          </nav>
+
+          <!-- PROJECT TAB PANES CONTAINER -->
+          <div class="project-tab-view-container" id="project-tab-content-area">
+
+            <!-- TAB 1: OVERVIEW PANE (Mounts project-overview component) -->
+            <div class="tab-view-pane" id="pane-overview" role="tabpanel" aria-labelledby="tab-btn-overview">
+              <div id="project-overview-mount">
+                <!-- Dynamically populated from project-overview/ -->
+              </div>
+            </div>
+
+            <!-- TAB 2: TASKS PANE (Mounts project-tasks component) -->
+            <div class="tab-view-pane" id="pane-tasks" role="tabpanel" aria-labelledby="tab-btn-tasks">
+              <div id="project-tasks-mount">
+                <!-- Dynamically populated from project-tasks/ -->
+              </div>
+            </div>
+
+            <!-- TAB 3: DOCUMENTS PANE (Mounts project-documents component) -->
+            <div class="tab-view-pane" id="pane-documents" role="tabpanel" aria-labelledby="tab-btn-documents">
+              <div id="project-documents-mount">
+                <!-- Dynamically populated from project-documents/ -->
+              </div>
+            </div>
+
+            <!-- TAB 4: ACTIVITY PANE (Mounts project-activity component) -->
+            <div class="tab-view-pane active" id="pane-activity" role="tabpanel" aria-labelledby="tab-btn-activity">
+              <div id="project-activity-mount">
+                <!-- Dynamically populated from project-activity/ -->
+              </div>
+            </div>
+
+            <!-- TAB 5: DAILY UPDATES PANE -->
+            <div class="tab-view-pane" id="pane-daily-updates" role="tabpanel" aria-labelledby="tab-btn-daily-updates">
+              <div id="project-daily-updates-mount"></div>
+            </div>
+
+            <!-- TAB 6: ACCESS & TEAMS PANE -->
+            <div class="tab-view-pane" id="pane-access" role="tabpanel" aria-labelledby="tab-btn-access">
+              <div id="project-access-mount"></div>
+            </div>
+
+          </div>
+
+        </div>
+
+        <!-- ===================================================================
+             RIGHT COLUMN (PROJECT HEALTH, DECISION REGISTER, PROJECT TEAM)
+             Starts at the top directly alongside the hero header
+             =================================================================== -->
+        <aside class="project-right-rail" id="project-right-rail" aria-label="Project Status and Governance"
+          style="display: none;">
+
+          <!-- 1. PROJECT HEALTH CARD (Matte Obsidian) -->
+          <div class="health-dark-card" id="health-widget">
+            <div class="health-card-top">
+              <div class="health-tag-wrap">
+                <span class="health-label">PROJECT HEALTH</span>
+                <span class="health-status-pill" id="health-status-pill">Loading</span>
+              </div>
+              <svg class="health-pulse-svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                stroke-width="2">
+                <polyline points="22 12 18 12 15 21 9 3 6 12 2 12"></polyline>
+              </svg>
+            </div>
+
+            <div class="health-score-row">
+              <span class="health-metric-huge" id="health-score-value">--</span>
+              <span class="health-score-denom">/100</span>
+            </div>
+            <h4 class="health-main-heading" id="health-heading">Calculating health...</h4>
+            <p class="health-desc-text" id="health-description">Evaluating tasks, schedule, blockers, and milestones.
+            </p>
+
+            <ul class="health-reasons-list" id="health-reasons-list" style="display:none;"></ul>
+
+            <div class="health-metrics-grid">
+              <div class="health-mini-stat">
+                <span class="health-mini-val" id="health-blockers-count">00</span>
+                <span class="health-mini-lbl">Open blockers</span>
+              </div>
+              <div class="health-mini-stat">
+                <span class="health-mini-val" id="health-overdue-count">00</span>
+                <span class="health-mini-lbl">Overdue tasks</span>
+              </div>
+              <div class="health-mini-stat">
+                <span class="health-mini-val" id="health-task-pct">0%</span>
+                <span class="health-mini-lbl">Task completion</span>
+              </div>
+              <div class="health-mini-stat">
+                <span class="health-mini-val" id="health-schedule-pct">--</span>
+                <span class="health-mini-lbl">Schedule perf.</span>
+              </div>
+            </div>
+
+            <div class="health-actions-row">
+              <a href="#tasks?filter=blocked" class="btn-review-blockers" id="btn-review-blockers">
+                <span>Review blockers</span>
+                <span>→</span>
+              </a>
+              <button type="button" class="btn-view-health-report" id="btn-view-health-report">
+                <span>View health report</span>
+                <span>→</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- 2. DECISION REGISTER CARD -->
+          <div class="decision-register-card" id="decision-register-widget">
+            <div class="overview-section-header">
+              <span class="overview-section-label">DECISION REGISTER</span>
+              <a href="#decisions" class="overview-section-action" id="action-view-all-decisions">View all →</a>
+            </div>
+
+            <div class="pending-decision-box">
+              <div class="decision-meta-row">
+                <span class="decision-review-pill">
+                  <span class="decision-dot-amber"></span>
+                  <span id="decision-status-label">No Pending Decisions</span>
+                </span>
+                <span class="decision-due-str" id="decision-due-str"></span>
+              </div>
+
+              <h4 class="decision-title-text" id="decision-title">No pending decisions</h4>
+              <p class="decision-desc-text" id="decision-desc">
+                Decisions recorded in documents appear here.
+              </p>
+
+              <div class="decision-owner-row">
+                <div class="decision-owner-info">
+                  <span class="decision-owner-label">Owner</span>
+                  <span class="work-avatar" id="decision-owner-avatar">--</span>
+                  <span class="decision-owner-name" id="decision-owner-name">—</span>
+                </div>
+
+                <button type="button" class="btn-review-pill" id="btn-review-decision">Review decision →</button>
+              </div>
+            </div>
+
+            <a href="#decisions" class="decision-more-link" id="decision-more-link" style="display:none;">
+              <span>View all decisions</span>
+              <span>→</span>
+            </a>
+          </div>
+
+          <!-- 3. PROJECT TEAM CARD -->
+          <div class="project-team-card" id="project-team-widget">
+            <div class="overview-section-header">
+              <span class="overview-section-label">PROJECT TEAM</span>
+              <a href="/workspace/teams" class="overview-section-action" id="action-view-all-team">View all →</a>
+            </div>
+
+            <div class="team-avatars-row" id="team-avatars-row">
+              <button type="button" class="team-add-btn" id="btn-add-team-member" title="Add project member"
+                aria-label="Add project member">+</button>
+            </div>
+
+            <p class="team-members-footer" id="team-count-footer">0 project members</p>
+          </div>
+
+          <!-- 4. PROJECT KNOWLEDGE CARD -->
+          <div class="project-knowledge-card" id="project-knowledge-widget">
+            <div class="overview-section-header">
+              <span class="overview-section-label">PROJECT KNOWLEDGE</span>
+              <a href="#documents" class="overview-section-action" id="action-view-all-docs">View all →</a>
+            </div>
+
+            <div class="knowledge-cards-list" id="knowledge-cards-grid">
+              <p style="margin:0; font-size:0.8rem; color:var(--dash-text-muted);">No documents linked yet.</p>
+            </div>
+          </div>
+
+        </aside>
+
+        <!-- RIGHT COLUMN FOR TASKS TAB (TASK DETAILS DRAWER) -->
+        <aside class="project-tasks-drawer-rail" id="project-tasks-drawer-rail" aria-label="Task Details Drawer"
+          style="display: none;">
+          <!-- Dynamically populated with tasks details drawer -->
+        </aside>
+
+        <!-- RIGHT COLUMN FOR ACTIVITY TAB (ACTIVITY INSIGHTS & QUICK ACTIONS) -->
+        <aside class="project-activity-rail" id="project-activity-rail" aria-label="Activity Insights and Navigation"
+          style="display: flex;">
+          <!-- Card 1: Since Your Last Visit (Dark Charcoal / Matte Black) -->
+          <div class="rail-card card-last-visit" id="card-last-visit">
+            <div class="last-visit-tag">SINCE YOUR LAST VISIT</div>
+            <div class="last-visit-number" id="last-visit-count">06</div>
+            <h4 class="last-visit-title" id="last-visit-title">Relevant updates</h4>
+            <p class="last-visit-desc" id="last-visit-desc">Including one decision requiring your review.</p>
+            <div class="last-visit-divider"></div>
+            <button type="button" class="btn-review-new-activity" id="btn-review-new-activity">
+              <span>Review new activity</span>
+              <span class="action-arrow">↗</span>
+            </button>
+          </div>
+
+          <!-- Card 2: Jump To -->
+          <div class="rail-card card-jump-to" id="card-jump-to">
+            <div class="rail-card-tag">JUMP TO</div>
+            <div class="jump-to-list">
+              <button type="button" class="jump-to-row" data-jump="today">
+                <span class="jump-left">
+                  <svg class="jump-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                    stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
+                    <line x1="16" y1="2" x2="16" y2="6"></line>
+                    <line x1="8" y1="2" x2="8" y2="6"></line>
+                    <line x1="3" y1="10" x2="21" y2="10"></line>
+                  </svg>
+                  <span class="jump-label">Today</span>
+                </span>
+                <span class="jump-arrow">↗</span>
+              </button>
+
+              <button type="button" class="jump-to-row" data-jump="week">
+                <span class="jump-left">
+                  <svg class="jump-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                    stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
+                    <line x1="16" y1="2" x2="16" y2="6"></line>
+                    <line x1="8" y1="2" x2="8" y2="6"></line>
+                    <line x1="3" y1="10" x2="21" y2="10"></line>
+                  </svg>
+                  <span class="jump-label">Previous week</span>
+                </span>
+                <span class="jump-arrow">↗</span>
+              </button>
+
+              <button type="button" class="jump-to-row" data-jump="month">
+                <span class="jump-left">
+                  <svg class="jump-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                    stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
+                    <line x1="16" y1="2" x2="16" y2="6"></line>
+                    <line x1="8" y1="2" x2="8" y2="6"></line>
+                    <line x1="3" y1="10" x2="21" y2="10"></line>
+                  </svg>
+                  <span class="jump-label">Previous month</span>
+                </span>
+                <span class="jump-arrow">↗</span>
+              </button>
+
+              <button type="button" class="jump-to-row row-choose-date" id="btn-choose-date" data-jump="choose">
+                <span class="jump-left">
+                  <svg class="jump-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                    stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
+                    <line x1="16" y1="2" x2="16" y2="6"></line>
+                    <line x1="8" y1="2" x2="8" y2="6"></line>
+                    <line x1="3" y1="10" x2="21" y2="10"></line>
+                  </svg>
+                  <span class="jump-label">Choose date / range</span>
+                </span>
+                <svg class="picker-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                  stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
+                  <line x1="16" y1="2" x2="16" y2="6"></line>
+                  <line x1="8" y1="2" x2="8" y2="6"></line>
+                  <line x1="3" y1="10" x2="21" y2="10"></line>
+                </svg>
+              </button>
+            </div>
+            <div class="jump-date-popover" id="jump-date-popover" style="display: none;">
+              <div class="jump-date-fields">
+                <label class="jump-date-field">
+                  <span>From</span>
+                  <input type="date" id="jump-date-from">
+                </label>
+                <label class="jump-date-field">
+                  <span>To</span>
+                  <input type="date" id="jump-date-to">
+                </label>
+              </div>
+              <div class="jump-date-actions">
+                <button type="button" class="btn-jump-clear" id="btn-jump-date-clear">Clear</button>
+                <button type="button" class="btn-jump-apply" id="btn-jump-date-apply">Apply</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Card 3: Activity Filters -->
+          <div class="rail-card card-activity-filters" id="card-activity-filters">
+            <div class="rail-card-tag">ACTIVITY FILTERS</div>
+            <div class="activity-filters-list">
+              <button type="button" class="filter-item-row" data-cat="deadlines">
+                <span class="filter-item-left">
+                  <svg class="filter-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                    stroke-width="2">
+                    <circle cx="12" cy="12" r="10"></circle>
+                    <polyline points="12 6 12 12 16 14"></polyline>
+                  </svg>
+                  <span class="filter-name">Deadlines</span>
+                </span>
+                <span class="filter-count" id="count-deadlines">0</span>
+              </button>
+              <button type="button" class="filter-item-row" data-cat="milestones">
+                <span class="filter-item-left">
+                  <svg class="filter-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                    stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"></path>
+                    <line x1="4" y1="22" x2="4" y2="15"></line>
+                  </svg>
+                  <span class="filter-name">Milestones</span>
+                </span>
+                <span class="filter-count" id="count-milestones">0</span>
+              </button>
+
+              <button type="button" class="filter-item-row" data-cat="decisions">
+                <span class="filter-item-left">
+                  <svg class="filter-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                    stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <circle cx="12" cy="12" r="10"></circle>
+                    <polyline points="12 6 12 12 16 14"></polyline>
+                  </svg>
+                  <span class="filter-name">Decisions &amp; Approvals</span>
+                </span>
+                <span class="filter-count" id="count-decisions">0</span>
+              </button>
+
+              <button type="button" class="filter-item-row" data-cat="tasks">
+                <span class="filter-item-left">
+                  <svg class="filter-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                    stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <line x1="8" y1="6" x2="21" y2="6"></line>
+                    <line x1="8" y1="12" x2="21" y2="12"></line>
+                    <line x1="8" y1="18" x2="21" y2="18"></line>
+                    <line x1="3" y1="6" x2="3.01" y2="6"></line>
+                    <line x1="3" y1="12" x2="3.01" y2="12"></line>
+                    <line x1="3" y1="18" x2="3.01" y2="18"></line>
+                  </svg>
+                  <span class="filter-name">Task updates</span>
+                </span>
+                <span class="filter-count" id="count-tasks">0</span>
+              </button>
+
+              <button type="button" class="filter-item-row" data-cat="documents">
+                <span class="filter-item-left">
+                  <svg class="filter-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                    stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+                    <polyline points="14 2 14 8 20 8"></polyline>
+                    <line x1="16" y1="13" x2="8" y2="13"></line>
+                    <line x1="16" y1="17" x2="8" y2="17"></line>
+                  </svg>
+                  <span class="filter-name">Document activity</span>
+                </span>
+                <span class="filter-count" id="count-documents">0</span>
+              </button>
+
+              <button type="button" class="filter-item-row" data-cat="comments">
+                <span class="filter-item-left">
+                  <svg class="filter-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                    stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path>
+                  </svg>
+                  <span class="filter-name">Comments</span>
+                </span>
+                <span class="filter-count" id="count-comments">0</span>
+              </button>
+
+              <button type="button" class="filter-item-row" data-cat="team">
+                <span class="filter-item-left">
+                  <svg class="filter-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                    stroke-width="2">
+                    <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
+                    <circle cx="9" cy="7" r="4"></circle>
+                  </svg>
+                  <span class="filter-name">Members &amp; Leads</span>
+                </span>
+                <span class="filter-count" id="count-team">0</span>
+              </button>
+
+              <button type="button" class="filter-item-row" data-cat="mentions">
+                <span class="filter-item-left">
+                  <svg class="filter-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                    stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
+                    <circle cx="12" cy="7" r="4"></circle>
+                  </svg>
+                  <span class="filter-name">Mentions</span>
+                </span>
+                <span class="filter-count" id="count-mentions">0</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Card 4: Following Project -->
+          <div class="rail-card card-following-project" id="card-following-project">
+            <div class="rail-card-tag">FOLLOWING PROJECT</div>
+            <div class="following-body">
+              <svg class="following-bell-icon" width="18" height="18" viewBox="0 0 24 24" fill="none"
+                stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path>
+                <path d="M13.73 21a2 2 0 0 1-3.46 0"></path>
+              </svg>
+              <p class="following-desc">Manage which project events generate notifications.</p>
+            </div>
+            <button type="button" class="btn-notification-prefs" id="btn-notification-prefs">
+              <span>Notification preferences</span>
+              <span class="action-arrow">↗</span>
+            </button>
+          </div>
+        </aside>
+
+      </main>
+    </div>
+  </div>
+
+  <!-- Shared Fragment & Utility Scripts -->
+  <script src="/fragments/company-data/company-data.js?v=2"></script>
+  <script src="/shared/js/api.js?v=2"></script>
+  <script src="/shared/js/auth.js?v=2"></script>
+  <script src="/fragments/sidebar/sidebar.js?v=17"></script>
+  <script src="/fragments/navbar/navbar.js?v=17"></script>
+
+  <!-- Project Overview Component Script -->
+  <script src="/pages/projects/project-tabs/project-overview/project-overview.js?v=4"></script>
+
+  <!-- Project Tasks Component Script -->
+  <script src="/pages/projects/project-tabs/project-tasks/project-tasks.js?v=2"></script>
+
+  <!-- Project Documents Component Script -->
+  <script src="/pages/projects/project-tabs/project-documents/project-documents.js?v=11"></script>
+
+  <!-- Project Activity Component Script -->
+  <script src="/pages/projects/project-tabs/project-activity/project-activity.js?v=5"></script>
+
+  <!-- Daily Update Modal & Project Daily Updates Tab -->
+  <script src="/shared/components/daily-update-modal.js?v=1"></script>
+  <script src="/pages/projects/project-tabs/project-daily-updates/project-daily-updates.js?v=2"></script>
+  <script src="/pages/projects/project-tabs/project-access/project-access.js?v=6"></script>
+
+  <!-- Project Page Controller -->
+  <script src="project-detail.js?v=9"></script>
+</body>
+
+</html>

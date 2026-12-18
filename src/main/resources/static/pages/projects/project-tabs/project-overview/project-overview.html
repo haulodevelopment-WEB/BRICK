@@ -1,0 +1,339 @@
+<!-- ==========================================================================
+     Brick — Project Overview Tab Fragment (project-overview.html)
+     Path: pages/project/project-overview/project-overview.html
+     Renders inside the Overview tab of the Project section
+     ========================================================================== -->
+<div class="overview-tab-root" id="overview-tab-root">
+
+  <!-- =======================================================================
+       MAIN COLUMN (~70-75%)
+       ======================================================================= -->
+  <div class="overview-main-col">
+
+    <!-- 01 / PROJECT SPECIFICATION CARD -->
+    <section class="spec-card" aria-label="Project Specification">
+      <div class="spec-top-row">
+        <div class="spec-heading-group">
+          <span class="spec-section-tag">01 / PROJECT SPECIFICATION</span>
+          <h3 class="spec-main-title" id="spec-title">Build a better digital experience.</h3>
+        </div>
+        <div class="spec-top-actions">
+          <button type="button" class="spec-edit-icon-btn" id="btn-edit-spec" title="Edit project specification" aria-label="Edit project specification">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M12 20h9"></path>
+              <path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"></path>
+            </svg>
+          </button>
+          <a href="#brief" class="spec-view-brief-link" id="spec-view-brief-link">View full brief →</a>
+        </div>
+      </div>
+
+      <!-- 4 Compact Columns -->
+      <div class="spec-grid-columns">
+        <!-- Col 1: Objective -->
+        <div class="spec-column">
+          <div class="spec-col-header">
+            <svg class="spec-col-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+              <circle cx="12" cy="12" r="10"></circle>
+              <circle cx="12" cy="12" r="6"></circle>
+              <circle cx="12" cy="12" r="2"></circle>
+            </svg>
+            <span class="spec-col-title">OBJECTIVE</span>
+          </div>
+          <ul class="spec-col-list" id="spec-objectives-list">
+            <li>Improve user experience</li>
+            <li>Increase conversion rate</li>
+            <li>Strengthen brand presence</li>
+          </ul>
+        </div>
+
+        <!-- Col 2: Deliverables -->
+        <div class="spec-column">
+          <div class="spec-col-header">
+            <svg class="spec-col-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+              <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+              <polyline points="14 2 14 8 20 8"></polyline>
+              <line x1="16" y1="13" x2="8" y2="13"></line>
+              <line x1="16" y1="17" x2="8" y2="17"></line>
+              <polyline points="10 9 9 9 8 9"></polyline>
+            </svg>
+            <span class="spec-col-title">DELIVERABLES</span>
+          </div>
+          <ul class="spec-col-list" id="spec-deliverables-list">
+            <li>Responsive website (desktop, tablet, mobile)</li>
+            <li>CMS implementation</li>
+            <li>Content migration</li>
+          </ul>
+        </div>
+
+        <!-- Col 3: Success Criteria -->
+        <div class="spec-column">
+          <div class="spec-col-header">
+            <svg class="spec-col-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+              <line x1="18" y1="20" x2="18" y2="10"></line>
+              <line x1="12" y1="20" x2="12" y2="4"></line>
+              <line x1="6" y1="20" x2="6" y2="14"></line>
+            </svg>
+            <span class="spec-col-title">SUCCESS CRITERIA</span>
+          </div>
+          <ul class="spec-col-list" id="spec-criteria-list">
+            <li>Higher engagement</li>
+            <li>Increased conversion rate</li>
+            <li>Meets accessibility standards</li>
+          </ul>
+        </div>
+
+        <!-- Col 4: Project Context -->
+        <div class="spec-column">
+          <div class="spec-col-header">
+            <svg class="spec-col-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+              <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
+              <circle cx="9" cy="7" r="4"></circle>
+              <path d="M23 21v-2a4 4 0 0 0-3-3.87"></path>
+              <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
+            </svg>
+            <span class="spec-col-title">PROJECT CONTEXT</span>
+          </div>
+          <div class="spec-context-dl" id="spec-context-block">
+            <div class="spec-context-row">
+              <span class="spec-context-label">Client:</span>
+              <span class="spec-context-val">—</span>
+            </div>
+            <div class="spec-context-row">
+              <span class="spec-context-label">Type:</span>
+              <span class="spec-context-val">—</span>
+            </div>
+            <div class="spec-context-row">
+              <span class="spec-context-label">Focus:</span>
+              <span class="spec-context-val">—</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 02 / MILESTONES -->
+    <section class="milestones-section" aria-label="Project Milestones">
+      <div class="overview-section-header">
+        <div class="milestones-header-left">
+          <span class="overview-section-label">02 / MILESTONES</span>
+          <div class="milestones-view-switcher" role="tablist" aria-label="Milestones View Mode">
+            <button class="view-seg-btn is-active" id="btn-milestones-view-timeline" type="button" aria-selected="true">Timeline</button>
+            <button class="view-seg-btn" id="btn-milestones-view-table" type="button" aria-selected="false">Table View</button>
+          </div>
+        </div>
+        <div class="milestones-header-right">
+          <div class="milestones-ratio-badge-block">
+            <span class="milestones-ratio-label" id="milestones-ratio-label">00/00</span>
+            <span class="milestones-ratio-sub">COMPLETED</span>
+          </div>
+          <button class="btn-milestone-add" id="btn-add-milestone" type="button">+ Add Milestone</button>
+        </div>
+      </div>
+
+      <!-- Timeline View Container -->
+      <div class="milestones-timeline-scroll" id="milestones-timeline-view">
+        <div class="milestones-track" id="milestones-track-container">
+          <!-- Populated dynamically via JS -->
+        </div>
+      </div>
+
+      <!-- Table View Container -->
+      <div class="milestones-table-container" id="milestones-table-view" style="display: none;">
+        <div class="milestones-table-wrap">
+          <table class="milestones-table" id="milestones-data-table">
+            <thead>
+              <tr>
+                <th class="th-num">#</th>
+                <th>Milestone / Stage</th>
+                <th class="th-status">Status</th>
+                <th class="th-date">Target Due Date</th>
+                <th class="th-tasks">Tasks</th>
+                <th class="th-actions">Actions</th>
+              </tr>
+            </thead>
+            <tbody id="milestones-table-body">
+              <!-- Populated dynamically via JS -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Empty State Container -->
+      <div class="milestones-empty-box" id="milestones-empty-container" style="display: none;">
+        <div class="empty-icon-wrap">
+          <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+            <circle cx="12" cy="12" r="10"></circle>
+            <polyline points="12 6 12 12 16 14"></polyline>
+          </svg>
+        </div>
+        <h4 class="empty-title">No Milestones Configured Yet</h4>
+        <p class="empty-sub">Define project roadmap stages or quickly initialize the canonical 9-stage lifecycle.</p>
+        <div class="empty-actions">
+          <button class="btn-empty-init" id="btn-init-lifecycle-template" type="button">⚡ Initialize 9-Stage Standard Stages</button>
+          <button class="btn-empty-add" id="btn-empty-add-milestone" type="button">+ Add Milestone</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 03 / WORK IN MOTION -->
+    <section class="work-motion-section" aria-label="Work in Motion">
+      <div class="overview-section-header">
+        <span class="overview-section-label">03 / WORK IN MOTION</span>
+        <a href="#tasks" class="overview-section-action" id="action-view-all-tasks">View all tasks →</a>
+      </div>
+
+      <!-- 4 Compact Status Cards -->
+      <div class="work-cards-grid" id="work-cards-grid">
+        <!-- Card 1: To Do -->
+        <article class="work-card" data-status-filter="TODO" tabindex="0">
+          <div class="work-card-top">
+            <span class="work-dot dot-gray"></span>
+            <span class="work-status-label">TO DO</span>
+          </div>
+          <span class="work-count-huge">00</span>
+          <p class="work-task-sample">No tasks</p>
+          <div class="work-card-bottom">
+            <span class="work-avatar" title="Unassigned">--</span>
+            <span class="work-link-text">View all →</span>
+          </div>
+        </article>
+
+        <!-- Card 2: In Progress -->
+        <article class="work-card" data-status-filter="IN_PROGRESS" tabindex="0">
+          <div class="work-card-top">
+            <span class="work-dot dot-amber"></span>
+            <span class="work-status-label">IN PROGRESS</span>
+          </div>
+          <span class="work-count-huge">00</span>
+          <p class="work-task-sample">No tasks</p>
+          <div class="work-card-bottom">
+            <span class="work-avatar" title="Unassigned">--</span>
+            <span class="work-link-text">View all →</span>
+          </div>
+        </article>
+
+        <!-- Card 3: In Review -->
+        <article class="work-card" data-status-filter="IN_REVIEW" tabindex="0">
+          <div class="work-card-top">
+            <span class="work-dot dot-blue"></span>
+            <span class="work-status-label">IN REVIEW</span>
+          </div>
+          <span class="work-count-huge">00</span>
+          <p class="work-task-sample">No tasks</p>
+          <div class="work-card-bottom">
+            <span class="work-avatar" title="Unassigned">--</span>
+            <span class="work-link-text">View all →</span>
+          </div>
+        </article>
+
+        <!-- Card 4: Blocked -->
+        <article class="work-card" data-status-filter="BLOCKED" tabindex="0">
+          <div class="work-card-top">
+            <span class="work-dot dot-red"></span>
+            <span class="work-status-label">BLOCKED</span>
+          </div>
+          <span class="work-count-huge">00</span>
+          <p class="work-task-sample">No tasks</p>
+          <div class="work-card-bottom">
+            <span class="work-avatar" title="Unassigned">--</span>
+            <span class="work-link-text">View all →</span>
+          </div>
+        </article>
+      </div>
+    </section>
+
+  </div>
+
+  <!-- Add / Edit Milestone Modal -->
+  <div class="milestone-modal-backdrop" id="milestone-modal" style="display: none;">
+    <div class="milestone-modal-dialog">
+      <div class="milestone-modal-header">
+        <h3 id="milestone-modal-title">Add Milestone</h3>
+        <button type="button" class="milestone-modal-close" id="btn-close-milestone-modal" aria-label="Close">&times;</button>
+      </div>
+      <form id="milestone-form" class="milestone-form">
+        <input type="hidden" id="milestone-form-id" value="">
+        <div class="mform-group">
+          <label for="milestone-form-name">Milestone / Stage Title <span class="req">*</span></label>
+          <input type="text" id="milestone-form-name" required placeholder="e.g. Discovery, Alpha Testing, Beta Launch">
+        </div>
+        <div class="mform-row">
+          <div class="mform-group half">
+            <label for="milestone-form-seq">Sequence #</label>
+            <input type="number" id="milestone-form-seq" min="1" max="99" placeholder="e.g. 1">
+          </div>
+          <div class="mform-group half">
+            <label for="milestone-form-status">Status</label>
+            <select id="milestone-form-status">
+              <option value="UPCOMING">Upcoming</option>
+              <option value="CURRENT">Current (In Progress)</option>
+              <option value="COMPLETED">Completed</option>
+              <option value="DELAYED">Delayed</option>
+            </select>
+          </div>
+        </div>
+        <div class="mform-group">
+          <label for="milestone-form-due">Target Due Date</label>
+          <input type="date" id="milestone-form-due">
+        </div>
+        <div class="mform-group">
+          <label for="milestone-form-desc">Scope &amp; Description</label>
+          <textarea id="milestone-form-desc" rows="3" placeholder="Brief outline of deliverables and milestones criteria..."></textarea>
+        </div>
+        <div class="milestone-modal-footer">
+          <button type="button" class="btn-milestone-cancel" id="btn-cancel-milestone">Cancel</button>
+          <button type="submit" class="btn-milestone-save" id="btn-save-milestone">Save Milestone</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- EDIT PROJECT SPECIFICATION MODAL -->
+  <div id="spec-edit-modal" class="milestone-modal-backdrop" style="display: none;" role="dialog" aria-modal="true" aria-labelledby="spec-modal-title">
+    <div class="milestone-modal-dialog spec-modal-dialog">
+      <div class="milestone-modal-header">
+        <h3 id="spec-modal-title">Edit Project Specification</h3>
+        <button type="button" class="milestone-modal-close" id="btn-close-spec-modal" aria-label="Close modal">×</button>
+      </div>
+      <form id="spec-edit-form" class="milestone-form">
+        <div class="mform-group">
+          <label for="spec-form-title">Specification Title <span class="req">*</span></label>
+          <input type="text" id="spec-form-title" required maxlength="255" placeholder="e.g., Self-Serve Product Tour & Growth Funnel Specification" />
+        </div>
+        <div class="mform-group">
+          <label for="spec-form-objectives">Objective</label>
+          <textarea id="spec-form-objectives" rows="3" placeholder="Describe the project objective (one item per line)..."></textarea>
+        </div>
+        <div class="mform-group">
+          <label for="spec-form-deliverables">Deliverables</label>
+          <textarea id="spec-form-deliverables" rows="3" placeholder="List key deliverables (one item per line)..."></textarea>
+        </div>
+        <div class="mform-group">
+          <label for="spec-form-criteria">Success Criteria</label>
+          <textarea id="spec-form-criteria" rows="3" placeholder="Define success criteria (one item per line)..."></textarea>
+        </div>
+        <div class="mform-grid-3">
+          <div class="mform-group">
+            <label for="spec-form-type">Type</label>
+            <input type="text" id="spec-form-type" maxlength="100" placeholder="e.g., Marketing" />
+          </div>
+          <div class="mform-group">
+            <label for="spec-form-focus">Focus</label>
+            <input type="text" id="spec-form-focus" maxlength="255" placeholder="e.g., Solutions & Demand" />
+          </div>
+          <div class="mform-group">
+            <label for="spec-form-client">Client</label>
+            <input type="text" id="spec-form-client" maxlength="150" placeholder="e.g., Brick Internal" />
+          </div>
+        </div>
+        <p class="spec-form-error" id="spec-form-error" style="display: none;"></p>
+        <div class="milestone-modal-footer">
+          <button type="button" class="btn-milestone-cancel" id="btn-cancel-spec-modal">Cancel</button>
+          <button type="submit" class="btn-milestone-save" id="btn-save-spec">Save Specification</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+</div>

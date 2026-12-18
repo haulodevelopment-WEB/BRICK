@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Shared Profile — BRICK</title>
+  <link rel="icon" type="image/png" href="/assets/bric-icon.png">
+  <link rel="stylesheet" href="/fragments/fonts/fonts.css">
+  <link rel="stylesheet" href="/fragments/theme/theme.css">
+  <link rel="stylesheet" href="/pages/profile-page/share-profile/share-profile.css?v=1">
+  <style>
+    body { margin: 0; font-family: 'Inter', sans-serif; background: #FAF7F0; color: #111827; }
+    .svp-wrap { max-width: 860px; margin: 2rem auto; padding: 0 1.25rem 3rem; }
+    .svp-brandbar { display: flex; align-items: center; justify-content: space-between; margin-bottom: 1.5rem; }
+    .svp-wordmark { font-weight: 900; font-size: 1.25rem; letter-spacing: -0.02em; }
+    .svp-pill { font-size: 0.72rem; font-weight: 800; padding: 0.25rem 0.7rem; border-radius: 9999px; background: #DDF247; color: #111827; }
+    .svp-card { background: #FFFFFF; border: 1px solid #E5E2D9; border-radius: 18px; padding: 1.75rem; box-shadow: 0 10px 30px rgba(15, 23, 42, 0.04); }
+    .svp-btn { padding: 0.55rem 1.05rem; border-radius: 9999px; border: 1px solid #D1D5DB; background: #FFFFFF; font-weight: 700; font-size: 0.82rem; cursor: pointer; text-decoration: none; color: #111827; display: inline-flex; align-items: center; gap: 0.4rem; }
+    .svp-btn-primary { background: #DDF247; border-color: transparent; }
+  </style>
+</head>
+<body>
+  <div class="svp-wrap">
+    <div class="svp-brandbar">
+      <div class="svp-wordmark">brick.</div>
+      <span class="svp-pill">Shared Profile</span>
+    </div>
+    <div id="svp-mount" class="svp-card">Loading shared profile...</div>
+  </div>
+
+  <script src="/shared/js/api.js?v=7"></script>
+  <script>
+    (function () {
+      const parts = window.location.pathname.split('/').filter(Boolean);
+      const token = parts[parts.length - 1] || '';
+      const creds = { password: '', email: '' };
+
+      function esc(s) {
+        return window.BrickUtils ? window.BrickUtils.esc(s) : String(s ?? '');
+      }
+
+      async function load() {
+        const res = await fetch(`/api/shared/profile/${encodeURIComponent(token)}`);
+        const json = await res.json();
+        render(json.data);
+      }
+
+      async function verify() {
+        const res = await fetch(`/api/shared/profile/${encodeURIComponent(token)}/verify`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ password: creds.password || null, recipientEmail: creds.email || null })
+        });
+        const json = await res.json();
+        render(json.data);
+      }
+
+      async function triggerDownload(baseUrl, fallbackName) {
+        const res = await fetch(baseUrl, {
+          method: 'POST',
+          credentials: 'same-origin',
+          headers: window.Api ? window.Api.csrfHeaders({ 'Content-Type': 'application/json' }) : { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ password: creds.password || null, recipientEmail: creds.email || null })
+        });
+        if (!res.ok) {
+          const msgEl = document.getElementById('svp-dl-error');
+          if (msgEl) {
+            msgEl.textContent = 'Unable to download. Please verify your access credentials.';
+            msgEl.style.display = 'block';
+          }
+          return;
+        }
+        const blob = await res.blob();
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = fallbackName || 'shared-profile';
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        URL.revokeObjectURL(url);
+      }
+
+      function render(data) {
+        const mount = document.getElementById('svp-mount');
+        if (!data || data.status === 'UNAVAILABLE') {
+          mount.innerHTML = '<h2>Shared profile unavailable</h2><p>This shared profile link does not exist or its owner account is inactive.</p>';
+          return;
+        }
+        if (data.status === 'REVOKED') {
+          mount.innerHTML = '<h2>Link revoked</h2><p>This shared profile link was revoked by the profile owner.</p>';
+          return;
+        }
+        if (data.status === 'EXPIRED') {
+          mount.innerHTML = '<h2>Link expired</h2><p>This shared profile link has passed its expiration date.</p>';
+          return;
+        }
+        if (data.status === 'PASSWORD_REQUIRED' || data.status === 'RECIPIENT_REQUIRED') {
+          mount.innerHTML = `
+            <h2 style="margin-top:0;">Verification Required</h2>
+            <p>Enter the required access verification details to view this shared profile.</p>
+            ${data.passwordRequired ? '<div style="margin-bottom:0.75rem;"><label class="sp-label">Link Password</label><input id="svp-pw" type="password" class="sp-input" /></div>' : ''}
+            ${data.recipientVerificationRequired ? '<div style="margin-bottom:0.75rem;"><label class="sp-label">Authorized Recipient Email</label><input id="svp-em" type="email" class="sp-input" placeholder="you@company.com" /></div>' : ''}
+            <button type="button" class="svp-btn svp-btn-primary" id="svp-verify-btn">Unlock Profile</button>
+          `;
+          document.getElementById('svp-verify-btn').addEventListener('click', () => {
+            creds.password = document.getElementById('svp-pw')?.value || creds.password;
+            creds.email = document.getElementById('svp-em')?.value || creds.email;
+            verify();
+          });
+          return;
+        }
+
+        const p = data.documentProfile || data.cardProfile || {};
+        mount.innerHTML = `
+          <div style="display:flex;align-items:center;gap:1rem;flex-wrap:wrap;margin-bottom:1.25rem;">
+            <div class="sp-avatar-badge" style="width:64px;height:64px;font-size:1.3rem;">
+              ${p.avatarUrl ? `<img src="${esc(p.avatarUrl)}" alt="${esc(p.fullName)}"/>` : esc(p.initials || 'BR')}
+            </div>
+            <div style="flex:1;">
+              <h1 style="margin:0;font-size:1.5rem;">${esc(p.fullName)}</h1>
+              <div style="color:#4B5563;font-size:0.92rem;margin-top:0.2rem;">
+                ${esc([p.jobTitle, p.organizationName, p.departmentName].filter(Boolean).join(' · '))}
+              </div>
+              ${p.experienceLabel ? `<div style="color:#374151;font-size:0.84rem;font-weight:600;margin-top:0.2rem;">Experience: ${esc(p.experienceLabel)}</div>` : ''}
+            </div>
+            ${data.qrSvg ? `<div>${data.qrSvg}</div>` : ''}
+          </div>
+
+          ${p.professionalSummary ? `<div style="margin-bottom:1rem;"><strong>Professional Summary</strong><p style="margin:0.35rem 0;color:#4B5563;line-height:1.5;">${esc(p.professionalSummary)}</p></div>` : ''}
+          ${(p.workEmail || p.phoneNumber || p.workLocation) ? `
+            <div style="margin-bottom:1rem;">
+              <strong>Contact</strong>
+              <p style="margin:0.35rem 0;color:#4B5563;">${[p.workEmail, p.phoneNumber, p.workLocation].filter(Boolean).map(esc).join(' · ')}</p>
+            </div>
+          ` : ''}
+          ${(p.skills && p.skills.length) ? `<div style="margin-bottom:1rem;"><strong>Skills &amp; Expertise</strong><p style="margin:0.35rem 0;color:#4B5563;">${p.skills.map(esc).join(', ')}</p></div>` : ''}
+          ${(p.achievements && p.achievements.length) ? `<div style="margin-bottom:1rem;"><strong>Achievements</strong><ul>${p.achievements.map(a => `<li>${esc(a)}</li>`).join('')}</ul></div>` : ''}
+
+          ${data.allowDownload ? `
+            <div style="display:flex;gap:0.65rem;flex-wrap:wrap;margin-top:1.25rem;padding-top:1rem;border-top:1px solid #E5E7EB;">
+              ${data.documentDownloadUrl ? `<button type="button" class="svp-btn svp-btn-primary svp-dl-btn" data-dl-url="${esc(data.documentDownloadUrl)}" data-dl-name="profile-document.pdf">Download Detailed Profile PDF</button>` : ''}
+              ${data.cardPngDownloadUrl ? `<button type="button" class="svp-btn svp-dl-btn" data-dl-url="${esc(data.cardPngDownloadUrl)}" data-dl-name="profile-card.png">Download Card PNG</button>` : ''}
+              ${data.cardPdfDownloadUrl ? `<button type="button" class="svp-btn svp-dl-btn" data-dl-url="${esc(data.cardPdfDownloadUrl)}" data-dl-name="profile-card.pdf">Download Card PDF</button>` : ''}
+            </div>
+            <p id="svp-dl-error" style="display:none;color:#DC2626;font-size:0.82rem;margin-top:0.5rem;"></p>
+          ` : '<p style="font-size:0.78rem;color:#6B7280;margin-top:1rem;">Read-only preview — downloads disabled by owner.</p>'}
+        `;
+        mount.querySelectorAll('.svp-dl-btn').forEach((btn) => {
+          btn.addEventListener('click', () => triggerDownload(btn.getAttribute('data-dl-url'), btn.getAttribute('data-dl-name')));
+        });
+      }
+
+      load();
+    })();
+  </script>
+</body>
+</html>

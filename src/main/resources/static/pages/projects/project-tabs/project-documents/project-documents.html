@@ -1,0 +1,356 @@
+<!-- ==========================================================================
+     Brick — Project Documents Tab Fragment (project-documents.html)
+     Path: pages/project/project-documents/project-documents.html
+     Renders inside the Documents tab (#pane-documents) of the Project section
+     ========================================================================== -->
+<div class="documents-workspace-split" id="documents-workspace-split">
+
+  <!-- =======================================================================
+       REGION B — PROJECT LIBRARY PANEL (Left column, ~290-305px)
+       ======================================================================= -->
+  <aside class="docs-library-panel" id="docs-library-panel" aria-label="Project Library">
+    <!-- Header with Title and Collapse Button -->
+    <div class="docs-library-header">
+      <span class="docs-library-title">PROJECT LIBRARY</span>
+      <button type="button" class="btn-library-collapse" id="btn-library-collapse" title="Collapse Library" aria-label="Collapse Library">«</button>
+    </div>
+
+    <!-- Search Input & Quick Add Button -->
+    <div class="docs-search-row">
+      <div class="docs-search-input-wrap">
+        <label for="docs-search-input" class="sr-only">Search documents</label>
+        <svg class="search-icon-svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="11" cy="11" r="8"></circle>
+          <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+        </svg>
+        <input type="text" class="docs-search-input" id="docs-search-input" placeholder="Search documents..." autocomplete="off">
+      </div>
+      <button type="button" class="btn-add-doc-quick" id="btn-add-doc-quick" title="Add document" aria-label="Add document">+</button>
+    </div>
+
+    <!-- Category Filter Pills -->
+    <div class="docs-category-filters" role="tablist" aria-label="Document category filters">
+      <button type="button" class="doc-cat-pill active" data-category="All" role="tab" aria-selected="true">All</button>
+      <button type="button" class="doc-cat-pill" data-category="Needs" role="tab" aria-selected="false">Needs</button>
+      <button type="button" class="doc-cat-pill" data-category="Notes" role="tab" aria-selected="false">Notes</button>
+      <button type="button" class="doc-cat-pill" data-category="Plans" role="tab" aria-selected="false">Plans</button>
+      <button type="button" class="doc-cat-pill" data-category="Design" role="tab" aria-selected="false">Design</button>
+      <button type="button" class="doc-cat-pill" data-category="Other" role="tab" aria-selected="false">Other</button>
+    </div>
+
+    <!-- Document List (Stacked Vertically) -->
+    <ul class="docs-library-list" id="docs-library-list">
+      <li class="doc-library-item doc-library-empty" style="padding:1rem; font-size:0.8rem; color:var(--dash-text-muted); list-style:none;">
+        No documents added yet. Click "+ New document" to create one.
+      </li>
+    </ul>
+
+    <!-- Bottom Action Button: + New Document -->
+    <div class="docs-library-footer">
+      <button type="button" class="btn-new-document-bottom" id="btn-new-document-bottom">
+        <span class="btn-plus-icon">+</span>
+        <span>New document</span>
+      </button>
+    </div>
+  </aside>
+
+  <!-- =======================================================================
+       REGION C — DOCUMENT VIEWER CARD (~720-750px+ flexible)
+       ======================================================================= -->
+  <main class="doc-viewer-card" id="doc-viewer-card" aria-label="Document Viewer">
+
+    <!-- Document Header Top Row: Identifier & Right Collaboration Controls -->
+    <div class="doc-viewer-top-row">
+      <div class="doc-ident-wrap">
+        <span class="doc-ident-tag" id="doc-viewer-number">DOCUMENT / 003</span>
+      </div>
+
+      <div class="doc-top-controls-right">
+        <!-- Collaborator Avatars -->
+        <div class="doc-collab-group" id="doc-collab-group">
+          <button type="button" class="doc-collab-add-btn" id="btn-add-collaborator" title="Add collaborator" aria-label="Add collaborator">+</button>
+        </div>
+
+        <!-- Inline Edit Button (Team Lead / Project Lead and above) -->
+        <button type="button" class="doc-mini-action-btn" id="btn-edit-doc-inline" style="display:none;">Edit</button>
+        <button type="button" class="doc-mini-action-btn doc-mini-action-btn--dark" id="btn-save-inline-top" style="display:none;">Save</button>
+        <button type="button" class="doc-mini-action-btn" id="btn-cancel-inline-top" style="display:none;">Cancel</button>
+
+        <!-- Share Button -->
+        <button type="button" class="doc-share-btn" id="btn-share-doc" title="Share document">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"></path>
+            <polyline points="16 6 12 2 8 6"></polyline>
+            <line x1="12" y1="2" x2="12" y2="15"></line>
+          </svg>
+          <span>Share</span>
+        </button>
+
+        <!-- Document Options Menu Button -->
+        <button type="button" class="doc-more-menu-btn" id="btn-doc-more-menu" title="Document options" aria-label="Document options">•••</button>
+      </div>
+    </div>
+
+    <!-- Document Title and Subtitle Row -->
+    <div class="doc-viewer-title-row">
+      <div class="doc-title-meta-group">
+        <h1 class="doc-viewer-title" id="doc-viewer-title">No document selected.</h1>
+        <input type="text" id="doc-edit-title-input" class="doc-inline-title-input" style="display:none;" maxlength="255" placeholder="Document title">
+        <div class="doc-viewer-meta-info" id="doc-viewer-meta-info">
+          <span id="doc-meta-category">Document</span>
+          <select id="doc-edit-cat-select" class="doc-inline-cat-select" style="display:none;">
+            <option value="Needs">Needs</option>
+            <option value="Notes">Notes</option>
+            <option value="Plans">Plans</option>
+            <option value="Design">Design</option>
+            <option value="Other">Other</option>
+          </select>
+          <span class="meta-dot">·</span>
+          <span id="doc-meta-date">—</span>
+          <span class="meta-dot">·</span>
+          <span id="doc-meta-team">Workspace</span>
+        </div>
+      </div>
+
+      <!-- Saved Status & Version History (Right Aligned) -->
+      <div class="doc-status-version-stack">
+        <div class="doc-saved-indicator" id="doc-saved-indicator">
+          <span class="saved-check-icon">✓</span>
+          <span id="doc-saved-text">Saved</span>
+        </div>
+        <button type="button" class="btn-version-history" id="btn-version-history">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="10"></circle>
+            <polyline points="12 6 12 12 16 14"></polyline>
+          </svg>
+          <span>Version history</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Collapsible Edit / Version History Panel -->
+    <section class="doc-history-panel" id="doc-history-panel" style="display:none;" aria-label="Edit History">
+      <div class="doc-section-header-row" style="margin-bottom:0.5rem;">
+        <div class="doc-section-tag" style="margin:0;">EDIT HISTORY (WHO EDITED WHAT &amp; WHEN)</div>
+        <button type="button" class="doc-mini-action-btn" id="btn-close-history">Close</button>
+      </div>
+      <div class="doc-history-list" id="doc-history-list"></div>
+    </section>
+
+    <!-- =====================================================================
+         SECTION 01 / ATTENDEES
+         ===================================================================== -->
+    <section class="doc-section doc-section-attendees" aria-label="Meeting Attendees">
+      <div class="doc-section-tag">01 / ATTENDEES</div>
+      <div class="doc-attendees-row" id="doc-attendees-row">
+        <span style="font-size:0.8rem; color:var(--dash-text-muted);">No attendees listed.</span>
+      </div>
+    </section>
+
+    <!-- =====================================================================
+         SECTION 02 / DISCUSSION + CREATE LINKED TASK PANEL
+         ===================================================================== -->
+    <section class="doc-section doc-section-discussion" aria-label="Discussion">
+      <div class="doc-section-tag">02 / DISCUSSION</div>
+
+      <div class="doc-discussion-grid-layout">
+        <!-- Left: Discussion Reading & Editing Area with Inline Toolbar -->
+        <div class="doc-discussion-text-col">
+          <p class="doc-text-paragraph" id="doc-p1">
+            Select or create a document from the project library to view project needs, related images, URLs, and comments.
+          </p>
+
+          <textarea id="doc-edit-content-textarea" class="doc-inline-content-textarea" rows="7" style="display:none;" placeholder="Describe project needs, requirements, or notes..."></textarea>
+          <div class="doc-inline-edit-actions" id="doc-inline-edit-actions" style="display:none;">
+            <button type="button" class="doc-mini-action-btn" id="btn-cancel-inline-edit">Cancel</button>
+            <button type="button" class="doc-mini-action-btn doc-mini-action-btn--dark" id="btn-save-inline-edit">Save Changes</button>
+          </div>
+
+          <p class="doc-text-paragraph" id="doc-p2" style="display:none;">
+            <span class="doc-selected-highlight" id="doc-selected-highlight"></span>
+          </p>
+
+          <!-- Inline Formatting Floating Toolbar -->
+          <div class="doc-inline-formatting-toolbar" id="doc-inline-toolbar" role="toolbar" aria-label="Text formatting tools">
+            <button type="button" class="toolbar-icon-btn btn-bold" id="toolbar-bold" title="Bold (Ctrl+B)" aria-label="Bold">B</button>
+            <button type="button" class="toolbar-icon-btn btn-italic" id="toolbar-italic" title="Italic (Ctrl+I)" aria-label="Italic">I</button>
+            <button type="button" class="toolbar-icon-btn" id="toolbar-link" title="Insert Link" aria-label="Insert Link">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path>
+                <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path>
+              </svg>
+            </button>
+            <button type="button" class="toolbar-icon-btn" id="toolbar-comment" title="Add Comment" aria-label="Add Comment">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path>
+              </svg>
+            </button>
+            <button type="button" class="toolbar-icon-btn" id="toolbar-bullet-list" title="Bulleted List" aria-label="Bulleted List">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <line x1="8" y1="6" x2="21" y2="6"></line>
+                <line x1="8" y1="12" x2="21" y2="12"></line>
+                <line x1="8" y1="18" x2="21" y2="18"></line>
+                <line x1="3" y1="6" x2="3.01" y2="6"></line>
+                <line x1="3" y1="12" x2="3.01" y2="12"></line>
+                <line x1="3" y1="18" x2="3.01" y2="18"></line>
+              </svg>
+            </button>
+            <button type="button" class="toolbar-icon-btn" id="toolbar-number-list" title="Numbered List" aria-label="Numbered List">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <line x1="10" y1="6" x2="21" y2="6"></line>
+                <line x1="10" y1="12" x2="21" y2="12"></line>
+                <line x1="10" y1="18" x2="21" y2="18"></line>
+                <path d="M4 6h1v4"></path>
+                <path d="M4 10h2"></path>
+                <path d="M6 18H4c0-1 2-2 2-3s-1-1.5-2-1"></path>
+              </svg>
+            </button>
+            <button type="button" class="toolbar-icon-btn btn-more" id="toolbar-more" title="More formatting options" aria-label="More formatting options">•••</button>
+          </div>
+        </div>
+
+        <!-- Right: Contextual Create Linked Task Card Layered Inside Viewer -->
+        <div class="doc-linked-task-col">
+          <aside class="create-linked-task-card" id="create-linked-task-card" aria-label="Create linked task">
+            <!-- Warm Card Top Header -->
+            <div class="linked-task-header-banner">
+              <svg class="linked-task-icon-svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+                <polyline points="14 2 14 8 20 8"></polyline>
+                <line x1="16" y1="13" x2="8" y2="13"></line>
+                <line x1="16" y1="17" x2="8" y2="17"></line>
+                <polyline points="10 9 9 9 8 9"></polyline>
+              </svg>
+              <h3 class="linked-task-header-title">Create linked task</h3>
+            </div>
+
+            <!-- Task Description Input Box -->
+            <div class="linked-task-body-content">
+              <div class="linked-task-textarea-container">
+                <label for="linked-task-description" class="sr-only">Task description</label>
+                <textarea class="linked-task-textarea" id="linked-task-description" rows="3" placeholder="Describe the task to link..."></textarea>
+              </div>
+
+              <!-- Assignee Row -->
+              <div class="linked-task-prop-row">
+                <span class="linked-prop-label">Assignee</span>
+                <button type="button" class="linked-prop-control-btn" id="linked-assignee-select" title="Change assignee">
+                  <span class="linked-avatar-pill">ME</span>
+                  <span class="linked-assignee-name" id="linked-assignee-name">Unassigned</span>
+                  <span class="linked-prop-chevron">⌄</span>
+                </button>
+              </div>
+
+              <!-- Due Date Row -->
+              <div class="linked-task-prop-row">
+                <span class="linked-prop-label">Due date</span>
+                <button type="button" class="linked-prop-control-btn" id="linked-duedate-select" title="Change due date">
+                  <svg class="calendar-icon-svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
+                    <line x1="16" y1="2" x2="16" y2="6"></line>
+                    <line x1="8" y1="2" x2="8" y2="6"></line>
+                    <line x1="3" y1="10" x2="21" y2="10"></line>
+                  </svg>
+                  <span class="linked-due-date-str" id="linked-due-date-str">No due date</span>
+                  <span class="linked-prop-chevron">⌄</span>
+                </button>
+              </div>
+
+              <!-- Primary Action Button: Create Task -> -->
+              <button type="submit" class="btn-create-task-primary" id="btn-submit-create-task">
+                <span>Create task</span>
+                <span class="btn-arrow-right">→</span>
+              </button>
+
+              <!-- Secondary Actions Row -->
+              <div class="linked-task-footer-links">
+                <button type="button" class="linked-secondary-btn" id="btn-action-record-decision">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <line x1="8" y1="6" x2="21" y2="6"></line>
+                    <line x1="8" y1="12" x2="21" y2="12"></line>
+                    <line x1="8" y1="18" x2="21" y2="18"></line>
+                    <line x1="3" y1="6" x2="3.01" y2="6"></line>
+                    <line x1="3" y1="12" x2="3.01" y2="12"></line>
+                    <line x1="3" y1="18" x2="3.01" y2="18"></line>
+                  </svg>
+                  <span>Also record as decision</span>
+                </button>
+
+                <button type="button" class="linked-secondary-btn" id="btn-action-link-existing">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path>
+                    <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path>
+                  </svg>
+                  <span>Link to existing task</span>
+                </button>
+              </div>
+            </div>
+          </aside>
+        </div>
+      </div>
+    </section>
+
+    <!-- =====================================================================
+         SECTION 03 / RELATED IMAGES & REFERENCE URLS
+         ===================================================================== -->
+    <section class="doc-section doc-section-resources" aria-label="Related Images and Reference URLs">
+      <div class="doc-section-header-row">
+        <div class="doc-section-tag">03 / RELATED IMAGES &amp; REFERENCE URLS</div>
+        <div class="doc-section-actions">
+          <button type="button" class="doc-mini-action-btn" id="btn-add-doc-image">+ Add Image</button>
+          <button type="button" class="doc-mini-action-btn" id="btn-add-doc-url">+ Add URL</button>
+        </div>
+      </div>
+      <div class="doc-images-grid" id="doc-images-gallery"></div>
+      <div class="doc-urls-list" id="doc-urls-list"></div>
+    </section>
+
+    <!-- =====================================================================
+         SECTION 04 / COMMENTS & DISCUSSION
+         ===================================================================== -->
+    <section class="doc-section doc-section-comments" aria-label="Document Comments">
+      <div class="doc-section-tag">04 / COMMENTS &amp; DISCUSSION</div>
+      <div class="doc-comments-list" id="doc-comments-list">
+        <p style="margin:0; font-size:0.8rem; color:var(--dash-text-muted);">No comments yet.</p>
+      </div>
+      <form class="doc-comment-form" id="doc-comment-form">
+        <textarea id="doc-comment-input" class="doc-comment-textarea" rows="2" maxlength="2000" placeholder="Add a comment or feedback on this project need..."></textarea>
+        <div class="doc-comment-form-actions">
+          <span class="doc-reply-indicator" id="doc-reply-indicator" style="display:none;"></span>
+          <button type="submit" class="doc-mini-action-btn doc-mini-action-btn--dark" id="btn-post-doc-comment">Post Comment</button>
+        </div>
+      </form>
+    </section>
+
+    <!-- =====================================================================
+         SECTION 05 / DECISIONS
+         ===================================================================== -->
+    <section class="doc-section doc-section-decisions" aria-label="Decisions">
+      <div class="doc-section-tag">05 / DECISIONS</div>
+
+      <div class="doc-decisions-stack" id="doc-decisions-stack">
+        <p style="margin:0; font-size:0.8rem; color:var(--dash-text-muted);">No decisions recorded for this document yet.</p>
+      </div>
+
+      <!-- + Record Decision Link -->
+      <div class="doc-record-decision-row">
+        <button type="button" class="btn-record-decision-link" id="btn-record-decision-link">
+          <span class="plus-sign">+</span>
+          <span>Record decision</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- =====================================================================
+         SECTION 04 / NEXT STEPS
+         ===================================================================== -->
+    <section class="doc-section doc-section-next-steps" aria-label="Next Steps">
+      <div class="doc-section-tag">04 / NEXT STEPS</div>
+
+      <div class="doc-next-steps-checklist" id="doc-next-steps-checklist">
+        <p style="margin:0; font-size:0.8rem; color:var(--dash-text-muted);">No next steps listed yet.</p>
+      </div>
+    </section>
+
+  </main>
+</div>

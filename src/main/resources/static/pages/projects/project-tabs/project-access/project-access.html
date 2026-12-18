@@ -1,0 +1,73 @@
+<div class="pacc-root">
+  <section class="pacc-policy-banner">
+    <div>
+      <span class="pacc-policy-eyebrow" id="pacc-policy-eyebrow">DATA ISOLATION &amp; ACCESS CONTROL · TEAM_RESTRICTED</span>
+      <h2 class="pacc-policy-title" id="pacc-policy-title">Assigned Team · Department</h2>
+      <p class="pacc-policy-sub" id="pacc-policy-sub"></p>
+    </div>
+    <div class="pacc-actions-row" id="pacc-banner-actions" style="display:none;">
+      <button type="button" class="pacc-btn-lime" id="pacc-btn-grant">+ Grant Cross-Team Access</button>
+      <button type="button" class="pacc-btn-outline-light" id="pacc-btn-transfer">Transfer Team</button>
+    </div>
+  </section>
+
+  <div class="pacc-grid-two">
+    <section class="pacc-card">
+      <div class="pacc-card-head">
+        <div>
+          <span class="pacc-card-tag">ORGANIZATIONAL SCOPE</span>
+          <h3 class="pacc-card-title">Team Allocation &amp; Leadership</h3>
+        </div>
+        <div style="display:flex;gap:0.45rem;align-items:center;">
+          <button type="button" class="pacc-btn-ghost" id="pacc-btn-change-lead" style="display:none;">Edit Lead</button>
+          <button type="button" class="pacc-btn-ghost" id="pacc-btn-transfer-sec" style="display:none;">Change Team</button>
+        </div>
+      </div>
+      <div class="pacc-meta-grid">
+        <div class="pacc-meta-box">
+          <span class="pacc-meta-label">Department</span>
+          <span class="pacc-meta-val" id="pacc-meta-dept">Unassigned</span>
+          <span class="pacc-meta-sub" id="pacc-meta-dept-sub"></span>
+        </div>
+        <div class="pacc-meta-box">
+          <span class="pacc-meta-label">Primary Team</span>
+          <span class="pacc-meta-val" id="pacc-meta-team">Unassigned</span>
+        </div>
+        <div class="pacc-meta-box">
+          <span class="pacc-meta-label">Project Lead</span>
+          <span class="pacc-meta-val" id="pacc-meta-lead">Unassigned</span>
+        </div>
+        <div class="pacc-meta-box">
+          <span class="pacc-meta-label">Project Owner</span>
+          <span class="pacc-meta-val" id="pacc-meta-owner">Unassigned</span>
+        </div>
+      </div>
+      <div class="pacc-subhead">Department &amp; Team Leadership</div>
+      <div class="pacc-list" id="pacc-leadership-list"></div>
+      <div class="pacc-list" id="pacc-assigned-teams-list"></div>
+    </section>
+
+    <section class="pacc-card">
+      <div class="pacc-card-head">
+        <div>
+          <span class="pacc-card-tag">PROJECT MEMBERS &amp; TEAM</span>
+          <h3 class="pacc-card-title">Team &amp; Direct Project Members</h3>
+        </div>
+        <button type="button" class="pacc-btn-dark" id="pacc-btn-add-member" style="display:none;">+ Add Member</button>
+      </div>
+      <div class="pacc-list" id="pacc-team-members-list" style="margin-bottom:0.75rem;"></div>
+      <div class="pacc-list" id="pacc-explicit-members-list"></div>
+    </section>
+  </div>
+
+  <section class="pacc-card">
+    <div class="pacc-card-head">
+      <div>
+        <span class="pacc-card-tag">CROSS-TEAM COLLABORATION</span>
+        <h3 class="pacc-card-title" id="pacc-grants-title">Active Access Grants (0)</h3>
+      </div>
+      <button type="button" class="pacc-btn-dark" id="pacc-btn-grant-sec" style="display:none;">+ New Grant</button>
+    </div>
+    <div class="pacc-list" id="pacc-grants-list"></div>
+  </section>
+</div>

@@ -1,0 +1,542 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>brick — overview.</title>
+  <link rel="icon" type="image/png" href="/assets/bric-icon.png" data-company="icon">
+  <script>
+    (function () {
+      var t = localStorage.getItem('brick-theme') || 'light';
+      document.documentElement.dataset.theme = t;
+      if (localStorage.getItem('brick-sidebar-collapsed') === 'true') {
+        document.documentElement.classList.add('sidebar-collapsed');
+      }
+    })();
+  </script>
+
+  <!-- Typography & Fonts -->
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Inter+Tight:wght@400;500;600;700;800;900&family=Montserrat:ital,wght@0,300;0,400;0,500;0,600;0,700;0,800;0,900;1,400;1,600;1,700&family=Unbounded:wght@800;900&display=swap">
+  <link rel="stylesheet" href="/fragments/fonts/fonts.css?v=12">
+  <link rel="stylesheet" href="/fragments/theme/theme.css?v=15">
+  <link rel="stylesheet" href="/fragments/theme/reset.css">
+
+  <!-- Modular Fragment Styles -->
+  <link rel="stylesheet" href="/fragments/sidebar/sidebar.css?v=16">
+  <link rel="stylesheet" href="/fragments/navbar/navbar.css?v=16">
+
+  <!-- Overview Page Styles -->
+  <link rel="stylesheet" href="overview.css?v=3">
+</head>
+<body class="dashboard-body overview-body">
+
+  <div class="dash-master-wrapper">
+    <!-- Modular Sidebar Mount (Loaded dynamically from /fragments/sidebar/sidebar.html?v=17) -->
+    <div id="sidebar-mount" class="sidebar-mount-area"></div>
+
+    <!-- Main Workspace Container -->
+    <div class="dash-main-area overview-app-main">
+      <!-- Modular Topbar Mount (Loaded dynamically from /fragments/navbar/navbar.html) -->
+      <div id="navbar-mount" class="navbar-mount-area"></div>
+
+      <!-- Main Overview Content Canvas -->
+      <main class="overview-content-canvas" id="overview-content-canvas">
+        <div class="overview-layout-grid">
+
+          <!-- ===================================================================
+               CENTER / MAIN EXECUTIVE COLUMN
+               =================================================================== -->
+          <div class="overview-center-column">
+
+            <!-- PAGE HEADER -->
+            <header class="overview-page-header">
+              <div class="header-left-meta">
+                <div class="header-breadcrumbs">
+                  <a class="crumb-part" href="/pages/dashboard/dashboard.html" style="text-decoration:none; color:inherit;">HOME</a>
+                  <span class="crumb-separator">/</span>
+                  <span class="crumb-part" id="org-name-crumb">WORKSPACE</span>
+                  <span class="crumb-separator">/</span>
+                  <span class="crumb-part crumb-active">OVERVIEW</span>
+                </div>
+                <h1 class="overview-main-heading">overview<span class="overview-period">.</span></h1>
+                <p class="overview-subheading">Understand the work. See what matters.</p>
+              </div>
+
+              <div class="header-right-controls">
+                <div class="header-context-tag">EXECUTIVE VIEW</div>
+                <div class="header-filters-row">
+                  <!-- Date Range Filter Dropdown -->
+                  <div class="filter-dropdown-wrap" id="date-dropdown-wrap">
+                    <button class="filter-btn" id="date-filter-btn" type="button" aria-haspopup="true" aria-expanded="false">
+                      <svg class="filter-btn-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
+                        <line x1="16" y1="2" x2="16" y2="6"></line>
+                        <line x1="8" y1="2" x2="8" y2="6"></line>
+                        <line x1="3" y1="10" x2="21" y2="10"></line>
+                      </svg>
+                      <span class="filter-btn-label" id="date-filter-label">Last 30 days</span>
+                      <svg class="filter-btn-chevron" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                        <polyline points="6 9 12 15 18 9"></polyline>
+                      </svg>
+                    </button>
+                    <div class="filter-menu" id="date-filter-menu" role="menu">
+                      <button type="button" class="filter-option" data-range="TODAY" role="menuitem">Today</button>
+                      <button type="button" class="filter-option" data-range="LAST_7_DAYS" role="menuitem">Last 7 days</button>
+                      <button type="button" class="filter-option selected" data-range="LAST_30_DAYS" role="menuitem">Last 30 days</button>
+                      <button type="button" class="filter-option" data-range="LAST_90_DAYS" role="menuitem">Last 90 days</button>
+                      <button type="button" class="filter-option" data-range="THIS_MONTH" role="menuitem">This month</button>
+                      <button type="button" class="filter-option" data-range="LAST_MONTH" role="menuitem">Last month</button>
+                      <button type="button" class="filter-option" data-range="THIS_QUARTER" role="menuitem">This quarter</button>
+                      <button type="button" class="filter-option" data-range="YTD" role="menuitem">Year to date</button>
+                    </div>
+                  </div>
+
+                  <!-- Team Filter Dropdown -->
+                  <div class="filter-dropdown-wrap" id="team-dropdown-wrap">
+                    <button class="filter-btn" id="team-filter-btn" type="button" aria-haspopup="true" aria-expanded="false">
+                      <svg class="filter-btn-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
+                        <circle cx="9" cy="7" r="4"></circle>
+                        <path d="M23 21v-2a4 4 0 0 0-3-3.87"></path>
+                        <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
+                      </svg>
+                      <span class="filter-btn-label" id="team-filter-label">All teams</span>
+                      <svg class="filter-btn-chevron" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                        <polyline points="6 9 12 15 18 9"></polyline>
+                      </svg>
+                    </button>
+                    <div class="filter-menu" id="team-filter-menu" role="menu">
+                      <button type="button" class="filter-option selected" data-team="all" role="menuitem">All teams</button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </header>
+
+            <!-- 01 / ORGANISATION PULSE — EXECUTIVE ATTENTION HERO BANNER -->
+            <section class="org-pulse-banner" id="org-pulse-banner" aria-label="Organisation Pulse">
+              <div class="pulse-banner-top">
+                <div class="pulse-eyebrow">01 / ORGANISATION PULSE</div>
+                <div class="pulse-chart-icon" title="Delivery Trendline" aria-hidden="true">
+                  <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <polyline points="22 7 13.5 15.5 8.5 10.5 2 17"></polyline>
+                  </svg>
+                </div>
+              </div>
+              <h2 class="pulse-main-heading" id="pulse-banner-heading">Delivery is progressing. Two handoffs need resolution.</h2>
+              <p class="pulse-subtext" id="pulse-banner-subtext">Pending handoffs may affect upcoming project milestones.</p>
+
+              <div class="pulse-divider"></div>
+
+              <div class="pulse-bottom-action" id="pulse-action-btn">
+                <span class="pulse-action-text">Explore what needs attention</span>
+                <svg class="pulse-action-arrow" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <line x1="5" y1="12" x2="19" y2="12"></line>
+                  <polyline points="12 5 19 12 12 19"></polyline>
+                </svg>
+              </div>
+            </section>
+
+            <!-- ORGANISATION KPI CARDS (4 EQUAL-WIDTH PASTEL CARDS) -->
+            <section class="org-kpi-grid" aria-label="Organisation Key Performance Indicators">
+              <!-- KPI Card 1: Active Projects (Lavender) -->
+              <div class="kpi-card kpi-lavender" id="kpi-card-projects" title="View Active Projects">
+                <div class="kpi-metric-wrap">
+                  <span class="kpi-metric-number" id="metric-active-projects">09</span>
+                  <span class="kpi-metric-context" id="metric-context-projects">across last 30 days</span>
+                </div>
+                <div class="kpi-footer-row">
+                  <span class="kpi-footer-title">ACTIVE PROJECTS</span>
+                  <svg class="kpi-arrow-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <line x1="5" y1="12" x2="19" y2="12"></line>
+                    <polyline points="12 5 19 12 12 19"></polyline>
+                  </svg>
+                </div>
+              </div>
+
+              <!-- KPI Card 2: Pending Decisions (Peach) -->
+              <div class="kpi-card kpi-peach" id="kpi-card-decisions" title="View Pending Decisions">
+                <div class="kpi-metric-wrap">
+                  <span class="kpi-metric-number" id="metric-pending-decisions">03</span>
+                  <span class="kpi-metric-context" id="metric-context-decisions">awaiting direction</span>
+                </div>
+                <div class="kpi-footer-row">
+                  <span class="kpi-footer-title">PENDING DECISIONS</span>
+                  <svg class="kpi-arrow-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <line x1="5" y1="12" x2="19" y2="12"></line>
+                    <polyline points="12 5 19 12 12 19"></polyline>
+                  </svg>
+                </div>
+              </div>
+
+              <!-- KPI Card 3: Blocked Handoffs (Pale Blue) -->
+              <div class="kpi-card kpi-blue" id="kpi-card-handoffs" title="View Blocked Handoffs">
+                <div class="kpi-metric-wrap">
+                  <span class="kpi-metric-number" id="metric-blocked-handoffs">02</span>
+                  <span class="kpi-metric-context" id="metric-context-handoffs">need resolution</span>
+                </div>
+                <div class="kpi-footer-row">
+                  <span class="kpi-footer-title">BLOCKED HANDOFFS</span>
+                  <svg class="kpi-arrow-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <line x1="5" y1="12" x2="19" y2="12"></line>
+                    <polyline points="12 5 19 12 12 19"></polyline>
+                  </svg>
+                </div>
+              </div>
+
+              <!-- KPI Card 4: Upcoming Milestones (Soft Mint) -->
+              <div class="kpi-card kpi-mint" id="kpi-card-milestones" title="View Upcoming Milestones">
+                <div class="kpi-metric-wrap">
+                  <span class="kpi-metric-number" id="metric-upcoming-milestones">04</span>
+                  <span class="kpi-metric-context" id="metric-context-milestones">within 7 days</span>
+                </div>
+                <div class="kpi-footer-row">
+                  <span class="kpi-footer-title">UPCOMING MILESTONES</span>
+                  <svg class="kpi-arrow-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <line x1="5" y1="12" x2="19" y2="12"></line>
+                    <polyline points="12 5 19 12 12 19"></polyline>
+                  </svg>
+                </div>
+              </div>
+            </section>
+
+            <!-- SUB-GRID: DELIVERY LANDSCAPE (LEFT) + DECISIONS & DEPENDENCIES (RIGHT) -->
+            <div class="delivery-landscape-subgrid">
+
+              <!-- 02 / DELIVERY LANDSCAPE (LARGER LEFT COLUMN) -->
+              <section class="delivery-landscape-section" aria-label="Delivery Landscape">
+                <div class="section-top-header">
+                  <div class="section-eyebrow">02 / DELIVERY LANDSCAPE</div>
+                  <a href="/pages/projects/projects.html" class="section-link-action" id="link-view-all-projects">
+                    <span>View all projects</span>
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                      <line x1="5" y1="12" x2="19" y2="12"></line>
+                      <polyline points="12 5 19 12 12 19"></polyline>
+                    </svg>
+                  </a>
+                </div>
+                <h3 class="section-sub-heading">Where work stands.</h3>
+
+                <!-- Project Rows Container -->
+                <div class="project-rows-card" id="project-rows-card">
+                  <div class="project-rows-list" id="project-rows-list">
+                    <!-- Project rows dynamically injected or rendered with defaults -->
+                  </div>
+                </div>
+              </section>
+
+              <!-- RIGHT SUB-COLUMN (STACKED DECISION DESK & DELIVERY DEPENDENCIES) -->
+              <div class="center-sub-right-column">
+
+                <!-- 03 / DECISION DESK -->
+                <section class="decision-desk-card" id="decision-desk-section" aria-label="Decision Desk">
+                  <div class="desk-card-header">
+                    <div class="desk-eyebrow">03 / DECISION DESK</div>
+                    <div class="desk-heading-row">
+                      <h3 class="desk-title">Awaiting direction.</h3>
+                      <button type="button" class="desk-arrow-btn" id="btn-quick-decisions" aria-label="Open decisions view">
+                        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                          <line x1="5" y1="12" x2="19" y2="12"></line>
+                          <polyline points="12 5 19 12 12 19"></polyline>
+                        </svg>
+                      </button>
+                    </div>
+                  </div>
+
+                  <!-- Decisions List -->
+                  <div class="decision-items-list" id="decision-items-list">
+                    <!-- Dynamic decision rows -->
+                  </div>
+
+                  <div class="desk-card-footer">
+                    <button class="desk-footer-link" id="link-view-all-decisions" type="button">
+                      <span>View all decisions</span>
+                      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <line x1="5" y1="12" x2="19" y2="12"></line>
+                        <polyline points="12 5 19 12 12 19"></polyline>
+                      </svg>
+                    </button>
+                  </div>
+                </section>
+
+                <!-- 04 / DELIVERY DEPENDENCIES -->
+                <section class="delivery-dependencies-card" id="delivery-dependencies-section" aria-label="Delivery Dependencies">
+                  <div class="desk-card-header">
+                    <div class="desk-eyebrow">04 / DELIVERY DEPENDENCIES</div>
+                    <div class="desk-heading-row">
+                      <h3 class="desk-title">Waiting on others.</h3>
+                      <button type="button" class="desk-arrow-btn" id="btn-quick-dependencies" aria-label="Open dependencies view">
+                        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                          <line x1="5" y1="12" x2="19" y2="12"></line>
+                          <polyline points="12 5 19 12 12 19"></polyline>
+                        </svg>
+                      </button>
+                    </div>
+                  </div>
+
+                  <!-- Dependencies List -->
+                  <div class="dependency-items-list" id="dependency-items-list">
+                    <!-- Dynamic dependency rows -->
+                  </div>
+
+                  <div class="desk-card-footer">
+                    <button class="desk-footer-link" id="link-view-all-dependencies" type="button">
+                      <span>View all dependencies</span>
+                      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <line x1="5" y1="12" x2="19" y2="12"></line>
+                        <polyline points="12 5 19 12 12 19"></polyline>
+                      </svg>
+                    </button>
+                  </div>
+                </section>
+
+              </div>
+            </div>
+
+          </div>
+
+          <!-- ===================================================================
+               RIGHT EXECUTIVE INFORMATION RAIL (~265px-280px)
+               =================================================================== -->
+          <aside class="overview-right-rail" aria-label="Executive Information Panel">
+
+            <!-- A. EXECUTIVE ATTENTION CARD (MATTE BLACK) -->
+            <div class="exec-card exec-attention-card" id="exec-attention-card">
+              <!-- Dynamically hydrated by renderRightRail() -->
+            </div>
+
+            <!-- B. UPCOMING DELIVERY CARD -->
+            <div class="exec-card exec-content-card" id="upcoming-delivery-card">
+              <div class="exec-card-header">
+                <h4 class="exec-card-title">UPCOMING DELIVERY</h4>
+                <button type="button" class="exec-header-arrow" id="btn-view-all-milestones-rail" title="View Milestones" aria-label="View Milestones">
+                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <line x1="5" y1="12" x2="19" y2="12"></line>
+                    <polyline points="12 5 19 12 12 19"></polyline>
+                  </svg>
+                </button>
+              </div>
+
+              <div class="exec-items-list" id="upcoming-delivery-list">
+                <!-- Injected dynamically -->
+              </div>
+            </div>
+
+            <!-- C. ACROSS THE ORGANISATION CARD -->
+            <div class="exec-card exec-content-card" id="across-org-card">
+              <div class="exec-card-header">
+                <h4 class="exec-card-title">ACROSS THE ORGANISATION</h4>
+                <button type="button" class="exec-header-arrow" id="btn-view-all-activity-rail" title="View Organisation Activity" aria-label="View Organisation Activity">
+                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <line x1="5" y1="12" x2="19" y2="12"></line>
+                    <polyline points="12 5 19 12 12 19"></polyline>
+                  </svg>
+                </button>
+              </div>
+
+              <div class="exec-items-list" id="across-org-list">
+                <!-- Injected dynamically -->
+              </div>
+            </div>
+
+            <!-- D. REPORTING & INSIGHTS CARD -->
+            <div class="exec-card exec-content-card" id="reporting-insights-card">
+              <div class="exec-card-header">
+                <a href="/pages/overview/insights/insights.html" class="exec-card-title-link" title="Open Insights Dashboard">
+                  <h4 class="exec-card-title">REPORTING &amp; INSIGHTS</h4>
+                </a>
+                <a href="/pages/overview/insights/insights.html" class="exec-header-arrow" id="btn-view-all-reports-rail" title="View Insights Dashboard" aria-label="View Insights Dashboard">
+                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <line x1="5" y1="12" x2="19" y2="12"></line>
+                    <polyline points="12 5 19 12 12 19"></polyline>
+                  </svg>
+                </a>
+              </div>
+
+              <div class="exec-reporting-actions">
+                <a href="/pages/overview/insights/insights.html" class="exec-report-row" id="btn-open-insights-modal">
+                  <div class="report-row-left">
+                    <span class="report-icon-box">
+                      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <line x1="18" y1="20" x2="18" y2="10"></line>
+                        <line x1="12" y1="20" x2="12" y2="4"></line>
+                        <line x1="6" y1="20" x2="6" y2="14"></line>
+                      </svg>
+                    </span>
+                    <span class="report-label">View detailed insights</span>
+                  </div>
+                  <svg class="report-chevron" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                    <polyline points="9 18 15 12 9 6"></polyline>
+                  </svg>
+                </a>
+
+                <div class="exec-report-row" id="btn-export-summary">
+                  <div class="report-row-left">
+                    <span class="report-icon-box">
+                      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+                        <polyline points="14 2 14 8 20 8"></polyline>
+                        <line x1="12" y1="18" x2="12" y2="12"></line>
+                        <line x1="9" y1="15" x2="15" y2="15"></line>
+                      </svg>
+                    </span>
+                    <span class="report-label">Export organisation summary</span>
+                  </div>
+                  <svg class="report-chevron" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                    <polyline points="9 18 15 12 9 6"></polyline>
+                  </svg>
+                </div>
+
+                <!-- Prominent Action Button to Open INSIGHTS -->
+                <a href="/pages/overview/insights/insights.html" class="btn-insights-card-action" id="btn-goto-insights-action">
+                  <span>Open Insights Dashboard</span>
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                    <line x1="5" y1="12" x2="19" y2="12"></line>
+                    <polyline points="12 5 19 12 12 19"></polyline>
+                  </svg>
+                </a>
+              </div>
+            </div>
+
+          </aside>
+
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <!-- ===================================================================
+       MODAL 1: EXECUTIVE DECISION REVIEW MODAL
+       =================================================================== -->
+  <div class="overview-modal-backdrop" id="modal-review-backdrop">
+    <div class="overview-modal-dialog">
+      <div class="modal-dialog-header">
+        <div class="modal-eyebrow">EXECUTIVE REVIEW</div>
+        <button type="button" class="modal-close-btn" id="btn-close-review-modal" aria-label="Close dialog">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+        </button>
+      </div>
+
+      <div class="modal-dialog-body">
+        <h2 class="modal-heading-large" id="modal-review-title">Pending Decision</h2>
+        <p class="modal-lead-text">Review decision details and attached references before approving.</p>
+
+        <div class="modal-review-meta-box">
+          <div class="meta-item">
+            <span class="meta-lbl">Project</span>
+            <span class="meta-val" id="modal-review-project">—</span>
+          </div>
+          <div class="meta-item">
+            <span class="meta-lbl">Owner</span>
+            <span class="meta-val" id="modal-review-owner">—</span>
+          </div>
+          <div class="meta-item">
+            <span class="meta-lbl">Deadline</span>
+            <span class="meta-val" id="modal-review-deadline">—</span>
+          </div>
+          <div class="meta-item">
+            <span class="meta-lbl">Status</span>
+            <span class="meta-val status-pill-warning" id="modal-review-status">Pending</span>
+          </div>
+        </div>
+
+        <div class="modal-attachment-card" id="modal-review-attachment" style="display:none;">
+          <div class="attachment-icon">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline></svg>
+          </div>
+          <div class="attachment-details">
+            <div class="attachment-name">Attachment</div>
+            <div class="attachment-size">Project document</div>
+          </div>
+          <button type="button" class="attachment-download-btn">Preview</button>
+        </div>
+      </div>
+
+      <div class="modal-dialog-footer">
+        <button class="btn-secondary" id="btn-request-changes" type="button">Request Changes</button>
+        <button class="btn-primary-action" id="btn-approve-decision" type="button">Approve &amp; Hand Off</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================
+       MODAL 2: GENERIC DECISION / DEPENDENCY DETAIL MODAL
+       =================================================================== -->
+  <div class="overview-modal-backdrop" id="modal-detail-backdrop">
+    <div class="overview-modal-dialog">
+      <div class="modal-dialog-header">
+        <div class="modal-eyebrow" id="modal-detail-eyebrow">ORGANISATION ITEM</div>
+        <button type="button" class="modal-close-btn" id="btn-close-detail-modal" aria-label="Close dialog">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+        </button>
+      </div>
+
+      <div class="modal-dialog-body" id="modal-detail-content">
+        <!-- Dynamic content injected -->
+      </div>
+
+      <div class="modal-dialog-footer" id="modal-detail-footer">
+        <button class="btn-secondary" id="btn-close-detail-action" type="button">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================
+       MODAL 3: EXECUTIVE INSIGHTS DRAWER
+       =================================================================== -->
+  <div class="overview-modal-backdrop" id="modal-insights-backdrop">
+    <div class="overview-modal-dialog modal-insights-dialog">
+      <div class="modal-dialog-header">
+        <div class="modal-eyebrow">ORGANISATION REPORTING &amp; VELOCITY</div>
+        <button type="button" class="modal-close-btn" id="btn-close-insights-modal" aria-label="Close insights">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+        </button>
+      </div>
+
+      <div class="modal-dialog-body">
+        <h2 class="modal-heading-large">Executive Delivery Insights</h2>
+        <p class="modal-lead-text">Real-time health breakdown across active projects, cross-functional dependencies, and milestone completion cadence.</p>
+
+        <div class="insights-summary-strip">
+          <div class="insight-strip-cell">
+            <span class="cell-val">0%</span>
+            <span class="cell-lbl">Milestone Accuracy</span>
+          </div>
+          <div class="insight-strip-cell">
+            <span class="cell-val">0d</span>
+            <span class="cell-lbl">Avg Handoff Latency</span>
+          </div>
+          <div class="insight-strip-cell">
+            <span class="cell-val">0</span>
+            <span class="cell-lbl">Decisions Resolved</span>
+          </div>
+        </div>
+
+        <div class="insights-department-breakdown">
+          <h4 class="breakdown-title">Department Delivery Cadence</h4>
+          <p style="margin:0; font-size:0.8rem; color:var(--dash-text-muted);">No department cadence data recorded yet.</p>
+        </div>
+      </div>
+
+      <div class="modal-dialog-footer">
+        <a href="/pages/overview/insights/insights.html" class="btn-primary-action btn-goto-full-insights" id="btn-goto-full-insights">Open Full Insights Dashboard →</a>
+        <button class="btn-secondary" id="btn-export-insights-pdf" type="button">Download Executive Report (PDF)</button>
+        <button class="btn-secondary" id="btn-close-insights-footer" type="button">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification Container -->
+  <div class="overview-toast-container" id="overview-toast-container" aria-live="polite"></div>
+
+  <!-- Shared Framework Scripts -->
+  <script src="/fragments/company-data/company-data.js?v=2"></script>
+  <script src="/shared/js/api.js?v=2"></script>
+  <script src="/shared/js/auth.js?v=2"></script>
+  <script src="/fragments/sidebar/sidebar.js?v=16"></script>
+  <script src="/fragments/navbar/navbar.js?v=17"></script>
+
+  <!-- Overview Page Script -->
+  <script src="overview.js?v=3"></script>
+</body>
+</html>

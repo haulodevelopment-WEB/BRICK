@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>brick — deadlines &amp; reminders.</title>
+  <link rel="icon" type="image/png" href="/assets/bric-icon.png" data-company="icon">
+  <script>
+    (function () {
+      var t = localStorage.getItem('brick-theme') || 'light';
+      document.documentElement.dataset.theme = t;
+      if (localStorage.getItem('brick-sidebar-collapsed') === 'true') {
+        document.documentElement.classList.add('sidebar-collapsed');
+      }
+    })();
+  </script>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap">
+  <link rel="stylesheet" href="/fragments/fonts/fonts.css?v=12">
+  <link rel="stylesheet" href="/fragments/theme/theme.css?v=16">
+  <link rel="stylesheet" href="/fragments/theme/reset.css">
+  <link rel="stylesheet" href="/fragments/sidebar/sidebar.css?v=16">
+  <link rel="stylesheet" href="/fragments/navbar/navbar.css?v=16">
+  <link rel="stylesheet" href="deadlines.css?v=1">
+</head>
+<body class="dashboard-body dl-body">
+  <div class="dash-master-wrapper">
+    <div id="sidebar-mount" class="sidebar-mount-area"></div>
+    <div class="dash-main-area dl-main">
+      <div id="navbar-mount" class="navbar-mount-area"></div>
+
+      <main class="dl-canvas">
+        <header class="dl-header">
+          <div>
+            <nav class="dl-breadcrumb">
+              <a href="/pages/inbox/inbox.html">INBOX</a>
+              <span>/</span>
+              <span>DEADLINES &amp; REMINDERS</span>
+            </nav>
+            <h1 class="dl-title">deadlines &amp; reminders.</h1>
+            <p class="dl-subtitle">Track overdue projects, tasks due today, upcoming milestones, and rescheduled deadlines across your workspace.</p>
+          </div>
+          <div class="dl-header-actions">
+            <a href="/pages/inbox/needs-action/needs-action.html" class="dl-btn">Needs Action Queue</a>
+            <a href="/pages/inbox/inbox.html" class="dl-btn dl-btn-primary">&larr; Back to Inbox</a>
+          </div>
+        </header>
+
+        <section class="dl-summary-row" id="dl-summary-row">
+          <div class="dl-stat-card dl-stat-urgent">
+            <div class="dl-stat-label">OVERDUE</div>
+            <div class="dl-stat-val" id="stat-overdue">0</div>
+          </div>
+          <div class="dl-stat-card dl-stat-today">
+            <div class="dl-stat-label">DUE TODAY</div>
+            <div class="dl-stat-val" id="stat-today">0</div>
+          </div>
+          <div class="dl-stat-card">
+            <div class="dl-stat-label">NEXT 7 DAYS</div>
+            <div class="dl-stat-val" id="stat-upcoming">0</div>
+          </div>
+          <div class="dl-stat-card">
+            <div class="dl-stat-label">NEXT 30 DAYS</div>
+            <div class="dl-stat-val" id="stat-30">0</div>
+          </div>
+          <div class="dl-stat-card">
+            <div class="dl-stat-label">RESCHEDULED</div>
+            <div class="dl-stat-val" id="stat-rescheduled">0</div>
+          </div>
+          <div class="dl-stat-card">
+            <div class="dl-stat-label">COMPLETED</div>
+            <div class="dl-stat-val" id="stat-completed">0</div>
+          </div>
+        </section>
+
+        <section class="dl-filters-bar">
+          <select id="dl-filter-type" class="dl-select" aria-label="Filter by entity type">
+            <option value="ALL">All Types (Projects, Tasks, Milestones)</option>
+            <option value="PROJECT">Projects Only</option>
+            <option value="TASK">Tasks Only</option>
+            <option value="MILESTONE">Milestones Only</option>
+          </select>
+          <select id="dl-filter-dept" class="dl-select" aria-label="Filter by department">
+            <option value="">All Departments</option>
+          </select>
+          <select id="dl-filter-team" class="dl-select" aria-label="Filter by team">
+            <option value="">All Teams</option>
+          </select>
+          <select id="dl-filter-assignee" class="dl-select" aria-label="Filter by assignee">
+            <option value="">All Assigned Employees</option>
+          </select>
+          <select id="dl-filter-priority" class="dl-select" aria-label="Filter by priority">
+            <option value="ALL">All Priorities</option>
+            <option value="URGENT">Urgent</option>
+            <option value="HIGH">High</option>
+            <option value="MEDIUM">Medium</option>
+            <option value="LOW">Low</option>
+          </select>
+          <select id="dl-filter-group" class="dl-select" aria-label="Filter by timeline group">
+            <option value="ALL">All Status Groups</option>
+            <option value="OVERDUE">Overdue Only</option>
+            <option value="DUE_TODAY">Due Today</option>
+            <option value="UPCOMING">Upcoming</option>
+            <option value="COMPLETED">Completed</option>
+          </select>
+          <input type="date" id="dl-filter-start" class="dl-input" title="Due date from">
+          <input type="date" id="dl-filter-end" class="dl-input" title="Due date to">
+          <button type="button" id="dl-btn-reset" class="dl-btn">Reset</button>
+        </section>
+
+        <div id="dl-sections-mount" class="dl-sections"></div>
+      </main>
+    </div>
+  </div>
+
+  <script src="/fragments/company-data/company-data.js?v=2"></script>
+  <script src="/shared/js/api.js?v=2"></script>
+  <script src="/shared/js/auth.js?v=3"></script>
+  <script src="/fragments/sidebar/sidebar.js?v=16"></script>
+  <script src="/fragments/navbar/navbar.js?v=17"></script>
+  <script src="/pages/inbox/services/inbox-api.js?v=2"></script>
+  <script src="deadlines.js?v=1"></script>
+</body>
+</html>

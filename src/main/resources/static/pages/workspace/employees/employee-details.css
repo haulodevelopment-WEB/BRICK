@@ -1,0 +1,233 @@
+.ed-hero-left {
+  display: flex;
+  align-items: center;
+  gap: 1.25rem;
+}
+
+.ed-avatar {
+  width: 64px;
+  height: 64px;
+  border-radius: 18px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 800;
+  font-size: 1.35rem;
+  background: var(--brick-accent-lime, #d9ff52);
+  color: var(--brick-text-primary, #111111);
+  flex-shrink: 0;
+  overflow: hidden;
+}
+
+.ed-avatar img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.ed-viewer-pill {
+  background: rgba(221, 242, 71, 0.25);
+  border-color: transparent;
+}
+
+.ed-restricted-val {
+  color: var(--brick-text-muted, #71717a);
+  font-style: italic;
+}
+
+.ed-badges-row {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  flex-wrap: wrap;
+  margin-bottom: 0.4rem;
+}
+
+.ed-status-pill,
+.ed-role-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.2rem 0.65rem;
+  border-radius: 999px;
+  font-size: 0.72rem;
+  font-weight: 700;
+  border: 1px solid var(--brick-border, rgba(0, 0, 0, 0.1));
+}
+
+.ed-status-pill--active {
+  background: rgba(16, 185, 129, 0.14);
+  color: #065f46;
+  border-color: transparent;
+}
+
+.ed-status-pill--warn {
+  background: rgba(245, 158, 11, 0.16);
+  color: #92400e;
+  border-color: transparent;
+}
+
+.ed-status-pill--danger {
+  background: rgba(239, 68, 68, 0.14);
+  color: #991b1b;
+  border-color: transparent;
+}
+
+.ed-hero-name {
+  font-size: 1.65rem;
+  font-weight: 800;
+  margin: 0;
+  letter-spacing: -0.02em;
+}
+
+.ed-hero-sub {
+  margin: 0.25rem 0 0;
+  color: var(--brick-text-secondary, #555);
+  font-size: 0.875rem;
+}
+
+.ed-hero-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  flex-wrap: wrap;
+}
+
+.ed-kpi-sm {
+  font-size: 1.25rem !important;
+  line-height: 1.3;
+}
+
+.ed-two-col {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1.25rem;
+  margin-top: 1.25rem;
+}
+
+.ed-card-header-row {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 1rem;
+}
+
+.ed-card-title {
+  font-size: 1.05rem;
+  font-weight: 800;
+  margin: 0 0 0.25rem;
+}
+
+.ed-card-subtitle {
+  margin: 0;
+  font-size: 0.82rem;
+  color: var(--brick-text-secondary, #666);
+}
+
+.ed-inline-actions {
+  display: flex;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+}
+
+.ed-dl {
+  display: grid;
+  grid-template-columns: 150px 1fr;
+  gap: 0.65rem 1rem;
+  margin: 1rem 0 0;
+  font-size: 0.875rem;
+}
+
+.ed-dl dt {
+  color: var(--brick-text-secondary, #666);
+  font-weight: 600;
+}
+
+.ed-dl dd {
+  margin: 0;
+  font-weight: 600;
+}
+
+.ed-org-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1rem;
+}
+
+.ed-org-item {
+  padding: 0.9rem 1rem;
+  border-radius: 12px;
+  border: 1px solid var(--brick-border, rgba(0, 0, 0, 0.08));
+  background: var(--brick-bg-canvas, #f9f8f4);
+}
+
+.ed-org-item-label {
+  font-size: 0.72rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--brick-text-secondary, #666);
+}
+
+.ed-org-item-val {
+  margin-top: 0.3rem;
+  font-size: 0.95rem;
+  font-weight: 700;
+}
+
+.ed-stack-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+}
+
+.ed-stack-item {
+  padding: 0.85rem 1rem;
+  border-radius: 10px;
+  border: 1px solid var(--brick-border, rgba(0, 0, 0, 0.08));
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+}
+
+.ed-transfer-dialog {
+  max-width: 720px;
+  width: 95%;
+}
+
+.ed-preview-box {
+  margin-top: 1rem;
+  padding: 1rem;
+  border-radius: 12px;
+  border: 1px solid var(--brick-border, rgba(0, 0, 0, 0.12));
+  background: var(--brick-bg-canvas, #f8f7f2);
+}
+
+.ed-preview-title {
+  font-size: 0.82rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  margin-bottom: 0.5rem;
+}
+
+.ed-preview-body {
+  font-size: 0.84rem;
+  line-height: 1.5;
+}
+
+.ed-preview-alert {
+  padding: 0.75rem 0.9rem;
+  border-radius: 8px;
+  background: rgba(239, 68, 68, 0.12);
+  color: #991b1b;
+  font-weight: 700;
+  margin-bottom: 0.5rem;
+}
+
+@media (max-width: 900px) {
+  .ed-two-col,
+  .ed-org-grid {
+    grid-template-columns: 1fr;
+  }
+}

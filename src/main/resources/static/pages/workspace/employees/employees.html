@@ -1,0 +1,505 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>brick — people.</title>
+  <link rel="icon" type="image/png" href="/assets/bric-icon.png" data-company="icon">
+  <script>
+    (function () {
+      var t = localStorage.getItem('brick-theme') || 'light';
+      document.documentElement.dataset.theme = t;
+      if (localStorage.getItem('brick-sidebar-collapsed') === 'true') {
+        document.documentElement.classList.add('sidebar-collapsed');
+      }
+    })();
+  </script>
+
+  <!-- Typography & Fonts -->
+  <link rel="stylesheet"
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Inter+Tight:wght@400;500;600;700;800;900&family=Montserrat:ital,wght@0,300;0,400;0,500;0,600;0,700;0,800;0,900;1,400;1,600;1,700&family=Unbounded:wght@800;900&display=swap">
+  <link rel="stylesheet" href="/fragments/fonts/fonts.css?v=12">
+  <link rel="stylesheet" href="/fragments/theme/theme.css?v=15">
+  <link rel="stylesheet" href="/fragments/theme/reset.css">
+
+  <!-- Modular Fragment Styles -->
+  <link rel="stylesheet" href="/fragments/sidebar/sidebar.css?v=17">
+  <link rel="stylesheet" href="/fragments/navbar/navbar.css?v=17">
+
+  <!-- Employees Page Styles (Strictly Zero Hardcoded Hex) -->
+  <link rel="stylesheet" href="/pages/workspace/employees/employees.css?v=14">
+</head>
+
+<body class="dashboard-body employees-body">
+
+  <div class="dash-master-wrapper">
+    <!-- Modular Sidebar Mount -->
+    <div id="sidebar-mount" class="sidebar-mount-area"></div>
+
+    <!-- Main Workspace Container -->
+    <div class="dash-main-area employees-app-main">
+      <!-- Modular Topbar Mount -->
+      <div id="navbar-mount" class="navbar-mount-area"></div>
+
+      <!-- Workspace Sub-navigation Strip -->
+      <nav class="ws-workspace-subnav" aria-label="Workspace sections">
+        <a href="/pages/workspace/workspace.html" class="ws-subnav-tab" id="ws-tab-overview">Workspace Overview</a>
+        <a href="/workspace/organization" class="ws-subnav-tab" id="ws-tab-organization">Organization Data</a>
+        <a href="#people" class="ws-subnav-tab ws-subnav-tab--active" id="ws-tab-employees">Employees</a>
+        <a href="/workspace/departments" class="ws-subnav-tab" id="ws-tab-departments">Departments</a>
+        <a href="/workspace/teams" class="ws-subnav-tab" id="ws-tab-teams">Teams</a>
+        <a href="/pages/workspace/roles-permissions/roles-permissions.html" class="ws-subnav-tab"
+          id="ws-tab-roles-nav">Roles &amp; Permissions</a>
+        <a href="#structure" class="ws-subnav-tab" id="ws-tab-structure-nav">Team Structure</a>
+      </nav>
+
+      <!-- Main Split Layout (Main Directory Content + Right Profile Drawer) -->
+      <div class="employees-layout-container" id="employees-layout-container">
+
+        <!-- ===================================================================
+             MAIN CONTENT AREA (Left Column)
+             =================================================================== -->
+        <main class="employees-main-canvas" id="employees-main-canvas">
+
+          <!-- =================================================================
+               VIEW 1: PEOPLE DIRECTORY TAB (Default View)
+               ================================================================= -->
+          <div class="tab-view-content active" id="view-people">
+            <!-- Team Section Subheader Row -->
+            <div class="team-group-header-row">
+              <div class="team-group-title-wrap">
+                <h2 class="team-group-title" id="team-group-heading">Directory (<span id="dept-member-count">0</span>)
+                </h2>
+                <p class="team-group-subtitle" id="team-group-subheading">Workspace accounts, departments, teams, and
+                  statuses.</p>
+              </div>
+
+              <div class="emp-directory-controls">
+                <div class="employees-search-filter-wrap" id="emp-search-filter-wrap">
+                  <div class="emp-search-input-box">
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                      <circle cx="11" cy="11" r="8"></circle>
+                      <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+                    </svg>
+                    <input type="text" id="emp-search-input" placeholder="Search name, email, role, dept or team..."
+                      autocomplete="off" aria-label="Search people">
+                  </div>
+                </div>
+                <div class="emp-view-toggle" role="group" aria-label="Employee view mode">
+                  <button type="button" class="emp-view-btn active" id="btn-view-cards" data-view="cards"
+                    title="Cards view">Cards</button>
+                  <button type="button" class="emp-view-btn" id="btn-view-table" data-view="table"
+                    title="Table view">Table</button>
+                </div>
+                <select id="emp-filter-level" class="emp-filter-select" aria-label="Filter by access level">
+                  <option value="">All Levels</option>
+                  <option value="5">L05 · Owner</option>
+                  <option value="4">L04 · Admin</option>
+                  <option value="3">L03 · Dept Head</option>
+                  <option value="2">L02 · Team Lead</option>
+                  <option value="1">L01 · Employee</option>
+                </select>
+                <select id="emp-filter-dept" class="emp-filter-select" aria-label="Filter by department">
+                  <option value="">All Departments</option>
+                </select>
+                <select id="emp-filter-team" class="emp-filter-select" aria-label="Filter by team">
+                  <option value="">All Teams</option>
+                </select>
+                <select id="emp-filter-placement" class="emp-filter-select"
+                  aria-label="Filter by leadership or unassigned">
+                  <option value="">All Scopes</option>
+                  <option value="UNASSIGNED">Unassigned Only</option>
+                  <option value="TEAM_LEAD">Team Leads</option>
+                  <option value="DEPT_HEAD">Department Heads</option>
+                </select>
+                <select id="emp-filter-status" class="emp-filter-select" aria-label="Filter by status">
+                  <option value="ALL">All Statuses</option>
+                  <option value="ACTIVE">Active</option>
+                  <option value="SUSPENDED">Suspended</option>
+                  <option value="DEACTIVATED">Deactivated</option>
+                </select>
+                <button class="add-member-btn" id="btn-open-add-member" type="button">
+                  <span class="plus-sign">+</span>
+                  <span>Create Employee</span>
+                </button>
+              </div>
+            </div>
+
+            <!-- Two-Column Employee Cards Grid -->
+            <div class="employee-cards-grid" id="employee-cards-container">
+              <!-- Dynamically populated via JavaScript -->
+            </div>
+
+            <!-- Table View Container -->
+            <div class="emp-table-wrap" id="employee-table-container" style="display: none;">
+              <div class="emp-table-scroll">
+                <table class="emp-directory-table">
+                  <thead>
+                    <tr>
+                      <th>Employee</th>
+                      <th>Access Level</th>
+                      <th>Job Title</th>
+                      <th>Department</th>
+                      <th>Team</th>
+                      <th>Reporting To</th>
+                      <th>Status</th>
+                      <th>Profile</th>
+                    </tr>
+                  </thead>
+                  <tbody id="employee-table-tbody"></tbody>
+                </table>
+              </div>
+            </div>
+
+            <!-- Directory Pagination (10 per page for both Cards & Table) -->
+            <div class="emp-pagination-bar" id="emp-pagination-bar" style="display: none;">
+              <span class="emp-pagination-info" id="emp-pagination-info">Showing 1–10 of 0</span>
+              <div class="emp-pagination-controls" id="emp-pagination-controls"></div>
+            </div>
+          </div>
+
+          <!-- =================================================================
+               VIEW 3: TEAM STRUCTURE TAB
+               ================================================================= -->
+          <div class="tab-view-content" id="view-structure" style="display: none;">
+            <div class="structure-header-row"
+              style="display:flex;align-items:flex-end;justify-content:space-between;gap:1rem;flex-wrap:wrap;">
+              <div class="structure-title-wrap">
+                <h2 class="structure-view-title">Organization &amp; Team Hierarchy</h2>
+                <p class="structure-view-subtitle">Expandable organizational placement, Department Heads, Team Leads,
+                  and active member mapping.</p>
+              </div>
+              <div style="display:flex;gap:0.5rem;">
+                <button type="button" class="role-mini-btn" id="btn-toggle-all-structure" data-expanded="true">Collapse
+                  All</button>
+              </div>
+            </div>
+
+            <div class="structure-tree-canvas" id="structure-tree-container">
+              <!-- Dynamically populated via JavaScript -->
+            </div>
+          </div>
+
+        </main>
+
+        <!-- ===================================================================
+             RIGHT-SIDE PERSISTENT EMPLOYEE PROFILE DRAWER
+             =================================================================== -->
+        <aside class="employee-profile-drawer" id="employee-profile-drawer">
+          <!-- Drawer Top Bar -->
+          <div class="profile-drawer-topbar">
+            <span class="drawer-crumb" id="drawer-member-crumb">DESIGN TEAM / MEMBER 02</span>
+
+            <div class="drawer-top-actions">
+              <div class="drawer-options-wrap">
+                <button type="button" class="drawer-icon-btn" id="btn-drawer-options" title="Employee options"
+                  aria-label="Employee options">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                    <circle cx="12" cy="12" r="1.5"></circle>
+                    <circle cx="19" cy="12" r="1.5"></circle>
+                    <circle cx="5" cy="12" r="1.5"></circle>
+                  </svg>
+                </button>
+                <div class="drawer-menu-dropdown" id="drawer-menu-dropdown">
+                  <button type="button" class="drawer-menu-item" id="menu-opt-edit">Edit profile</button>
+                  <button type="button" class="drawer-menu-item" id="menu-opt-role">Change workspace role</button>
+                  <button type="button" class="drawer-menu-item" id="menu-opt-dept">Change department</button>
+                  <button type="button" class="drawer-menu-item text-danger" id="menu-opt-deactivate">Deactivate
+                    account</button>
+                </div>
+              </div>
+
+              <button type="button" class="drawer-icon-btn" id="btn-close-profile-drawer" title="Close details panel"
+                aria-label="Close details">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                  <line x1="18" y1="6" x2="6" y2="18"></line>
+                  <line x1="6" y1="6" x2="18" y2="18"></line>
+                </svg>
+              </button>
+            </div>
+          </div>
+
+          <!-- Drawer Content Scroll Area -->
+          <div class="profile-drawer-scrollable" id="drawer-scrollable-area">
+
+            <!-- Profile Hero Header -->
+            <div class="profile-hero-block">
+              <div class="profile-hero-row">
+                <div class="profile-large-avatar" id="drawer-avatar">--</div>
+                <div class="profile-title-stack">
+                  <h2 class="profile-full-name" id="drawer-name">No employee selected</h2>
+                  <div class="profile-job-title" id="drawer-job-title">—</div>
+                  <div class="drawer-role-badges" id="drawer-role-badges"></div>
+                  <div class="profile-department-text" id="drawer-dept-company">Workspace</div>
+                </div>
+              </div>
+
+              <p class="profile-bio-text" id="drawer-bio">Select an employee from the directory to view profile details.
+              </p>
+
+              <!-- Action Buttons Row -->
+              <div class="profile-action-buttons-row">
+                <button class="profile-mention-btn" id="btn-mention-emp" type="button">
+                  <span class="at-symbol">@</span>
+                  <span id="btn-mention-label">Mention</span>
+                </button>
+                <a class="profile-view-work-btn" id="btn-open-full-profile"
+                  href="/pages/workspace/employees/employees.html">Full profile &rarr;</a>
+                <button class="profile-view-work-btn" id="btn-view-work" type="button">View work</button>
+              </div>
+            </div>
+
+            <!-- Organizational Placement & Reporting Hierarchy -->
+            <section class="drawer-section" id="sec-org-placement">
+              <div class="drawer-section-header">
+                <h3 class="drawer-section-title">Organizational placement.</h3>
+                <button type="button" class="drawer-inline-add-btn" id="btn-edit-reporting-manager"
+                  style="display:none;">Set Manager</button>
+              </div>
+              <div class="placement-kv-grid" id="drawer-org-placement-grid"></div>
+            </section>
+
+            <section class="drawer-section" id="sec-reporting-hierarchy">
+              <div class="drawer-section-header">
+                <h3 class="drawer-section-title">Reporting hierarchy.</h3>
+              </div>
+              <div class="reporting-chain-list" id="drawer-reporting-hierarchy-chain"></div>
+            </section>
+
+            <!-- Section 1: What [Employee] owns -->
+            <section class="drawer-section" id="sec-what-owns">
+              <div class="drawer-section-header">
+                <h3 class="drawer-section-title" id="drawer-owns-title">Responsibilities.</h3>
+                <button type="button" class="drawer-inline-add-btn" id="btn-add-responsibility-inline"
+                  title="Assign new responsibility">+ Add</button>
+              </div>
+
+              <div class="responsibilities-list" id="drawer-responsibilities-list">
+                <!-- Dynamically populated via JavaScript -->
+              </div>
+            </section>
+
+            <!-- Section 2: Work in motion -->
+            <section class="drawer-section" id="sec-work-motion">
+              <div class="drawer-section-header">
+                <h3 class="drawer-section-title">Work in motion.</h3>
+                <a href="/pages/dashboard/dashboard.html" class="drawer-section-action-link"
+                  id="link-view-all-work">View all &rarr;</a>
+              </div>
+
+              <div class="work-motion-list" id="drawer-work-motion-list">
+                <!-- Dynamically populated via JavaScript -->
+              </div>
+            </section>
+
+            <!-- Section 3: Working together -->
+            <section class="drawer-section" id="sec-working-together">
+              <div class="drawer-section-header">
+                <h3 class="drawer-section-title">Working together.</h3>
+              </div>
+
+              <div class="working-together-list" id="drawer-working-together-list">
+                <!-- Dynamically populated via JavaScript -->
+              </div>
+            </section>
+
+            <!-- Section 4: Shared knowledge -->
+            <section class="drawer-section" id="sec-shared-knowledge">
+              <div class="drawer-section-header">
+                <h3 class="drawer-section-title">Shared knowledge.</h3>
+                <a href="/pages/workspace/workspace.html" class="drawer-section-action-link"
+                  id="link-view-all-docs">View all &rarr;</a>
+              </div>
+
+              <div class="shared-knowledge-list" id="drawer-shared-knowledge-list">
+                <!-- Dynamically populated via JavaScript -->
+              </div>
+            </section>
+
+          </div>
+        </aside>
+
+      </div>
+    </div>
+  </div>
+
+  <!-- =====================================================================
+       CREATE EMPLOYEE MODAL / WORKFLOW
+       ===================================================================== -->
+  <div class="emp-modal-backdrop" id="add-employee-modal" style="display: none;">
+    <div class="emp-modal-card">
+      <div class="emp-modal-header">
+        <div class="emp-modal-title-wrap">
+          <span class="emp-modal-breadcrumb">BRICK / WORKSPACE / CREATE EMPLOYEE</span>
+          <h2 class="emp-modal-title" id="modal-add-title">Create employee.</h2>
+          <p class="emp-modal-subtitle">Create an employee account directly with a temporary password. They will update
+            their password and complete their profile on first login.</p>
+        </div>
+        <button type="button" class="emp-modal-close-btn" id="btn-close-add-modal"
+          aria-label="Close dialog">&times;</button>
+      </div>
+
+      <div id="invite-success-panel" class="emp-invite-success-panel" style="display: none;">
+        <div class="emp-invite-success-badge">Employee Created</div>
+        <h3 class="emp-invite-success-heading">Account ready for first login</h3>
+        <p class="emp-invite-success-copy" id="invite-success-meta">Share the sign-in email and temporary password with
+          the employee. They will be prompted to set a new password and complete their profile on first login.</p>
+        <div class="emp-invite-link-box">
+          <input type="text" id="invite-result-url" class="emp-input" readonly>
+          <button type="button" class="btn-emp-submit" id="btn-copy-invite-url">Copy credentials</button>
+        </div>
+        <div class="emp-modal-footer" style="margin-top: 1.25rem; padding-left: 0; padding-right: 0;">
+          <button type="button" class="btn-emp-cancel" id="btn-invite-another">Create another</button>
+          <button type="button" class="btn-emp-submit" id="btn-done-invite-modal">Done</button>
+        </div>
+      </div>
+
+      <form id="add-employee-form" class="emp-modal-form" novalidate>
+        <div class="emp-form-scrollable">
+
+          <!-- Block 1: Account & Identity -->
+          <div class="emp-form-section">
+            <h3 class="emp-form-section-title">Account &amp; Identity</h3>
+            <div class="emp-form-grid-2">
+              <div class="emp-field-group">
+                <label for="emp-input-fullname" class="emp-label">Full Name *</label>
+                <input type="text" id="emp-input-fullname" class="emp-input" placeholder="e.g. Elena Rostova" required>
+              </div>
+              <div class="emp-field-group">
+                <label for="emp-input-email" class="emp-label">Work Email / Username *</label>
+                <input type="email" id="emp-input-email" class="emp-input" placeholder="e.g. elena.r@company.com"
+                  required>
+              </div>
+            </div>
+            <div class="emp-field-group">
+              <label for="emp-input-password" class="emp-label">Temporary Password *</label>
+              <input type="password" id="emp-input-password" class="emp-input"
+                placeholder="Min 8 chars, upper, lower, digit &amp; symbol" autocomplete="new-password" required>
+              <small class="emp-field-hint">The employee must change this temporary password on first login.</small>
+            </div>
+            <div class="emp-form-grid-2">
+              <div class="emp-field-group">
+                <label for="emp-input-jobtitle" class="emp-label">Job Title *</label>
+                <input type="text" id="emp-input-jobtitle" class="emp-input" placeholder="e.g. Software Developer"
+                  required>
+              </div>
+              <div class="emp-field-group">
+                <label for="emp-select-type" class="emp-label">Employment Type</label>
+                <select id="emp-select-type" class="emp-select">
+                  <option value="Full-time">Full-time</option>
+                  <option value="Part-time">Part-time</option>
+                  <option value="Contract">Contract</option>
+                  <option value="Intern">Intern</option>
+                </select>
+              </div>
+            </div>
+          </div>
+
+          <!-- Block 2: Role & Optional Initial Placement -->
+          <div class="emp-form-section">
+            <h3 class="emp-form-section-title">Role &amp; Organization Placement</h3>
+            <div class="emp-form-grid-2">
+              <div class="emp-field-group">
+                <label for="emp-select-org-role" class="emp-label">Organization Role *</label>
+                <select id="emp-select-org-role" class="emp-select" required>
+                  <option value="MEMBER">Employee (Standard access)</option>
+                  <option value="MANAGER">Manager / Team Lead</option>
+                  <option value="ADMIN">Admin</option>
+                  <option value="OWNER" id="opt-org-role-owner" style="display:none;">Owner</option>
+                </select>
+                <small class="emp-field-hint" id="invite-role-level-hint">Derived Access Level: <span
+                    class="level-badge level-badge--l1" id="invite-org-role-level-badge">LEVEL 01 ·
+                    Employee</span></small>
+              </div>
+              <div class="emp-field-group">
+                <label for="emp-select-dept" class="emp-label">Primary Department (Optional)</label>
+                <select id="emp-select-dept" class="emp-select">
+                  <option value="">Unassigned — assign later</option>
+                </select>
+                <small class="emp-field-hint" id="emp-dept-hint">Leave unassigned if departments haven't been created
+                  yet.</small>
+              </div>
+            </div>
+            <div class="emp-form-grid-2">
+              <div class="emp-field-group">
+                <label for="emp-select-team" class="emp-label">Initial Team (Optional)</label>
+                <select id="emp-select-team" class="emp-select">
+                  <option value="">No initial team</option>
+                </select>
+                <small class="emp-field-hint" id="emp-team-hint">Optional: only active teams are listed.</small>
+              </div>
+              <div class="emp-field-group">
+                <label for="emp-select-reporting-manager" class="emp-label">Reporting Manager (Optional)</label>
+                <select id="emp-select-reporting-manager" class="emp-select">
+                  <option value="">No reporting manager selected</option>
+                </select>
+                <small class="emp-field-hint">Optional manager or lead this employee reports to.</small>
+              </div>
+            </div>
+          </div>
+
+        </div>
+
+        <div class="emp-modal-footer">
+          <button type="button" class="btn-emp-cancel" id="btn-cancel-add-modal">Cancel</button>
+          <div class="emp-modal-footer-right">
+            <button type="button" class="btn-emp-draft" id="btn-draft-add-modal" style="display:none;">Save as
+              draft</button>
+            <button type="submit" class="btn-emp-submit" id="btn-submit-add-modal">
+              <span>Create employee</span>
+              <span class="btn-arrow">&rarr;</span>
+            </button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Change Reporting Manager Modal -->
+  <div class="role-modal-backdrop" id="change-reporting-manager-modal" aria-hidden="true">
+    <div class="role-modal-panel" role="dialog" aria-modal="true">
+      <div class="emp-modal-header">
+        <div>
+          <span class="emp-modal-eyebrow">REPORTING RELATIONSHIP</span>
+          <h3 class="emp-modal-title">Change Reporting Manager</h3>
+          <p class="roles-view-subtitle" id="rm-modal-emp-name"></p>
+        </div>
+        <button type="button" class="emp-modal-close" id="btn-close-rm-modal" aria-label="Close">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <line x1="18" y1="6" x2="6" y2="18"></line>
+            <line x1="6" y1="6" x2="18" y2="18"></line>
+          </svg>
+        </button>
+      </div>
+      <div style="padding:1.25rem 1.5rem;">
+        <div class="emp-field-group">
+          <label class="emp-label" for="rm-modal-select">Reporting Manager</label>
+          <select id="rm-modal-select" class="emp-select"></select>
+        </div>
+        <div class="emp-field-group" style="margin-top:0.85rem;">
+          <label class="emp-label" for="rm-modal-reason">Audit Reason (Optional)</label>
+          <input id="rm-modal-reason" class="emp-input" type="text"
+            placeholder="e.g. Updated reporting line after team transfer" />
+        </div>
+      </div>
+      <div class="emp-modal-footer">
+        <button type="button" class="btn-emp-cancel" id="btn-cancel-rm-modal">Cancel</button>
+        <button type="button" class="btn-emp-submit" id="btn-save-rm-modal">Save Reporting Manager</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Notification Toast Container -->
+  <div class="emp-toast" id="emp-toast" role="alert" aria-live="polite"></div>
+
+  <!-- Scripts -->
+  <script src="/shared/js/api.js?v=6"></script>
+  <script src="/shared/js/auth.js?v=6"></script>
+  <script src="/fragments/sidebar/sidebar.js?v=17"></script>
+  <script src="/fragments/navbar/navbar.js?v=17"></script>
+  <script src="/pages/workspace/components/workspace-scope-filter.js?v=5"></script>
+  <script src="/pages/workspace/employees/employees.js?v=13"></script>
+</body>
+
+</html>

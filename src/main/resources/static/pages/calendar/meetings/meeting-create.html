@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>brick — create meeting.</title>
+  <link rel="icon" type="image/png" href="/assets/bric-icon.png" data-company="icon">
+  <script>
+    (function () {
+      document.documentElement.dataset.theme = localStorage.getItem('brick-theme') || 'light';
+      if (localStorage.getItem('brick-sidebar-collapsed') === 'true') {
+        document.documentElement.classList.add('sidebar-collapsed');
+      }
+    })();
+  </script>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Montserrat:wght@600;700;800;900&display=swap">
+  <link rel="stylesheet" href="/fragments/fonts/fonts.css?v=12">
+  <link rel="stylesheet" href="/fragments/theme/theme.css?v=15">
+  <link rel="stylesheet" href="/fragments/theme/reset.css">
+  <link rel="stylesheet" href="/fragments/sidebar/sidebar.css?v=17">
+  <link rel="stylesheet" href="/fragments/navbar/navbar.css?v=17">
+  <link rel="stylesheet" href="meetings.css?v=2">
+</head>
+<body class="dashboard-body">
+  <div class="dash-master-wrapper">
+    <div id="sidebar-mount" class="sidebar-mount-area"></div>
+    <div class="dash-main-area dash-app-main">
+      <div id="navbar-mount" class="navbar-mount-area"></div>
+
+      <main class="meeting-main">
+        <header class="meeting-page-header">
+          <div>
+            <span class="meeting-breadcrumb">CALENDAR / CREATE MEETING</span>
+            <h1 class="meeting-hero-title">create a meeting.</h1>
+            <p class="meeting-subtitle">Invite employees, mention teammates with @, configure response rules, and sync with BRICK &amp; Google Calendar.</p>
+          </div>
+          <div class="meeting-header-actions">
+            <a class="btn-brick-outline" href="/pages/calendar/calendar-page/calendar.html">&larr; Back to Calendar</a>
+          </div>
+        </header>
+
+        <div id="meeting-create-error" class="form-error-banner" style="display:none;"></div>
+
+        <form id="meeting-create-form" class="meeting-create-grid">
+          <!-- Left Column: Meeting Basics, Schedule, @Mentions & Agenda -->
+          <div>
+            <section class="brick-card">
+              <span class="card-eyebrow">01 / MEETING DETAILS</span>
+
+              <div class="brick-field">
+                <label class="brick-label" for="mc-title">Meeting title *</label>
+                <input type="text" id="mc-title" class="brick-input" maxlength="255" placeholder="e.g. Dashboard Redesign &amp; API Alignment" required>
+              </div>
+
+              <div class="brick-field" style="position:relative;">
+                <label class="brick-label" for="mc-description">Description * (Type @ to mention employees)</label>
+                <textarea id="mc-description" class="brick-textarea" rows="3" placeholder="Explain meeting purpose. Tip: @Sarah Williams please prepare the updated design files..."></textarea>
+                <div id="mc-desc-mentions" class="mention-chips-row" style="display:none;"></div>
+              </div>
+
+              <div class="form-grid-2">
+                <div class="brick-field">
+                  <label class="brick-label" for="mc-date">Meeting date *</label>
+                  <input type="date" id="mc-date" class="brick-input" required>
+                </div>
+                <div class="brick-field">
+                  <label class="brick-label" for="mc-type">Meeting type *</label>
+                  <select id="mc-type" class="brick-select" required>
+                    <option value="TEAM_SYNC">Team Sync</option>
+                    <option value="DESIGN_REVIEW">Design Review</option>
+                    <option value="PLANNING">Sprint / Project Planning</option>
+                    <option value="CLIENT_CALL">Client Call</option>
+                    <option value="ONE_ON_ONE">1:1 Check-in</option>
+                    <option value="RETROSPECTIVE">Retrospective</option>
+                    <option value="PERSONAL">Personal Calendar Event</option>
+                  </select>
+                </div>
+              </div>
+
+              <div class="form-grid-3">
+                <div class="brick-field">
+                  <label class="brick-label" for="mc-start">Start time *</label>
+                  <input type="time" id="mc-start" class="brick-input" value="10:00" required>
+                </div>
+                <div class="brick-field">
+                  <label class="brick-label" for="mc-end">End time *</label>
+                  <input type="time" id="mc-end" class="brick-input" value="11:00" required>
+                </div>
+                <div class="brick-field">
+                  <label class="brick-label" for="mc-timezone">Timezone *</label>
+                  <select id="mc-timezone" class="brick-select" required>
+                    <option value="Asia/Kolkata">India Standard Time (Asia/Kolkata)</option>
+                    <option value="UTC">Coordinated Universal Time (UTC)</option>
+                    <option value="America/New_York">Eastern Time (America/New_York)</option>
+                    <option value="America/Los_Angeles">Pacific Time (America/Los_Angeles)</option>
+                    <option value="Europe/London">London (Europe/London)</option>
+                    <option value="Asia/Singapore">Singapore (Asia/Singapore)</option>
+                  </select>
+                </div>
+              </div>
+            </section>
+
+            <section class="brick-card lavender-tint">
+              <span class="card-eyebrow">02 / CONTEXT, LOCATION &amp; AGENDA</span>
+
+              <div class="form-grid-2">
+                <div class="brick-field">
+                  <label class="brick-label" for="mc-related-type">Related record type</label>
+                  <select id="mc-related-type" class="brick-select">
+                    <option value="">None</option>
+                    <option value="PROJECT">Project</option>
+                    <option value="TASK">Task</option>
+                    <option value="TEAM">Team</option>
+                    <option value="DEPARTMENT">Department</option>
+                  </select>
+                </div>
+                <div class="brick-field">
+                  <label class="brick-label" for="mc-related-id">Related record</label>
+                  <select id="mc-related-id" class="brick-select" disabled>
+                    <option value="">Choose related record</option>
+                  </select>
+                </div>
+              </div>
+
+              <div class="form-grid-2">
+                <div class="brick-field">
+                  <label class="brick-label" for="mc-location">Location / Room</label>
+                  <input type="text" id="mc-location" class="brick-input" placeholder="e.g. Conference Room B or Google Meet">
+                </div>
+                <div class="brick-field">
+                  <label class="brick-label" for="mc-url">Online meeting link</label>
+                  <input type="url" id="mc-url" class="brick-input" placeholder="https://meet.google.com/...">
+                </div>
+              </div>
+
+              <div class="brick-field" style="position:relative;">
+                <label class="brick-label" for="mc-agenda">Agenda (one topic per line; @mention supported)</label>
+                <textarea id="mc-agenda" class="brick-textarea" rows="3" placeholder="- Review new dashboard UI&#10;- Backend API contract sign-off&#10;- Action items &amp; owners"></textarea>
+                <div id="mc-agenda-mentions" class="mention-chips-row" style="display:none;"></div>
+              </div>
+
+              <div class="brick-field">
+                <label class="brick-label" for="mc-attachments">Attachments (optional)</label>
+                <input type="file" id="mc-attachments" class="brick-input" multiple>
+              </div>
+            </section>
+          </div>
+
+          <!-- Right Column: Invite Employees & Meeting Options -->
+          <div>
+            <section class="brick-card">
+              <span class="card-eyebrow">03 / INVITE EMPLOYEES</span>
+              <p class="muted-hint" style="margin-top:-6px;margin-bottom:10px;">
+                You (<strong id="mc-organizer-name">Organizer</strong>) are added automatically as <strong>ORGANIZER</strong>.
+                Mentioning employees above will notify them without auto-inviting unless selected here.
+              </p>
+              <div id="mc-attendee-selector"></div>
+            </section>
+
+            <section class="brick-card mint-tint">
+              <span class="card-eyebrow">04 / MEETING OPTIONS</span>
+
+              <label class="option-toggle-row">
+                <div>
+                  <strong>Require attendee response</strong>
+                  <small>Invitees receive a Needs Action card to accept or reject.</small>
+                </div>
+                <input type="checkbox" id="opt-require-response" checked>
+              </label>
+
+              <label class="option-toggle-row">
+                <div>
+                  <strong>Allow public comments</strong>
+                  <small>All meeting participants can see and reply.</small>
+                </div>
+                <input type="checkbox" id="opt-public-comments" checked>
+              </label>
+
+              <label class="option-toggle-row">
+                <div>
+                  <strong>Allow private comments</strong>
+                  <small>Participants can send private comments to selected recipients.</small>
+                </div>
+                <input type="checkbox" id="opt-private-comments" checked>
+              </label>
+
+              <label class="option-toggle-row">
+                <div>
+                  <strong>Personal calendar event (no required attendees)</strong>
+                  <small>Keep this event private on your calendar.</small>
+                </div>
+                <input type="checkbox" id="opt-personal">
+              </label>
+
+              <div class="brick-field" style="margin-top:14px;">
+                <label class="brick-label" for="opt-reminder">Reminder</label>
+                <select id="opt-reminder" class="brick-select">
+                  <option value="0">No reminder</option>
+                  <option value="5">5 minutes before</option>
+                  <option value="15" selected>15 minutes before</option>
+                  <option value="30">30 minutes before</option>
+                  <option value="60">1 hour before</option>
+                </select>
+              </div>
+
+              <div style="display:flex;justify-content:flex-end;gap:10px;margin-top:18px;">
+                <a class="btn-brick-ghost" href="/pages/calendar/calendar-page/calendar.html">Cancel</a>
+                <button type="submit" class="btn-brick-lime" id="mc-submit-btn">Create meeting &rarr;</button>
+              </div>
+            </section>
+          </div>
+        </form>
+      </main>
+    </div>
+  </div>
+
+  <script src="/fragments/company-data/company-data.js?v=2"></script>
+  <script src="/shared/js/api.js?v=2"></script>
+  <script src="/shared/js/auth.js?v=2"></script>
+  <script src="/fragments/sidebar/sidebar.js?v=17"></script>
+  <script src="/fragments/navbar/navbar.js?v=17"></script>
+  <script src="/pages/calendar/meetings/services/meeting-api.js?v=1"></script>
+  <script src="/pages/calendar/meetings/components/employee-mention.js?v=1"></script>
+  <script src="/pages/calendar/meetings/components/attendee-selector.js?v=1"></script>
+  <script src="/pages/calendar/meetings/meeting-create.js?v=1"></script>
+</body>
+</html>

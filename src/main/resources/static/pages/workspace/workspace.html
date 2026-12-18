@@ -1,0 +1,603 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Workspace Overview — Brick</title>
+  <meta name="description" content="BRICK Workspace Overview — central organizational dashboard for employees, departments, teams, distribution, health checks, and activity.">
+  <link rel="icon" type="image/png" href="/assets/bric-icon.png" data-company="icon">
+  <script>
+    (function () {
+      var t = localStorage.getItem('brick-theme') || 'light';
+      document.documentElement.dataset.theme = t;
+      if (localStorage.getItem('brick-sidebar-collapsed') === 'true') {
+        document.documentElement.classList.add('sidebar-collapsed');
+      }
+    })();
+  </script>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Inter+Tight:wght@400;500;600;700;800;900&family=Montserrat:wght@400;500;600;700;800;900&display=swap">
+  <link rel="stylesheet" href="/fragments/fonts/fonts.css?v=12">
+  <link rel="stylesheet" href="/fragments/theme/theme.css?v=15">
+  <link rel="stylesheet" href="/fragments/theme/reset.css">
+  <link rel="stylesheet" href="/fragments/sidebar/sidebar.css?v=17">
+  <link rel="stylesheet" href="/fragments/navbar/navbar.css?v=17">
+  <link rel="stylesheet" href="/shared/css/org-management.css?v=8">
+  <link rel="stylesheet" href="/pages/workspace/workspace.css?v=5">
+</head>
+<body class="dashboard-body workspace-body org-page-body">
+  <div class="org-master-wrapper ws-master-wrapper">
+    <div id="sidebar-mount" class="sidebar-mount-area"></div>
+
+    <div class="org-main-area ws-main-area">
+      <div id="navbar-mount" class="navbar-mount-area"></div>
+
+      <!-- Workspace Sub-navigation Strip -->
+      <nav class="ws-workspace-subnav" aria-label="Workspace sections">
+        <a href="/pages/workspace/workspace.html" class="ws-subnav-tab ws-subnav-tab--active" id="ws-tab-hub">Workspace Overview</a>
+        <a href="/workspace/organization" class="ws-subnav-tab" id="ws-tab-organization">Organization Data</a>
+        <a href="/pages/workspace/employees/employees.html" class="ws-subnav-tab" id="ws-tab-employees">Employees</a>
+        <a href="/workspace/departments" class="ws-subnav-tab" id="ws-tab-departments">Departments</a>
+        <a href="/workspace/teams" class="ws-subnav-tab" id="ws-tab-teams">Teams</a>
+        <a href="/pages/workspace/roles-permissions/roles-permissions.html" class="ws-subnav-tab" id="ws-tab-roles">Roles &amp; Permissions</a>
+        <a href="/pages/workspace/employees/employees.html#structure" class="ws-subnav-tab" id="ws-tab-structure-nav">Team Structure</a>
+        <a href="/pages/workspace/employees/tabs/employee-invitations/invitations.html" class="ws-subnav-tab" id="ws-tab-invitations">Employee Onboarding</a>
+      </nav>
+
+      <main class="ws-overview-content">
+        <!-- Archived / Suspended Banner -->
+        <div id="ws-org-status-banner" class="org-error-banner org-hidden"></div>
+        <div id="ws-error-banner" class="org-error-banner org-hidden">
+          <span id="ws-error-msg">Unable to load workspace overview.</span>
+          <button type="button" class="org-btn-secondary org-btn-sm" id="ws-btn-retry">Retry</button>
+        </div>
+
+        <!-- 1. Page Heading & Controls -->
+        <header class="ws-header-row">
+          <div>
+            <div class="org-breadcrumb">
+              <span>WORKSPACE / OVERVIEW</span>
+              <span class="org-meta-badge" id="ws-role-scope-badge">Loading…</span>
+            </div>
+            <h1 class="org-title">Workspace Overview<span class="org-title-dot">.</span></h1>
+            <p class="org-subtitle">Your organization's structure, active workforce, and operational checks at a glance.</p>
+          </div>
+
+          <div class="ws-controls-bar">
+            <select id="ws-org-select" class="org-select ws-control-select" aria-label="Organization selector" style="display: none;"></select>
+
+            <select id="ws-date-range" class="org-select ws-control-select" aria-label="Activity and project date range">
+              <option value="7d">Last 7 days</option>
+              <option value="30d" selected>Last 30 days</option>
+              <option value="90d">Last 90 days</option>
+              <option value="all">All time</option>
+              <option value="custom">Custom range</option>
+            </select>
+
+            <div class="ws-custom-dates org-hidden" id="ws-custom-dates">
+              <input type="date" id="ws-from-date" class="org-input ws-date-input" aria-label="From date">
+              <input type="date" id="ws-to-date" class="org-input ws-date-input" aria-label="To date">
+              <button type="button" id="ws-apply-dates" class="org-btn-secondary org-btn-sm">Apply</button>
+            </div>
+
+            <button type="button" id="ws-btn-refresh" class="org-btn-secondary" title="Reload overview data">Refresh</button>
+
+            <div class="ws-quick-create-wrap" id="ws-quick-create-wrap" style="display: none;">
+              <button type="button" id="ws-btn-quick-create" class="org-btn-primary">+ Create &#9662;</button>
+              <div class="ws-quick-create-menu" id="ws-quick-create-menu">
+                <button type="button" class="ws-qc-item" data-action="invite" id="ws-qc-invite">Invite Employee</button>
+                <button type="button" class="ws-qc-item" data-action="dept" id="ws-qc-dept">Create Department</button>
+                <button type="button" class="ws-qc-item" data-action="team" id="ws-qc-team">Create Team</button>
+                <button type="button" class="ws-qc-item" data-action="assign" id="ws-qc-assign">Assign Employee to Department</button>
+                <a href="/pages/workspace/employees/employees.html" class="ws-qc-item" id="ws-qc-transfer">Transfer Employee &rarr;</a>
+                <a href="/pages/projects/project-tabs/create-project/create-project.html" class="ws-qc-item" id="ws-qc-project">Create Project &rarr;</a>
+              </div>
+            </div>
+          </div>
+        </header>
+
+        <!-- Search Filter Toolbar -->
+        <section class="org-toolbar ws-search-toolbar" aria-label="Search Workspace Overview">
+          <div class="org-search-wrap">
+            <svg class="org-search-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+            <input type="search" id="ws-overview-search" class="org-input" placeholder="Filter departments, teams, unassigned employees, and structure...">
+          </div>
+        </section>
+
+        <!-- First-Time Empty Organization Setup Guide -->
+        <section class="ws-onboarding-card org-hidden" id="ws-empty-onboarding" aria-label="Workspace Setup Guide">
+          <div class="ws-onboarding-head">
+            <div>
+              <span class="org-meta-badge org-meta-badge--active">GETTING STARTED</span>
+              <h2 class="ws-onboarding-title">Set up your Brick organization</h2>
+              <p class="ws-onboarding-sub">Start inviting employees or creating your organizational departments in any order.</p>
+            </div>
+          </div>
+          <div class="ws-onboarding-steps">
+            <button type="button" class="ws-setup-step" data-setup="invite"><strong>1. Invite Employees</strong><span>Send email invitations</span></button>
+            <button type="button" class="ws-setup-step" data-setup="dept"><strong>2. Create Departments</strong><span>Engineering, Design, Growth…</span></button>
+            <button type="button" class="ws-setup-step" data-setup="team"><strong>3. Create Teams</strong><span>Select department &amp; Team Lead</span></button>
+            <a href="/pages/projects/project-tabs/create-project/create-project.html" class="ws-setup-step"><strong>4. Create Projects</strong><span>Connect teams to deliverables</span></a>
+          </div>
+        </section>
+
+        <!-- 2. Organization Summary Cards (Primary 4 + Secondary 2) -->
+        <section aria-label="Organization Summary">
+          <div class="ws-kpi-grid" id="ws-primary-kpi-grid"></div>
+          <div class="ws-secondary-grid" id="ws-secondary-kpi-grid"></div>
+        </section>
+
+        <!-- 2b. Team & Department Leadership -->
+        <section class="ws-panel" id="ws-section-leadership" aria-label="Team and Department Leadership" style="display: none;">
+          <div class="ws-panel-head">
+            <div>
+              <h2 class="ws-panel-title">Team &amp; Department Leadership</h2>
+              <p class="ws-panel-sub">Your Team Lead and Department Head — reach out directly or schedule a calendar meeting.</p>
+            </div>
+          </div>
+          <div class="ws-leadership-grid" id="ws-leadership-cards"></div>
+        </section>
+
+        <!-- Main Operational Split: Departments & Teams (Left) + Needs Attention (Right) -->
+        <div class="ws-main-grid">
+          <div class="ws-main-col">
+
+            <!-- 3. Department Overview -->
+            <section class="ws-panel" id="ws-section-departments" aria-label="Department Overview">
+              <div class="ws-panel-head">
+                <div>
+                  <h2 class="ws-panel-title">Department Overview</h2>
+                  <p class="ws-panel-sub">Head assignments, teams, distinct employees, and active projects.</p>
+                </div>
+                <div class="ws-panel-actions">
+                  <div class="org-view-toggle" role="group" aria-label="Department overview view mode">
+                    <button type="button" class="org-view-btn active" id="ws-dept-btn-cards" data-view="cards">Cards</button>
+                    <button type="button" class="org-view-btn" id="ws-dept-btn-table" data-view="table">Table</button>
+                  </div>
+                  <select id="ws-dept-filter-select" class="org-select ws-mini-select" aria-label="Filter departments">
+                    <option value="ALL">All Departments</option>
+                    <option value="ACTIVE">Active Departments</option>
+                    <option value="ARCHIVED">Archived Departments</option>
+                    <option value="NO_HEAD">Without Department Head</option>
+                    <option value="NO_TEAMS">Without Teams</option>
+                    <option value="NO_EMPLOYEES">Without Employees</option>
+                  </select>
+                  <button type="button" id="ws-dept-create-btn" class="org-btn-secondary org-btn-sm" style="display: none;">+ Department</button>
+                  <a href="/workspace/departments" class="ws-view-all-link">View all &rarr;</a>
+                </div>
+              </div>
+              <div class="org-cards-grid" id="ws-dept-cards"></div>
+              <div class="org-dir-table-wrap" id="ws-dept-table-wrap" style="display: none;">
+                <div class="org-dir-table-scroll">
+                  <table class="org-dir-table">
+                    <thead>
+                      <tr>
+                        <th>Department</th>
+                        <th>Head</th>
+                        <th>Teams</th>
+                        <th>Employees</th>
+                        <th>Status</th>
+                        <th>Actions</th>
+                      </tr>
+                    </thead>
+                    <tbody id="ws-dept-tbody">
+                      <tr><td colspan="6"><div class="ws-empty-inline">Loading departments…</div></td></tr>
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+              <div class="org-pagination-bar" id="ws-dept-pagination-bar" style="display: none;">
+                <div class="org-pagination-info" id="ws-dept-pagination-info"></div>
+                <div class="org-pagination-controls" id="ws-dept-pagination-controls"></div>
+              </div>
+            </section>
+
+            <!-- 4. Team Overview -->
+            <section class="ws-panel" id="ws-section-teams" aria-label="Team Overview">
+              <div class="ws-panel-head">
+                <div>
+                  <h2 class="ws-panel-title">Team Overview</h2>
+                  <p class="ws-panel-sub">Department alignment, active Team Leads, members, and projects.</p>
+                </div>
+                <div class="ws-panel-actions">
+                  <div class="org-view-toggle" role="group" aria-label="Team overview view mode">
+                    <button type="button" class="org-view-btn active" id="ws-team-btn-cards" data-view="cards">Cards</button>
+                    <button type="button" class="org-view-btn" id="ws-team-btn-table" data-view="table">Table</button>
+                  </div>
+                  <select id="ws-team-dept-filter" class="org-select ws-mini-select" aria-label="Filter teams by department">
+                    <option value="ALL">All Departments</option>
+                  </select>
+                  <select id="ws-team-filter-select" class="org-select ws-mini-select" aria-label="Filter teams by condition">
+                    <option value="ALL">All Teams</option>
+                    <option value="ACTIVE">Active Teams</option>
+                    <option value="ARCHIVED">Archived Teams</option>
+                    <option value="NO_LEAD">Without Team Lead</option>
+                    <option value="NO_MEMBERS">Without Members</option>
+                    <option value="NO_PROJECTS">Without Projects</option>
+                  </select>
+                  <button type="button" id="ws-team-create-btn" class="org-btn-secondary org-btn-sm" style="display: none;">+ Team</button>
+                  <a href="/workspace/teams" class="ws-view-all-link">View all &rarr;</a>
+                </div>
+              </div>
+              <div class="org-cards-grid" id="ws-team-cards"></div>
+              <div class="org-dir-table-wrap" id="ws-team-table-wrap" style="display: none;">
+                <div class="org-dir-table-scroll">
+                  <table class="org-dir-table">
+                    <thead>
+                      <tr>
+                        <th>Team</th>
+                        <th>Department</th>
+                        <th>Team Lead</th>
+                        <th>Members</th>
+                        <th>Status</th>
+                        <th>Actions</th>
+                      </tr>
+                    </thead>
+                    <tbody id="ws-team-tbody">
+                      <tr><td colspan="6"><div class="ws-empty-inline">Loading teams…</div></td></tr>
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+              <div class="org-pagination-bar" id="ws-team-pagination-bar" style="display: none;">
+                <div class="org-pagination-info" id="ws-team-pagination-info"></div>
+                <div class="org-pagination-controls" id="ws-team-pagination-controls"></div>
+              </div>
+            </section>
+
+          </div>
+
+          <!-- 7. Needs Attention Rail -->
+          <aside class="ws-attention-col" id="ws-section-attention" aria-label="Needs Attention">
+            <div class="ws-panel ws-attention-panel">
+              <div class="ws-panel-head">
+                <div>
+                  <h2 class="ws-panel-title">Needs Attention</h2>
+                  <p class="ws-panel-sub">Live organizational checks</p>
+                </div>
+                <span class="org-meta-badge" id="ws-attention-count">Checking…</span>
+              </div>
+              <div class="ws-attention-list" id="ws-attention-list">
+                <div class="ws-empty-inline">Running live workspace checks…</div>
+              </div>
+            </div>
+          </aside>
+        </div>
+
+        <!-- 5. Employee Distribution -->
+        <section class="ws-panel" id="ws-section-distribution" aria-label="Employee Distribution">
+          <div class="ws-panel-head">
+            <div>
+              <h2 class="ws-panel-title">Employee Distribution</h2>
+              <p class="ws-panel-sub">Workforce share across primary departments and multi-team allocation.</p>
+            </div>
+          </div>
+
+          <div class="ws-dist-grid">
+            <div class="ws-dist-box">
+              <h3 class="ws-dist-title">Employees by Department</h3>
+              <p class="ws-dist-note" id="ws-dist-dept-note">Loading department breakdown…</p>
+              <div class="ws-bars-list" id="ws-dist-departments"></div>
+            </div>
+
+            <div class="ws-dist-box">
+              <h3 class="ws-dist-title">Employees by Team</h3>
+              <p class="ws-dist-note" id="ws-dist-team-note">Loading team memberships…</p>
+              <div class="ws-team-dist-list" id="ws-dist-teams"></div>
+            </div>
+          </div>
+
+          <div class="ws-unassigned-box" id="ws-unassigned-block" style="display: none;">
+            <div class="ws-unassigned-head">
+              <div>
+                <h3 class="ws-dist-title">Unassigned Active Employees <span class="org-meta-badge org-meta-badge--warn" id="ws-unassigned-badge">0</span></h3>
+                <p class="ws-dist-note">Employees active in the workspace without a primary department assignment.</p>
+              </div>
+              <a href="/pages/workspace/employees/employees.html" class="ws-view-all-link">Open Employees &rarr;</a>
+            </div>
+            <div class="ws-unassigned-list" id="ws-unassigned-list"></div>
+          </div>
+        </section>
+
+        <!-- 6. Organizational Hierarchy -->
+        <section class="ws-panel" id="ws-section-hierarchy" aria-label="Organizational Hierarchy">
+          <div class="ws-panel-head">
+            <div>
+              <h2 class="ws-panel-title">Organizational Hierarchy</h2>
+              <p class="ws-panel-sub" id="ws-hierarchy-meta">Organization &rarr; Departments &rarr; Teams &rarr; Members</p>
+            </div>
+            <div class="ws-panel-actions">
+              <input type="search" id="ws-hierarchy-search" class="org-input ws-mini-search" placeholder="Search tree…">
+              <button type="button" id="ws-btn-expand-all" class="org-btn-secondary org-btn-sm">Expand All</button>
+              <button type="button" id="ws-btn-collapse-all" class="org-btn-secondary org-btn-sm">Collapse All</button>
+            </div>
+          </div>
+          <div class="ws-hierarchy-wrap" id="ws-hierarchy-tree">
+            <div class="ws-empty-inline">Loading organizational hierarchy…</div>
+          </div>
+        </section>
+
+        <!-- 8. Recent Workspace Activity -->
+        <section class="ws-panel" id="ws-section-activity" aria-label="Recent Workspace Activity">
+          <div class="ws-panel-head">
+            <div>
+              <h2 class="ws-panel-title">Recent Workspace Activity</h2>
+              <p class="ws-panel-sub">Organizational audit trail for memberships, departments, teams, and leadership changes.</p>
+            </div>
+            <div class="ws-panel-actions">
+              <select id="ws-act-filter-type" class="org-select ws-mini-select"><option value="ALL">All Events</option></select>
+              <select id="ws-act-filter-dept" class="org-select ws-mini-select"><option value="">All Departments</option></select>
+              <select id="ws-act-filter-team" class="org-select ws-mini-select"><option value="">All Teams</option></select>
+              <select id="ws-act-filter-emp" class="org-select ws-mini-select"><option value="">All Employees</option></select>
+              <button type="button" id="ws-act-view-all-btn" class="org-btn-secondary org-btn-sm">View All Activity</button>
+            </div>
+          </div>
+
+          <div class="ws-activity-list" id="ws-activity-list">
+            <div class="ws-empty-inline">Loading workspace activity…</div>
+          </div>
+
+          <div class="org-pagination-bar" id="ws-activity-pager" style="display: none; margin-top: 0.75rem;">
+            <div class="org-pagination-info" id="ws-activity-page-info"></div>
+            <div class="org-pagination-controls">
+              <button type="button" class="org-page-btn" id="ws-act-prev">Prev</button>
+              <button type="button" class="org-page-btn" id="ws-act-next">Next</button>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <!-- MODAL 1: Assign Employee to Department -->
+  <div class="org-modal-backdrop" id="ws-assign-dept-modal" role="dialog" aria-modal="true" aria-labelledby="ws-assign-title">
+    <div class="org-modal-card org-modal-card--sm">
+      <div class="org-modal-header">
+        <div>
+          <div class="org-modal-eyebrow">WORKFORCE ASSIGNMENT</div>
+          <h2 class="org-modal-title" id="ws-assign-title">assign department.</h2>
+          <p class="org-modal-sub">Assign an active employee to their primary organizational department.</p>
+        </div>
+        <button type="button" class="org-modal-close" id="ws-btn-close-assign" aria-label="Close">&times;</button>
+      </div>
+      <form id="ws-assign-form" class="org-modal-form" novalidate>
+        <div class="org-modal-body">
+          <div class="org-field">
+            <label class="org-label" for="ws-assign-emp">Employee <span class="org-req">*</span></label>
+            <select id="ws-assign-emp" class="org-select" required></select>
+          </div>
+          <div class="org-field">
+            <label class="org-label" for="ws-assign-dept">Primary Department <span class="org-req">*</span></label>
+            <select id="ws-assign-dept" class="org-select" required></select>
+          </div>
+          <div class="org-field">
+            <label class="org-label" for="ws-assign-role">Department Role</label>
+            <input type="text" id="ws-assign-role" class="org-input" value="Member" placeholder="e.g. Member, Tech Lead, Analyst">
+          </div>
+          <div id="ws-assign-error" class="org-error-banner org-hidden"></div>
+        </div>
+        <div class="org-modal-footer">
+          <div class="org-modal-footer-actions">
+            <button type="button" class="org-btn-secondary" id="ws-btn-cancel-assign">Cancel</button>
+            <button type="submit" class="org-btn-primary">Save Assignment</button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL 2: Quick Invite Employee -->
+  <div class="org-modal-backdrop" id="ws-invite-emp-modal" role="dialog" aria-modal="true" aria-labelledby="ws-inv-title-hdr">
+    <div class="org-modal-card org-modal-card--sm">
+      <div class="org-modal-header">
+        <div>
+          <div class="org-modal-eyebrow">BRICK / EMPLOYEES</div>
+          <h2 class="org-modal-title" id="ws-inv-title-hdr">invite employee.</h2>
+          <p class="org-modal-sub">Send a registration invitation and assign role or department.</p>
+        </div>
+        <button type="button" class="org-modal-close" id="ws-btn-close-invite" aria-label="Close">&times;</button>
+      </div>
+      <form id="ws-invite-form" class="org-modal-form" novalidate>
+        <div class="org-modal-body">
+          <div class="org-field">
+            <label class="org-label" for="ws-inv-email">Employee Email <span class="org-req">*</span></label>
+            <input type="email" id="ws-inv-email" class="org-input" placeholder="colleague@company.com" required>
+          </div>
+          <div class="org-form-grid-2">
+            <div class="org-field">
+              <label class="org-label" for="ws-inv-first">First Name</label>
+              <input type="text" id="ws-inv-first" class="org-input">
+            </div>
+            <div class="org-field">
+              <label class="org-label" for="ws-inv-last">Last Name</label>
+              <input type="text" id="ws-inv-last" class="org-input">
+            </div>
+          </div>
+          <div class="org-form-grid-2">
+            <div class="org-field">
+              <label class="org-label" for="ws-inv-title">Job Title</label>
+              <input type="text" id="ws-inv-title" class="org-input" placeholder="Software Engineer">
+            </div>
+            <div class="org-field">
+              <label class="org-label" for="ws-inv-role">Organization Role</label>
+              <select id="ws-inv-role" class="org-select">
+                <option value="MEMBER" selected>Member</option>
+                <option value="MANAGER">Manager</option>
+                <option value="ADMIN">Admin</option>
+              </select>
+            </div>
+          </div>
+          <div class="org-field">
+            <label class="org-label" for="ws-inv-dept">Primary Department (Optional)</label>
+            <select id="ws-inv-dept" class="org-select"></select>
+          </div>
+          <div id="ws-invite-error" class="org-error-banner org-hidden"></div>
+        </div>
+        <div class="org-modal-footer">
+          <div class="org-modal-footer-actions">
+            <button type="button" class="org-btn-secondary" id="ws-btn-cancel-invite">Cancel</button>
+            <button type="submit" class="org-btn-primary">Send Invitation</button>
+          </div>
+        </div>
+      </form>
+      <div id="ws-invite-result-box" class="org-modal-body" style="display: none;">
+        <p style="font-size: 0.875rem; font-weight: 700; margin-bottom: 0.75rem;">Invitation created. Share this registration link:</p>
+        <div style="display: flex; gap: 0.5rem; margin-bottom: 1rem;">
+          <input type="text" id="ws-invite-url" class="org-input org-input-readonly" readonly>
+          <button type="button" id="ws-btn-copy-invite-url" class="org-btn-secondary">Copy</button>
+        </div>
+        <button type="button" id="ws-btn-done-invite" class="org-btn-primary">Done</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL 3: Quick Create Department -->
+  <div class="org-modal-backdrop" id="ws-create-dept-modal" role="dialog" aria-modal="true" aria-labelledby="ws-cdept-title">
+    <div class="org-modal-card org-modal-card--sm">
+      <div class="org-modal-header">
+        <div>
+          <div class="org-modal-eyebrow">BRICK / DEPARTMENTS</div>
+          <h2 class="org-modal-title" id="ws-cdept-title">create department.</h2>
+        </div>
+        <button type="button" class="org-modal-close" id="ws-btn-close-cdept" aria-label="Close">&times;</button>
+      </div>
+      <form id="ws-cdept-form" class="org-modal-form" novalidate>
+        <div class="org-modal-body">
+          <div class="org-field">
+            <label class="org-label" for="ws-cdept-name">Department Name <span class="org-req">*</span></label>
+            <input type="text" id="ws-cdept-name" class="org-input" placeholder="e.g. Engineering" required>
+          </div>
+          <div class="org-field">
+            <label class="org-label" for="ws-cdept-desc">Description <span class="org-req">*</span></label>
+            <textarea id="ws-cdept-desc" class="org-textarea" placeholder="Core responsibilities and charter..." required></textarea>
+          </div>
+          <div class="org-form-grid-2">
+            <div class="org-field">
+              <label class="org-label" for="ws-cdept-category">Category</label>
+              <select id="ws-cdept-category" class="org-select"></select>
+            </div>
+            <div class="org-field">
+              <label class="org-label" for="ws-cdept-visibility">Visibility</label>
+              <select id="ws-cdept-visibility" class="org-select">
+                <option value="ORGANIZATION_WIDE" selected>Organization-wide</option>
+                <option value="RESTRICTED">Restricted</option>
+              </select>
+            </div>
+          </div>
+          <div class="org-field">
+            <label class="org-label" for="ws-cdept-head">Department Head (Optional)</label>
+            <select id="ws-cdept-head" class="org-select"></select>
+          </div>
+          <div id="ws-cdept-error" class="org-error-banner org-hidden"></div>
+        </div>
+        <div class="org-modal-footer">
+          <div class="org-modal-footer-actions">
+            <button type="button" class="org-btn-secondary" id="ws-btn-cancel-cdept">Cancel</button>
+            <button type="submit" class="org-btn-primary">Create Department</button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL 4: Quick Create Team -->
+  <div class="org-modal-backdrop" id="ws-create-team-modal" role="dialog" aria-modal="true" aria-labelledby="ws-cteam-title">
+    <div class="org-modal-card org-modal-card--sm">
+      <div class="org-modal-header">
+        <div>
+          <div class="org-modal-eyebrow">BRICK / TEAMS</div>
+          <h2 class="org-modal-title" id="ws-cteam-title">create team.</h2>
+        </div>
+        <button type="button" class="org-modal-close" id="ws-btn-close-cteam" aria-label="Close">&times;</button>
+      </div>
+      <form id="ws-cteam-form" class="org-modal-form" novalidate>
+        <div class="org-modal-body">
+          <div class="org-field">
+            <label class="org-label" for="ws-cteam-dept">Department <span class="org-req">*</span></label>
+            <select id="ws-cteam-dept" class="org-select" required></select>
+          </div>
+          <div class="org-field">
+            <label class="org-label" for="ws-cteam-name">Team Name <span class="org-req">*</span></label>
+            <input type="text" id="ws-cteam-name" class="org-input" placeholder="e.g. Frontend Team" required>
+          </div>
+          <div class="org-field">
+            <label class="org-label" for="ws-cteam-desc">Description <span class="org-req">*</span></label>
+            <textarea id="ws-cteam-desc" class="org-textarea" placeholder="Team ownership and goals..." required></textarea>
+          </div>
+          <div class="org-form-grid-2">
+            <div class="org-field">
+              <label class="org-label" for="ws-cteam-category">Category</label>
+              <select id="ws-cteam-category" class="org-select">
+                <option value="Development" selected>Development</option>
+                <option value="Design">Design</option>
+                <option value="Product">Product</option>
+                <option value="Operations">Operations</option>
+                <option value="Growth">Growth</option>
+              </select>
+            </div>
+            <div class="org-field">
+              <label class="org-label" for="ws-cteam-visibility">Visibility</label>
+              <select id="ws-cteam-visibility" class="org-select">
+                <option value="ORGANIZATION_WIDE" selected>Organization-wide</option>
+                <option value="RESTRICTED">Restricted</option>
+              </select>
+            </div>
+          </div>
+          <div class="org-field">
+            <label class="org-label" for="ws-cteam-lead">Team Lead <span class="org-req">*</span></label>
+            <select id="ws-cteam-lead" class="org-select" required></select>
+            <div id="ws-cteam-lead-hint" class="org-error-banner org-hidden" style="margin-top: 0.5rem;"></div>
+          </div>
+          <div id="ws-cteam-error" class="org-error-banner org-hidden"></div>
+        </div>
+        <div class="org-modal-footer">
+          <div class="org-modal-footer-actions">
+            <button type="button" class="org-btn-secondary" id="ws-btn-cancel-cteam">Cancel</button>
+            <button type="submit" class="org-btn-primary" id="ws-cteam-submit">Create Team</button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL 5: Department Required Before Creating Team -->
+  <div class="org-modal-backdrop" id="ws-no-dept-prompt-modal" role="dialog" aria-modal="true">
+    <div class="org-modal-card org-modal-card--sm">
+      <div class="org-modal-header">
+        <div>
+          <div class="org-modal-eyebrow">PREREQUISITE</div>
+          <h2 class="org-modal-title">department required.</h2>
+        </div>
+        <button type="button" class="org-modal-close" id="ws-btn-close-nodept" aria-label="Close">&times;</button>
+      </div>
+      <div class="org-modal-body">
+        <p style="font-size: 0.875rem; line-height: 1.5; color: var(--dash-text-body);">
+          A team must belong to an active department. Create your first department now, and you will return right back to creating the team.
+        </p>
+      </div>
+      <div class="org-modal-footer">
+        <div class="org-modal-footer-actions">
+          <button type="button" class="org-btn-secondary" id="ws-btn-cancel-nodept">Cancel</button>
+          <button type="button" class="org-btn-primary" id="ws-btn-prompt-create-dept">Create Department</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="/fragments/company-data/company-data.js?v=2"></script>
+  <script src="/shared/js/api.js?v=2"></script>
+  <script src="/shared/js/auth.js?v=3"></script>
+  <script src="/fragments/sidebar/sidebar.js?v=17"></script>
+  <script src="/fragments/navbar/navbar.js?v=17"></script>
+  <script src="/shared/js/org-management.js?v=7"></script>
+  <script src="/pages/workspace/components/summary-cards.js?v=1"></script>
+  <script src="/pages/workspace/components/department-overview.js?v=2"></script>
+  <script src="/pages/workspace/components/team-overview.js?v=2"></script>
+  <script src="/pages/workspace/components/employee-distribution.js?v=1"></script>
+  <script src="/pages/workspace/components/organization-hierarchy.js?v=2"></script>
+  <script src="/pages/workspace/components/attention-items.js?v=1"></script>
+  <script src="/pages/workspace/components/workspace-activity.js?v=1"></script>
+  <script src="/pages/workspace/components/quick-modals.js?v=2"></script>
+  <script src="/pages/workspace/components/workspace-scope-filter.js?v=5"></script>
+  <script src="/pages/workspace/workspace.js?v=3"></script>
+</body>
+</html>

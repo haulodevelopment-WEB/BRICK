@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>brick — needs action.</title>
+  <link rel="icon" type="image/png" href="/assets/bric-icon.png">
+  <script>
+    (function () {
+      var t = localStorage.getItem('brick-theme') || 'light';
+      document.documentElement.dataset.theme = t;
+      if (localStorage.getItem('brick-sidebar-collapsed') === 'true') {
+        document.documentElement.classList.add('sidebar-collapsed');
+      }
+    })();
+  </script>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap">
+  <link rel="stylesheet" href="/fragments/fonts/fonts.css?v=12">
+  <link rel="stylesheet" href="/fragments/theme/theme.css?v=16">
+  <link rel="stylesheet" href="/fragments/theme/reset.css">
+  <link rel="stylesheet" href="/fragments/sidebar/sidebar.css?v=16">
+  <link rel="stylesheet" href="/fragments/navbar/navbar.css?v=16">
+  <link rel="stylesheet" href="needs-action.css?v=1">
+</head>
+<body class="dashboard-body na-body">
+  <div class="dash-master-wrapper">
+    <div id="sidebar-mount" class="sidebar-mount-area"></div>
+    <div class="dash-main-area na-main">
+      <div id="navbar-mount" class="navbar-mount-area"></div>
+
+      <main class="na-canvas">
+        <header class="na-header">
+          <div>
+            <nav class="na-breadcrumb">
+              <a href="/pages/inbox/inbox.html">INBOX</a>
+              <span>/</span>
+              <span>NEEDS ACTION</span>
+            </nav>
+            <h1 class="na-title">needs action.</h1>
+            <p class="na-subtitle">Pending approvals, reviews, and decisions waiting on you.</p>
+          </div>
+          <a href="/pages/inbox/inbox.html" class="na-back-btn">&larr; Back to Inbox</a>
+        </header>
+
+        <section class="na-filters-bar">
+          <input type="search" id="na-search" class="na-input" placeholder="Search actions by title, requester, or description...">
+          <select id="na-status" class="na-select">
+            <option value="PENDING">Pending Only</option>
+            <option value="ALL">All Statuses</option>
+            <option value="APPROVED">Approved</option>
+            <option value="REJECTED">Rejected</option>
+            <option value="CHANGES_REQUESTED">Changes Requested</option>
+          </select>
+          <select id="na-type" class="na-select">
+            <option value="ALL">All Types</option>
+            <option value="APPROVAL">Approval</option>
+            <option value="REVIEW">Review</option>
+            <option value="DECISION">Decision</option>
+            <option value="REQUEST">Request</option>
+          </select>
+          <select id="na-sort" class="na-select">
+            <option value="due">Sort: Due Soonest</option>
+            <option value="newest">Sort: Newest</option>
+            <option value="oldest">Sort: Oldest</option>
+          </select>
+        </section>
+
+        <div class="na-workspace">
+          <div class="na-list-panel" id="na-list-container"></div>
+          <aside class="na-detail-panel" id="na-detail-panel">
+            <div class="na-empty">Select an action item to review details, history, and take a decision.</div>
+          </aside>
+        </div>
+
+        <div class="na-pagination" id="na-pagination" style="display:none;">
+          <button type="button" id="na-prev-btn" class="na-page-btn">Previous</button>
+          <span id="na-page-info" class="na-page-info">Page 1</span>
+          <button type="button" id="na-next-btn" class="na-page-btn">Next</button>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <script src="/fragments/company-data/company-data.js?v=2"></script>
+  <script src="/shared/js/api.js?v=2"></script>
+  <script src="/shared/js/auth.js?v=3"></script>
+  <script src="/fragments/sidebar/sidebar.js?v=16"></script>
+  <script src="/fragments/navbar/navbar.js?v=17"></script>
+  <script src="/pages/inbox/services/inbox-api.js?v=1"></script>
+  <script src="needs-action.js?v=2"></script>
+</body>
+</html>

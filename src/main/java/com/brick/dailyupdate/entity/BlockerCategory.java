@@ -1,0 +1,12 @@
+package com.brick.dailyupdate.entity;
+
+public enum BlockerCategory {
+    TECHNICAL_ISSUE,
+    ACCESS_PERMISSION,
+    EMPLOYEE_DEPENDENCY,
+    WAITING_APPROVAL,
+    RESOURCE_SHORTAGE,
+    REQUIREMENT_CLARIFICATION,
+    EXTERNAL_DEPENDENCY,
+    OTHER
+}

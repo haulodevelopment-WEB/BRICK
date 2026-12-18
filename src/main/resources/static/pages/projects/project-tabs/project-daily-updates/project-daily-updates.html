@@ -1,0 +1,66 @@
+<div class="pdu-root">
+  <div class="pdu-header-strip">
+    <div>
+      <div class="du-eyebrow">05 / PROJECT DAILY UPDATES</div>
+      <h2 style="margin:0.15rem 0 0; font-size:1.35rem; font-weight:800;">Daily execution &amp; blocker register.</h2>
+    </div>
+    <button type="button" class="du-btn-submit" id="pdu-add-update-btn" style="display:none;" onclick="window.ProjectDailyUpdates.openAddModal()">
+      + Add daily update
+    </button>
+  </div>
+
+  <div class="pdu-kpi-grid">
+    <div class="pdu-kpi-card pdu-kpi-card--lime">
+      <span class="pdu-kpi-label">Submitted Today</span>
+      <span class="pdu-kpi-val" id="pdu-kpi-submitted">0 / 0</span>
+      <span class="pdu-kpi-sub" id="pdu-kpi-submitted-sub">0 late today</span>
+    </div>
+    <div class="pdu-kpi-card">
+      <span class="pdu-kpi-label">Awaiting Review</span>
+      <span class="pdu-kpi-val" id="pdu-kpi-awaiting">0</span>
+      <span class="pdu-kpi-sub" id="pdu-kpi-awaiting-sub">0 clarification requested</span>
+    </div>
+    <div class="pdu-kpi-card">
+      <span class="pdu-kpi-label">Open Blockers</span>
+      <span class="pdu-kpi-val" id="pdu-kpi-blockers">0</span>
+      <span class="pdu-kpi-sub" id="pdu-kpi-blockers-sub">0 critical escalated</span>
+    </div>
+    <div class="pdu-kpi-card">
+      <span class="pdu-kpi-label">Weighted Progress</span>
+      <span class="pdu-kpi-val" id="pdu-kpi-progress">0%</span>
+      <span class="pdu-kpi-sub" id="pdu-kpi-progress-sub">0 task(s) completed today</span>
+    </div>
+  </div>
+
+  <div class="pdu-layout">
+    <div class="pdu-main-col">
+      <div class="pdu-toolbar">
+        <div class="pdu-filter-tabs" id="pdu-filter-tabs"></div>
+        <div class="pdu-toolbar-right">
+          <div class="pdu-view-toggle" role="group" aria-label="View mode">
+            <button type="button" class="pdu-view-btn active" id="pdu-view-cards" data-view="cards" aria-pressed="true" onclick="window.ProjectDailyUpdates.setViewMode('cards')">Cards</button>
+            <button type="button" class="pdu-view-btn" id="pdu-view-table" data-view="table" aria-pressed="false" onclick="window.ProjectDailyUpdates.setViewMode('table')">Table</button>
+          </div>
+          <input type="date" class="du-input" id="pdu-date-filter" style="width:auto; padding:0.3rem 0.55rem;" onchange="window.ProjectDailyUpdates.setDate(this.value)">
+          <button type="button" class="du-btn-ghost" id="pdu-date-clear-btn" style="padding:0.3rem 0.55rem; display:none;" onclick="window.ProjectDailyUpdates.setDate('')">Clear</button>
+        </div>
+      </div>
+
+      <div id="pdu-feed-container"></div>
+    </div>
+
+    <aside class="pdu-delivery-panel">
+      <div style="display:flex; justify-content:space-between; align-items:center;">
+        <span style="font-size:0.6875rem; font-weight:800; letter-spacing:0.08em; color:#A1A1AA;">DEADLINE &amp; DELIVERY</span>
+        <span class="pdu-risk-pill pdu-risk-on_track" id="pdu-risk-pill">ON TRACK</span>
+      </div>
+      <div style="font-size:1.15rem; font-weight:800;" id="pdu-due-summary">No project deadline set</div>
+      <div class="pdu-delivery-row"><span>Tasks completed today</span><strong id="pdu-completed-today">0</strong></div>
+      <div class="pdu-delivery-row"><span>Tasks in progress</span><strong id="pdu-in-progress">0</strong></div>
+      <div class="pdu-delivery-row"><span>Open tasks remaining</span><strong id="pdu-open-remaining">0</strong></div>
+      <div class="pdu-delivery-row"><span>Overdue tasks</span><strong id="pdu-overdue-tasks">0</strong></div>
+      <div class="pdu-delivery-row"><span>Milestones completed</span><strong id="pdu-milestones-progress">0 / 0</strong></div>
+      <div class="pdu-delivery-row" style="border-bottom:none;"><span>Reporting cutoff</span><strong id="pdu-reporting-cutoff">17:30</strong></div>
+    </aside>
+  </div>
+</div>

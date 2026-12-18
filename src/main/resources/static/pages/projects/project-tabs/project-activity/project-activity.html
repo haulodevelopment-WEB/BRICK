@@ -1,0 +1,239 @@
+<!-- ==========================================================================
+     Brick — Project Activity Tab Fragment (project-activity.html)
+     Path: pages/projects/project-tabs/project-activity/project-activity.html
+     Renders inside the Activity tab (#pane-activity) of Project Details
+     ========================================================================== -->
+<div class="activity-workspace-split" id="activity-workspace-split">
+
+  <!-- MAIN COLUMN: PROJECT CHRONICLE & ACTIVITY JOURNAL -->
+  <main class="activity-journal-card" id="activity-journal-card" aria-label="Project Chronicle Activity Journal">
+
+    <div class="activity-journal-top">
+      <div class="activity-section-tag-row">
+        <span class="activity-section-tag">01 / PROJECT CHRONICLE</span>
+        <span class="activity-archived-badge" id="activity-archived-badge" style="display: none;">Archived · Read-only history</span>
+      </div>
+
+      <div class="activity-header-toolbar-row">
+        <div>
+          <h2 class="activity-main-heading">The activity journal.</h2>
+          <p class="activity-sub-caption">Search activity, filter events, and review the complete project history.</p>
+        </div>
+
+        <!-- Search, Advanced Filters & Export Controls -->
+        <div class="activity-toolbar-controls">
+          <div class="activity-search-box">
+            <svg class="search-svg-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="11" cy="11" r="8"></circle>
+              <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+            </svg>
+            <input type="text" class="activity-search-input" id="activity-search-input" placeholder="Search tasks, people, docs..." autocomplete="off">
+            <button type="button" class="activity-search-clear-btn" id="activity-search-clear-btn" title="Clear search" style="display: none;">×</button>
+          </div>
+
+          <div class="activity-popover-anchor">
+            <button type="button" class="btn-activity-filter-toggle" id="btn-activity-filter-toggle" title="Filter activity">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"></polygon>
+              </svg>
+              <span>Filters</span>
+              <span class="filter-active-badge" id="filter-active-badge" style="display: none;">0</span>
+            </button>
+
+            <div class="activity-filter-popover" id="activity-filter-popover" style="display: none;">
+              <div class="filter-pop-header">
+                <strong>Filter Activity</strong>
+                <button type="button" class="filter-pop-reset" id="btn-filter-pop-reset">Reset all</button>
+              </div>
+              <div class="filter-pop-grid">
+                <label class="filter-pop-field">
+                  <span>Date range</span>
+                  <select id="filter-date-range">
+                    <option value="ALL">All time</option>
+                    <option value="TODAY">Today</option>
+                    <option value="LAST_7_DAYS">Last 7 days</option>
+                    <option value="LAST_30_DAYS">Last 30 days</option>
+                    <option value="PREV_WEEK">Previous week</option>
+                    <option value="PREV_MONTH">Previous month</option>
+                    <option value="CUSTOM">Custom range</option>
+                  </select>
+                </label>
+
+                <label class="filter-pop-field">
+                  <span>Employee</span>
+                  <select id="filter-employee">
+                    <option value="">All project members</option>
+                  </select>
+                </label>
+
+                <label class="filter-pop-field">
+                  <span>Related item</span>
+                  <select id="filter-target-type">
+                    <option value="">All items</option>
+                    <option value="TASK">Tasks</option>
+                    <option value="MILESTONE">Milestones</option>
+                    <option value="DOCUMENT">Documents</option>
+                    <option value="PROJECT">Project</option>
+                    <option value="DECISION">Decisions &amp; Approvals</option>
+                    <option value="MEETING">Meetings</option>
+                  </select>
+                </label>
+
+                <label class="filter-pop-field">
+                  <span>Importance</span>
+                  <select id="filter-importance">
+                    <option value="">Any importance</option>
+                    <option value="IMPORTANT">Important only</option>
+                    <option value="NORMAL">Routine / Normal</option>
+                  </select>
+                </label>
+
+                <label class="filter-pop-field">
+                  <span>Status</span>
+                  <select id="filter-status">
+                    <option value="">Any status</option>
+                    <option value="COMPLETED">Completed</option>
+                    <option value="IN_PROGRESS">In Progress</option>
+                    <option value="TODO">Pending</option>
+                    <option value="BLOCKED">Blocked</option>
+                    <option value="APPROVED">Approved</option>
+                    <option value="REJECTED">Rejected</option>
+                  </select>
+                </label>
+
+                <label class="filter-pop-field">
+                  <span>Activity type</span>
+                  <select id="filter-activity-type">
+                    <option value="">All types</option>
+                  </select>
+                </label>
+              </div>
+              <div class="filter-pop-custom-dates" id="filter-pop-custom-dates" style="display: none;">
+                <input type="date" id="filter-custom-from" aria-label="From date">
+                <span>to</span>
+                <input type="date" id="filter-custom-to" aria-label="To date">
+              </div>
+              <div class="filter-pop-actions">
+                <button type="button" class="btn-jump-clear" id="btn-filter-pop-close">Close</button>
+                <button type="button" class="btn-jump-apply" id="btn-filter-pop-apply">Apply filters</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="activity-popover-anchor">
+            <button type="button" class="btn-activity-filter-toggle" id="btn-activity-export" title="Export activity report">
+              <span>Export</span>
+              <span class="sort-chevron">⌄</span>
+            </button>
+            <div class="activity-sort-menu" id="activity-export-menu" style="display: none;">
+              <button type="button" class="sort-option" id="btn-export-csv">Export CSV</button>
+              <button type="button" class="sort-option" id="btn-export-pdf">Export PDF Report</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Category Filter Pills & Sort Row -->
+      <div class="activity-filter-pills-row">
+        <div class="activity-pills-group" role="tablist" aria-label="Activity Categories">
+          <button type="button" class="activity-pill-btn" data-pill="IMPORTANT" role="tab" aria-selected="false">
+            <span>Important</span>
+            <span class="pill-count-chip" id="tab-count-important">0</span>
+          </button>
+          <button type="button" class="activity-pill-btn active" data-pill="ALL" role="tab" aria-selected="true">
+            <span>All activity</span>
+            <span class="pill-count-chip" id="tab-count-all">0</span>
+          </button>
+          <button type="button" class="activity-pill-btn" data-pill="MENTIONS" role="tab" aria-selected="false">
+            <span>Mentions</span>
+            <span class="pill-count-chip" id="tab-count-mentions">0</span>
+          </button>
+        </div>
+
+        <div class="activity-view-controls">
+          <div class="pa-view-toggle" role="group" aria-label="Activity view mode">
+            <button type="button" class="pa-view-btn active" id="pa-view-cards" data-view="cards">Cards</button>
+            <button type="button" class="pa-view-btn" id="pa-view-table" data-view="table">Table</button>
+          </div>
+          <div class="activity-sort-dropdown-wrap">
+            <button type="button" class="activity-sort-btn" id="activity-sort-btn" title="Change sort order">
+              <span id="activity-sort-label">Latest first</span>
+              <span class="sort-chevron">⌄</span>
+            </button>
+            <div class="activity-sort-menu" id="activity-sort-menu" style="display: none;">
+              <button type="button" class="sort-option active" data-sort="LATEST">Latest first</button>
+              <button type="button" class="sort-option" data-sort="OLDEST">Oldest first</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Active Filter Banner -->
+    <div class="active-filter-banner" id="active-filter-banner" style="display: none;">
+      <span class="filter-banner-text">Active filters: <strong id="filter-banner-label">All</strong></span>
+      <button type="button" class="filter-banner-clear-btn" id="filter-banner-clear-btn">Clear filters ×</button>
+    </div>
+
+    <!-- Loading Skeleton -->
+    <div class="activity-skeleton-list" id="activity-skeleton-list" style="display: none;">
+      <div class="activity-skeleton-row"></div>
+      <div class="activity-skeleton-row"></div>
+      <div class="activity-skeleton-row"></div>
+    </div>
+
+    <!-- Main Chronological Timeline -->
+    <div class="activity-timeline-container" id="activity-timeline-container"></div>
+
+    <!-- Cursor Pagination Load More -->
+    <div class="activity-load-more-wrap" id="activity-load-more-wrap" style="display: none;">
+      <button type="button" class="btn-load-more-activity" id="btn-load-more-activity">Load older activity</button>
+    </div>
+
+    <!-- Empty / Error State -->
+    <div class="activity-empty-state" id="activity-empty-state" style="display: none;">
+      <svg class="empty-icon" width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="12" cy="12" r="10"></circle>
+        <line x1="12" y1="8" x2="12" y2="12"></line>
+        <line x1="12" y1="16" x2="12.01" y2="16"></line>
+      </svg>
+      <h4 class="empty-title" id="empty-state-title">No activity recorded</h4>
+      <p class="empty-desc" id="empty-state-desc">No events match the selected criteria.</p>
+      <div style="display:flex;gap:0.5rem;">
+        <button type="button" class="btn-reset-filters" id="btn-reset-filters">Reset filters</button>
+        <button type="button" class="btn-jump-apply" id="btn-retry-activity" style="display: none;">Retry</button>
+      </div>
+    </div>
+
+  </main>
+
+  <!-- RIGHT COLUMN RAIL (Fallback when mounted standalone without project-detail shell) -->
+  <aside class="activity-right-rail" id="activity-right-rail" aria-label="Activity Insights and Navigation">
+    <div class="rail-card card-last-visit" id="card-last-visit">
+      <div class="last-visit-tag">SINCE YOUR LAST VISIT</div>
+      <div class="last-visit-number" id="last-visit-count">00</div>
+      <h4 class="last-visit-title" id="last-visit-title">All caught up</h4>
+      <p class="last-visit-desc" id="last-visit-desc">Since your previous visit to this project.</p>
+      <div class="last-visit-divider"></div>
+      <button type="button" class="btn-review-new-activity" id="btn-review-new-activity">
+        <span>Review new activity</span>
+        <span class="action-arrow">↗</span>
+      </button>
+    </div>
+  </aside>
+
+</div>
+
+<!-- Activity Detail / Change History & Reply Modal -->
+<div class="activity-detail-modal-backdrop" id="activity-detail-modal" style="display: none;">
+  <div class="activity-detail-modal-card" role="dialog" aria-label="Activity Change History">
+    <div class="activity-modal-head">
+      <div>
+        <span class="activity-section-tag" id="act-modal-category">ACTIVITY DETAIL</span>
+        <h3 class="activity-modal-title" id="act-modal-title">Event</h3>
+      </div>
+      <button type="button" class="activity-modal-close" id="act-modal-close" aria-label="Close">&times;</button>
+    </div>
+    <div class="activity-modal-body" id="act-modal-body"></div>
+  </div>
+</div>

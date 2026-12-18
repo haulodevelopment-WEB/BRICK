@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Terms of Service — Brick</title>
+  <link rel="icon" type="image/png" href="/assets/bric-icon.png" data-company="icon">
+  <script>
+    (function () {
+      var t = localStorage.getItem('brick-theme') || 'light';
+      document.documentElement.dataset.theme = t;
+    })();
+  </script>
+  <link rel="stylesheet" href="/fragments/fonts/fonts.css">
+  <link rel="stylesheet" href="/fragments/theme/theme.css">
+  <link rel="stylesheet" href="/fragments/theme/reset.css">
+  <link rel="stylesheet" href="/fragments/components/components.css">
+  <link rel="stylesheet" href="/pages/legal/legal.css?v=1">
+  <script src="/fragments/company-data/company-data.js"></script>
+</head>
+<body class="brick-legal-body">
+
+  <header class="legal-topbar">
+    <div class="legal-topbar-inner">
+      <a href="/" class="legal-brand" title="Back to Brick">
+        <span class="legal-wordmark">brick<span class="legal-wordmark-dot">.</span></span>
+        <span class="legal-doc-tag">Legal · v1.0</span>
+      </a>
+      <nav class="legal-topbar-nav" aria-label="Legal navigation">
+        <a href="/terms" class="legal-nav-pill active" aria-current="page">Terms of Service</a>
+        <a href="/privacy" class="legal-nav-pill">Privacy Policy</a>
+        <button type="button" class="legal-nav-pill" onclick="window.print()">Print</button>
+        <a href="/pages/login-register/register/register.html" class="legal-nav-pill">Registration ↗</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="legal-shell">
+    <aside class="legal-toc-card" aria-label="Table of contents">
+      <h2 class="legal-toc-title">On This Page</h2>
+      <ul class="legal-toc-list">
+        <li><a href="#acceptance">1. Acceptance &amp; Scope</a></li>
+        <li><a href="#workspace-authority">2. Organization Authority</a></li>
+        <li><a href="#accounts-invitations">3. Accounts &amp; Invitations</a></li>
+        <li><a href="#acceptable-use">4. Acceptable Use</a></li>
+        <li><a href="#workspace-content">5. Workspace Content &amp; Files</a></li>
+        <li><a href="#integrations">6. Third-Party Integrations</a></li>
+        <li><a href="#availability">7. Availability &amp; Offboarding</a></li>
+        <li><a href="#liability">8. Disclaimers &amp; Liability</a></li>
+        <li><a href="#changes-contact">9. Updates &amp; Contact</a></li>
+      </ul>
+    </aside>
+
+    <article class="legal-doc-card">
+      <header class="legal-doc-header">
+        <div class="legal-meta-row">
+          <span class="legal-version-badge">Version v1.0</span>
+          <span class="legal-updated-pill">Effective Date: January 1, 2026</span>
+        </div>
+        <h1 class="legal-doc-title">BRICK Workspace Terms of Service</h1>
+        <p class="legal-doc-lead">
+          These Terms of Service govern access to and use of the BRICK Team Productivity &amp; Work Management platform, including workspace setup, employee onboarding, project management, meetings, messaging, and calendar integrations.
+        </p>
+      </header>
+
+      <section id="acceptance" class="legal-section">
+        <h2>1. Acceptance &amp; Scope</h2>
+        <p>
+          By creating a BRICK company workspace, accepting an employee invitation, or signing into an active workspace, you agree to be bound by these Terms of Service (<strong>v1.0</strong>) and the <a href="/privacy" class="legal-inline-link">BRICK Privacy Policy</a>. BRICK records an explicit acceptance audit entry (terms version, privacy version, and timestamp) when an organization or employee account is registered.
+        </p>
+      </section>
+
+      <section id="workspace-authority" class="legal-section">
+        <h2>2. Organization Ownership &amp; Registration Authority</h2>
+        <p>
+          When provisioning a new company workspace, the registering individual becomes the initial workspace <strong>OWNER</strong> and represents that they have legal authority to bind that organization to these Terms and configure its directory, departments, teams, security policies, and integrations.
+        </p>
+        <div class="legal-callout">
+          Organization Owners and Admins are responsible for managing role permissions, reviewing invitation tokens, and maintaining accurate workspace membership status across their company.
+        </div>
+      </section>
+
+      <section id="accounts-invitations" class="legal-section">
+        <h2>3. Accounts, Invitations &amp; Security</h2>
+        <ul>
+          <li><strong>Accurate Details:</strong> You must provide accurate contact, company, and employee details and keep login credentials confidential.</li>
+          <li><strong>Invitation Onboarding:</strong> Employee invitations are issued by authorized organization members via one-time tokens and expire if cancelled or superseded.</li>
+          <li><strong>Role Boundaries:</strong> Access across workspaces is strictly isolated by organization membership and assigned role permissions.</li>
+        </ul>
+      </section>
+
+      <section id="acceptable-use" class="legal-section">
+        <h2>4. Acceptable Use</h2>
+        <p>You agree not to misuse BRICK or interfere with other workspace users. Prohibited activities include:</p>
+        <ul>
+          <li>Attempting to bypass authentication, session boundaries, CSRF protections, or tenant isolation controls.</li>
+          <li>Uploading executable scripts, malicious payloads, or unauthorized SVG/HTML files disguised as images or attachments.</li>
+          <li>Using BRICK messaging, meeting invitations, or notifications for spam, harassment, or unlawful content.</li>
+          <li>Automated scraping or probing of API endpoints without authorization from your workspace Owner.</li>
+        </ul>
+      </section>
+
+      <section id="workspace-content" class="legal-section">
+        <h2>5. Workspace Content, Meetings &amp; Attachments</h2>
+        <p>
+          Your organization retains ownership of all projects, tasks, milestones, daily updates, meeting records, comments, personal messages, and uploaded attachments created inside its workspace. Workspace administrators retain administrative visibility and transfer controls needed to preserve business continuity when employees change departments or teams.
+        </p>
+      </section>
+
+      <section id="integrations" class="legal-section">
+        <h2>6. Third-Party Integrations</h2>
+        <p>
+          BRICK supports optional integrations such as Google Calendar OAuth synchronization and pre-filled calendar links. Connecting an external calendar is governed by both your workspace security settings and the third-party provider’s terms. Users may revoke and disconnect their personal calendar link at any time.
+        </p>
+      </section>
+
+      <section id="availability" class="legal-section">
+        <h2>7. Service Availability, Suspension &amp; Offboarding</h2>
+        <p>
+          Workspace Owners and Admins may suspend, deactivate, or transfer employee memberships inside their organization. Accounts may also be restricted where required to protect platform integrity, enforce security policies, or comply with applicable law.
+        </p>
+      </section>
+
+      <section id="liability" class="legal-section">
+        <h2>8. Disclaimers &amp; Limitation of Liability</h2>
+        <p>
+          BRICK is provided on an “as is” and “as available” basis. To the fullest extent permitted by applicable law, BRICK and its operators disclaim implied warranties of merchantability, fitness for a particular purpose, and non-infringement, and shall not be liable for indirect, incidental, or consequential damages arising from workspace usage or third-party integration downtime.
+        </p>
+      </section>
+
+      <section id="changes-contact" class="legal-section">
+        <h2>9. Changes to Terms &amp; Contact</h2>
+        <p>
+          Material revisions to these Terms will increment the published document version identifier. Questions regarding these Terms can be sent to <a href="mailto:support@brick.app" data-company="mail" class="legal-inline-link">support@brick.app</a>.
+        </p>
+      </section>
+
+      <footer class="legal-doc-footer">
+        <span data-company="copyright">© 2026 Brick. All rights reserved.</span>
+        <span>See also: <a href="/privacy" class="legal-inline-link">Privacy Policy</a></span>
+      </footer>
+    </article>
+  </main>
+
+</body>
+</html>

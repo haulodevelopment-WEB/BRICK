@@ -1,0 +1,266 @@
+/* Brick — Roles & Permissions Standalone Page Styles (/pages/workspace/roles-permissions/roles-permissions.css) */
+.roles-page-canvas {
+  max-width: 1320px;
+  width: 100%;
+  margin: 0 auto;
+}
+
+.wiz-custom-tier-panel {
+  margin-top: 1rem;
+  padding: 1rem 1.1rem;
+  border-radius: 14px;
+  border: 1px solid rgba(17, 17, 17, 0.12);
+  background: #FAF8F2;
+}
+
+.wiz-custom-tier-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin-bottom: 0.75rem;
+}
+
+.wiz-custom-tier-title {
+  margin: 0;
+  font-size: 0.95rem;
+  font-weight: 700;
+  color: #111111;
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+}
+
+.wiz-new-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.12rem 0.5rem;
+  border-radius: 999px;
+  background: #DDF247;
+  color: #111111;
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+}
+
+.wiz-custom-tier-sub {
+  margin: 0.15rem 0 0;
+  font-size: 0.8rem;
+  color: #5C5C58;
+}
+
+.wiz-hierarchy-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+  margin-top: 0.45rem;
+}
+
+.wiz-hierarchy-chip {
+  border: 1px solid rgba(17, 17, 17, 0.14);
+  background: #FFFFFF;
+  color: #3F3F3C;
+  border-radius: 999px;
+  padding: 0.22rem 0.6rem;
+  font-size: 0.72rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background 0.15s ease, border-color 0.15s ease;
+}
+
+.wiz-hierarchy-chip:hover {
+  background: #F1EFE8;
+  border-color: rgba(17, 17, 17, 0.3);
+}
+
+.wiz-custom-tier-preview {
+  margin-top: 0.9rem;
+  padding: 0.85rem 1rem;
+  border-radius: 12px;
+  border: 1px dashed rgba(17, 17, 17, 0.22);
+  background: #FFFFFF;
+}
+
+.wiz-preview-kicker {
+  display: block;
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: #6B6B66;
+  margin-bottom: 0.35rem;
+}
+
+.wiz-preview-name {
+  margin: 0;
+  font-size: 0.92rem;
+  font-weight: 700;
+  color: #111111;
+}
+
+.wiz-preview-desc {
+  margin: 0.25rem 0 0.55rem;
+  font-size: 0.8rem;
+  color: #4A4A46;
+  line-height: 1.4;
+}
+
+.wiz-preview-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  align-items: center;
+}
+
+.wiz-preview-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.18rem 0.55rem;
+  border-radius: 999px;
+  font-size: 0.72rem;
+  font-weight: 600;
+  background: #111111;
+  color: #FFFFFF;
+}
+
+.wiz-preview-pos {
+  font-size: 0.75rem;
+  color: #5C5C58;
+  font-weight: 500;
+}
+
+.role-custom-tier-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  margin-top: 0.35rem;
+  padding: 0.18rem 0.55rem;
+  border-radius: 999px;
+  background: #F4F2EC;
+  border: 1px solid rgba(17, 17, 17, 0.1);
+  font-size: 0.73rem;
+  color: #2D2D2A;
+  font-weight: 500;
+}
+
+.wiz-scope-config-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+  margin-bottom: 0.6rem;
+}
+
+.wiz-scope-search {
+  max-width: 240px;
+  height: 32px;
+  font-size: 0.8rem;
+  padding: 0.25rem 0.65rem;
+}
+
+.wiz-scope-toggles {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+  margin-top: 0.75rem;
+  padding-top: 0.65rem;
+  border-top: 1px solid rgba(17, 17, 17, 0.08);
+}
+
+.wiz-scope-toggle-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  font-size: 0.8rem;
+  color: #2D2D2A;
+  cursor: pointer;
+}
+
+.wiz-selected-scope-bar {
+  margin-top: 0.75rem;
+  padding: 0.65rem 0.8rem;
+  border-radius: 10px;
+  background: #FFFFFF;
+  border: 1px solid rgba(17, 17, 17, 0.1);
+}
+
+.wiz-selected-scope-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+  margin-top: 0.4rem;
+}
+
+.wiz-selected-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.2rem 0.55rem;
+  border-radius: 999px;
+  background: #111111;
+  color: #FFFFFF;
+  font-size: 0.74rem;
+  font-weight: 500;
+}
+
+.wiz-selected-pill button {
+  background: none;
+  border: none;
+  color: #DDF247;
+  cursor: pointer;
+  padding: 0;
+  font-size: 0.85rem;
+  line-height: 1;
+}
+
+.wiz-perm-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.65rem;
+  flex-wrap: wrap;
+  margin-bottom: 0.65rem;
+}
+
+.perm-group-head-toggle {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  background: none;
+  border: none;
+  padding: 0;
+  cursor: pointer;
+  text-align: left;
+  color: inherit;
+}
+
+.perm-group-count-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.12rem 0.5rem;
+  border-radius: 999px;
+  background: #EFECE3;
+  color: #111111;
+  font-size: 0.72rem;
+  font-weight: 700;
+}
+
+.perm-group-count-pill.has-selected {
+  background: #DDF247;
+}
+
+.perm-group-chevron {
+  font-size: 0.75rem;
+  color: #5C5C58;
+  transition: transform 0.15s ease;
+}
+
+.perm-group-card.collapsed .perm-group-list {
+  display: none;
+}
+
+.perm-group-card.collapsed .perm-group-chevron {
+  transform: rotate(-90deg);
+}

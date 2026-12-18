@@ -1,0 +1,607 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>brick — inbox.</title>
+  <link rel="icon" type="image/png" href="/assets/bric-icon.png" data-company="icon">
+  <script>
+    (function () {
+      var t = localStorage.getItem('brick-theme') || 'light';
+      document.documentElement.dataset.theme = t;
+      if (localStorage.getItem('brick-sidebar-collapsed') === 'true') {
+        document.documentElement.classList.add('sidebar-collapsed');
+      }
+    })();
+  </script>
+
+  <!-- Typography & Fonts -->
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Inter+Tight:wght@400;500;600;700;800;900&family=Montserrat:ital,wght@0,300;0,400;0,500;0,600;0,700;0,800;0,900;1,400;1,600;1,700&family=Unbounded:wght@800;900&display=swap">
+  <link rel="stylesheet" href="/fragments/fonts/fonts.css?v=12">
+  <link rel="stylesheet" href="/fragments/theme/theme.css?v=16">
+  <link rel="stylesheet" href="/fragments/theme/reset.css">
+
+  <!-- Modular Fragment Styles -->
+  <link rel="stylesheet" href="/fragments/sidebar/sidebar.css?v=16">
+  <link rel="stylesheet" href="/fragments/navbar/navbar.css?v=16">
+
+  <!-- Inbox Page Styles (Strictly Zero Hardcoded Hex) -->
+  <link rel="stylesheet" href="inbox.css?v=5">
+  <link rel="stylesheet" href="personal/personal.css?v=1">
+</head>
+<body class="dashboard-body inbox-body">
+
+  <div class="dash-master-wrapper">
+    <!-- Modular Sidebar Mount -->
+    <div id="sidebar-mount" class="sidebar-mount-area"></div>
+
+    <!-- Main Workspace Container -->
+    <div class="dash-main-area inbox-app-main">
+      <!-- Modular Topbar Mount -->
+      <div id="navbar-mount" class="navbar-mount-area"></div>
+
+      <!-- Main Inbox Content Canvas -->
+      <main class="inbox-content-canvas" id="inbox-content-canvas">
+
+        <!-- Top Header Area -->
+        <header class="inbox-header">
+          <nav class="inbox-breadcrumb" aria-label="Breadcrumb">
+            <span class="crumb-part">YOUR WORKSPACE</span>
+            <span class="crumb-separator">/</span>
+            <span class="crumb-part">INBOX</span>
+            <span class="crumb-separator">/</span>
+            <span class="crumb-count" id="inbox-total-count">0</span>
+          </nav>
+
+          <h1 class="inbox-page-title">inbox.</h1>
+          <p class="inbox-page-subtitle">Everything that matters. Nothing unnecessary.</p>
+
+          <!-- Filter Navigation Tabs Bar -->
+          <div class="inbox-toolbar-row">
+            <div class="inbox-tabs" role="tablist" aria-label="Inbox Filter Tabs">
+              <button type="button" class="inbox-tab active" data-tab="ALL" role="tab" aria-selected="true" id="tab-all">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                  <path d="M12 2L2 7l10 5 10-5-10-5z"></path>
+                  <path d="M2 17l10 5 10-5"></path>
+                  <path d="M2 12l10 5 10-5"></path>
+                </svg>
+                <span>All</span>
+                <span class="tab-badge" id="badge-all">0</span>
+              </button>
+
+              <button type="button" class="inbox-tab" data-tab="NEEDS_ACTION" role="tab" aria-selected="false" id="tab-needs-action">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                  <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
+                  <line x1="16" y1="2" x2="16" y2="6"></line>
+                  <line x1="8" y1="2" x2="8" y2="6"></line>
+                  <line x1="3" y1="10" x2="21" y2="10"></line>
+                </svg>
+                <span>Needs Action</span>
+                <span class="tab-badge" id="badge-needs-action">0</span>
+              </button>
+
+              <button type="button" class="inbox-tab" data-tab="UPDATES" role="tab" aria-selected="false" id="tab-updates">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                  <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path>
+                  <path d="M13.73 21a2 2 0 0 1-3.46 0"></path>
+                </svg>
+                <span>Updates</span>
+                <span class="tab-badge" id="badge-updates">0</span>
+              </button>
+
+              <button type="button" class="inbox-tab" data-tab="PERSONAL" role="tab" aria-selected="false" id="tab-personal">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                  <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path>
+                </svg>
+                <span>Personal</span>
+                <span class="tab-badge" id="badge-personal">0</span>
+              </button>
+
+              <button type="button" class="inbox-tab" data-tab="ARCHIVED" role="tab" aria-selected="false" id="tab-archived">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                  <polyline points="21 8 21 21 3 21 3 8"></polyline>
+                  <rect x="1" y="3" width="22" height="5"></rect>
+                  <line x1="10" y1="12" x2="14" y2="12"></line>
+                </svg>
+                <span>Archived</span>
+                <span class="tab-badge" id="badge-archived">0</span>
+              </button>
+            </div>
+
+            <!-- Right Controls: Search, Filter, More -->
+            <div class="inbox-toolbar-actions">
+              <div class="inbox-search-box" id="inbox-search-box" style="display:none;">
+                <input type="search" id="inbox-search-input" class="inbox-search-input" placeholder="Search title, project, task, person...">
+                <button type="button" class="inbox-search-clear" id="btn-clear-search" title="Clear search">&times;</button>
+              </div>
+              <button type="button" class="inbox-icon-btn" id="btn-inbox-search" title="Search notifications" aria-label="Search notifications">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <circle cx="11" cy="11" r="8"></circle>
+                  <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+                </svg>
+              </button>
+              <button type="button" class="inbox-icon-btn" id="btn-inbox-filters" title="Filter & Sort" aria-label="Filter and Sort">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <line x1="4" y1="21" x2="4" y2="14"></line>
+                  <line x1="4" y1="10" x2="4" y2="3"></line>
+                  <line x1="12" y1="21" x2="12" y2="12"></line>
+                  <line x1="12" y1="8" x2="12" y2="3"></line>
+                  <line x1="20" y1="21" x2="20" y2="16"></line>
+                  <line x1="20" y1="12" x2="20" y2="3"></line>
+                  <line x1="1" y1="14" x2="7" y2="14"></line>
+                  <line x1="9" y1="8" x2="15" y2="8"></line>
+                  <line x1="17" y1="16" x2="23" y2="16"></line>
+                </svg>
+              </button>
+              <button type="button" class="inbox-icon-btn" id="btn-inbox-more" title="More options" aria-label="More options">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <circle cx="12" cy="12" r="1.5"></circle>
+                  <circle cx="19" cy="12" r="1.5"></circle>
+                  <circle cx="5" cy="12" r="1.5"></circle>
+                </svg>
+              </button>
+
+              <!-- Filters & Sort Popover -->
+              <div class="inbox-popover" id="inbox-filters-popover" style="display:none;">
+                <div class="inbox-popover-section">
+                  <label class="inbox-popover-label" for="select-structured-category">Category</label>
+                  <select id="select-structured-category" class="inbox-popover-select">
+                    <option value="ALL">All Categories</option>
+                    <option value="TASKS">Tasks</option>
+                    <option value="PROJECTS">Projects</option>
+                    <option value="DEADLINES">Deadlines</option>
+                    <option value="MILESTONES">Milestones</option>
+                    <option value="CALENDAR">Calendar Events</option>
+                    <option value="PERSONAL">Personal Messages &amp; Requests</option>
+                    <option value="COMMENTS">Mentions &amp; Comments</option>
+                    <option value="TEAMS">Teams</option>
+                    <option value="DEPARTMENTS">Departments</option>
+                    <option value="EMPLOYEES">Employees</option>
+                    <option value="DOCUMENTS">Documents</option>
+                    <option value="APPROVALS">Approvals</option>
+                    <option value="SYSTEM">System Alerts</option>
+                  </select>
+                </div>
+                <div class="inbox-popover-section">
+                  <label class="inbox-popover-label" for="select-priority-filter">Priority</label>
+                  <select id="select-priority-filter" class="inbox-popover-select">
+                    <option value="ALL">All Priorities</option>
+                    <option value="URGENT">Urgent</option>
+                    <option value="HIGH">High</option>
+                    <option value="NORMAL">Normal</option>
+                    <option value="LOW">Low</option>
+                  </select>
+                </div>
+                <div class="inbox-popover-section">
+                  <label class="inbox-popover-label" for="select-sort-order">Sort By</label>
+                  <select id="select-sort-order" class="inbox-popover-select">
+                    <option value="newest">Newest First</option>
+                    <option value="oldest">Oldest First</option>
+                    <option value="priority">Highest Priority</option>
+                  </select>
+                </div>
+                <div class="inbox-popover-footer">
+                  <button type="button" class="inbox-popover-reset" id="btn-reset-filters">Reset all filters</button>
+                </div>
+              </div>
+
+              <!-- More Actions Popover -->
+              <div class="inbox-popover inbox-menu-popover" id="inbox-more-popover" style="display:none;">
+                <button type="button" class="inbox-menu-item" id="menu-mark-all-read">Mark filtered as read</button>
+                <button type="button" class="inbox-menu-item" id="menu-archive-read">Archive all read items</button>
+                <button type="button" class="inbox-menu-item" id="menu-open-needs-action">Open Needs Action console</button>
+                <button type="button" class="inbox-menu-item" id="menu-open-deadlines">Open Deadlines &amp; Reminders</button>
+                <button type="button" class="inbox-menu-item" id="menu-open-prefs">Notification preferences</button>
+                <button type="button" class="inbox-menu-item" id="menu-clear-filters">Clear search &amp; filters</button>
+                <button type="button" class="inbox-menu-item" id="menu-refresh-inbox">Refresh inbox</button>
+              </div>
+            </div>
+          </div>
+        </header>
+
+        <!-- Dedicated Personal Tab Mount (Rendered cleanly inside inbox.html) -->
+        <section id="inbox-personal-section" style="display:none;" aria-label="Personal Messages"></section>
+
+        <!-- Two-Column Main Inbox Layout -->
+        <div class="inbox-grid-container" id="inbox-grid-container">
+
+          <!-- Left Column: Attention Queue + Notification Register (~68%) -->
+          <div class="inbox-main-column">
+
+            <!-- SECTION 01: ATTENTION QUEUE -->
+            <section class="inbox-section attention-queue-section" id="attention-queue-section">
+              <div class="attention-hero-card">
+                <div class="attention-hero-header">
+                  <span class="section-eyebrow-dark">01 / ATTENTION QUEUE</span>
+                  <button class="attention-view-all-btn" id="btn-view-all-attention" type="button">View all &rarr;</button>
+                </div>
+                <h2 class="attention-hero-title">Needs your attention.</h2>
+                <p class="attention-hero-subtitle" id="attention-hero-subtitle">No requests waiting for a response.</p>
+              </div>
+
+              <!-- Actionable Request Cards List -->
+              <div class="attention-cards-stack" id="attention-cards-container">
+                <!-- Dynamically populated via JavaScript -->
+              </div>
+            </section>
+
+            <!-- SECTION 02: NOTIFICATION REGISTER -->
+            <section class="inbox-section notification-register-section" id="notification-register-section">
+              <div class="register-header-row">
+                <div class="register-title-wrap">
+                  <span class="section-eyebrow">02 / NOTIFICATION REGISTER</span>
+                  <h2 class="register-title">Your updates.</h2>
+                </div>
+                <div class="register-header-actions">
+                  <div class="register-view-toggle" role="group" aria-label="Notification view mode">
+                    <button type="button" class="register-view-btn active" id="btn-register-view-cards" data-view="cards">Cards</button>
+                    <button type="button" class="register-view-btn" id="btn-register-view-table" data-view="table">Table</button>
+                  </div>
+                  <button class="mark-all-read-btn" id="btn-mark-all-read" type="button">Mark all as read</button>
+                </div>
+              </div>
+
+              <!-- Secondary Filter Pills -->
+              <div class="register-filter-pills">
+                <button type="button" class="filter-pill active" data-filter="ALL" id="pill-all">All (<span id="pill-count-all">0</span>)</button>
+                <button type="button" class="filter-pill" data-filter="UNREAD" id="pill-unread">Unread (<span id="pill-count-unread">0</span>)</button>
+                <button type="button" class="filter-pill" data-filter="MENTIONS" id="pill-mentions">Mentions (<span id="pill-count-mentions">0</span>)</button>
+                <button type="button" class="filter-pill" data-filter="FOLLOWING" id="pill-following">Following (<span id="pill-count-following">0</span>)</button>
+                <button type="button" class="filter-pill" data-filter="SNOOZED" id="pill-snoozed">Snoozed (<span id="pill-count-snoozed">0</span>)</button>
+                <a class="filter-pill" href="/pages/inbox/deadlines/deadlines.html" style="text-decoration:none;display:inline-flex;align-items:center;">Deadlines &amp; Reminders &rarr;</a>
+              </div>
+
+              <!-- Register Timeline Groups -->
+              <div class="register-timeline" id="register-timeline-container">
+                <!-- Group TODAY -->
+                <div class="timeline-group" id="group-today">
+                  <div class="timeline-group-label">TODAY</div>
+                  <div class="timeline-items" id="timeline-items-today">
+                    <!-- Populated via JavaScript -->
+                  </div>
+                </div>
+
+                <!-- Group EARLIER -->
+                <div class="timeline-group" id="group-earlier">
+                  <div class="timeline-group-label">EARLIER</div>
+                  <div class="timeline-items" id="timeline-items-earlier">
+                    <!-- Populated via JavaScript -->
+                  </div>
+                </div>
+              </div>
+              <div class="inbox-load-more-wrap" id="inbox-load-more-wrap" style="display:none;">
+                <button type="button" class="inbox-load-more-btn" id="btn-load-more">Load older notifications</button>
+              </div>
+            </section>
+
+          </div>
+
+          <!-- Right Column: Action in Focus + Notification Controls (~32%) -->
+          <aside class="inbox-side-column" aria-label="Inbox Sidebar">
+
+            <!-- CARD 01: ACTION IN FOCUS -->
+            <div class="action-focus-card" id="action-focus-card">
+              <div class="focus-card-header" style="position:relative;">
+                <span class="section-eyebrow">03 / ACTION IN FOCUS</span>
+                <button type="button" class="focus-more-btn" id="btn-focus-more" aria-label="Action options">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <circle cx="12" cy="12" r="1.5"></circle>
+                    <circle cx="19" cy="12" r="1.5"></circle>
+                    <circle cx="5" cy="12" r="1.5"></circle>
+                  </svg>
+                </button>
+                <div class="inbox-popover inbox-menu-popover" id="focus-context-menu" style="display:none; top:32px; right:0;">
+                  <button type="button" class="inbox-menu-item" id="ctx-toggle-read">Mark as read</button>
+                  <button type="button" class="inbox-menu-item" id="ctx-toggle-follow">Follow updates</button>
+                  <button type="button" class="inbox-menu-item" id="ctx-snooze">Snooze item</button>
+                  <button type="button" class="inbox-menu-item" id="ctx-mute-thread">Mute thread</button>
+                  <button type="button" class="inbox-menu-item" id="ctx-toggle-archive">Archive notification</button>
+                  <button type="button" class="inbox-menu-item" id="ctx-open-record">Open related record</button>
+                  <button type="button" class="inbox-menu-item" id="ctx-copy-link">Copy link</button>
+                </div>
+              </div>
+
+              <div class="focus-badges-row" id="focus-badges-row" style="display:none;">
+                <span class="focus-chip" id="focus-category-pill">SYSTEM</span>
+                <span class="focus-chip" id="focus-priority-pill">NORMAL</span>
+                <span class="focus-chip" id="focus-action-status-pill" style="display:none;">PENDING</span>
+              </div>
+
+              <div class="focus-title-row">
+                <h3 class="focus-title" id="focus-item-title">No item selected</h3>
+                <span class="focus-due-badge" id="focus-item-due" style="display: none;"></span>
+              </div>
+
+              <p class="focus-description" id="focus-item-desc">When an update or request requires attention, it will appear here.</p>
+
+              <!-- Connected Meta Details -->
+              <div class="focus-meta-list" id="focus-meta-list" style="display: none;">
+                <!-- PROJECT -->
+                <div class="focus-meta-block">
+                  <div class="focus-meta-label">PROJECT</div>
+                  <a href="#" class="focus-meta-link" id="focus-project-link">
+                    <div class="focus-meta-icon cube-icon">
+                      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"></path>
+                        <polyline points="3.27 6.96 12 12.01 20.73 6.96"></polyline>
+                        <line x1="12" y1="22.08" x2="12" y2="12"></line>
+                      </svg>
+                    </div>
+                    <span class="focus-meta-value" id="focus-project-title"></span>
+                    <span class="focus-meta-arrow">&rarr;</span>
+                  </a>
+                </div>
+
+                <!-- REQUESTED BY -->
+                <div class="focus-meta-block">
+                  <div class="focus-meta-label">REQUESTED BY</div>
+                  <div class="focus-person-row">
+                    <div class="focus-avatar" id="focus-requester-avatar"></div>
+                    <span class="focus-person-name" id="focus-requester-name"></span>
+                  </div>
+                </div>
+
+                <!-- SUPPORTING DOCUMENT -->
+                <div class="focus-meta-block">
+                  <div class="focus-meta-label">SUPPORTING DOCUMENT</div>
+                  <a href="#" class="focus-meta-link" id="focus-doc-link">
+                    <div class="focus-meta-icon doc-icon">
+                      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+                        <polyline points="14 2 14 8 20 8"></polyline>
+                        <line x1="16" y1="13" x2="8" y2="13"></line>
+                        <line x1="16" y1="17" x2="8" y2="17"></line>
+                        <polyline points="10 9 9 9 8 9"></polyline>
+                      </svg>
+                    </div>
+                    <span class="focus-meta-value" id="focus-doc-title"></span>
+                    <span class="focus-meta-arrow">&rarr;</span>
+                  </a>
+                </div>
+              </div>
+
+              <!-- Action History Timeline -->
+              <div class="focus-history-block" id="focus-history-block" style="display: none;">
+                <div class="focus-meta-label">ACTION HISTORY</div>
+                <div class="focus-history-list" id="focus-history-list"></div>
+              </div>
+
+              <!-- Decision Action Bar for Pending Requests -->
+              <div class="focus-decision-buttons" id="focus-decision-buttons" style="display: none;">
+                <button type="button" class="focus-decision-btn approve" id="btn-focus-approve">Approve</button>
+                <button type="button" class="focus-decision-btn changes" id="btn-focus-changes">Request Changes</button>
+                <button type="button" class="focus-decision-btn reject" id="btn-focus-reject">Reject</button>
+              </div>
+
+              <!-- Main Primary Lime Action Button -->
+              <button class="focus-action-btn" id="btn-focus-action" type="button" style="display: none;">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                  <circle cx="12" cy="12" r="10"></circle>
+                  <polyline points="12 6 12 12 16 14"></polyline>
+                </svg>
+                <span id="focus-btn-label">Review decision</span>
+                <span class="btn-arrow">&rarr;</span>
+              </button>
+            </div>
+
+            <!-- CARD 02: NOTIFICATION CONTROLS -->
+            <div class="notification-controls-card">
+              <h3 class="controls-card-title">Notification Controls</h3>
+              <div class="controls-action-list">
+                <button class="control-row-btn" id="btn-control-snooze" type="button">
+                  <span class="control-row-left">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                      <circle cx="12" cy="12" r="10"></circle>
+                      <polyline points="12 6 12 12 16 14"></polyline>
+                    </svg>
+                    <span class="control-label">Snooze</span>
+                  </span>
+                  <span class="control-arrow">&rarr;</span>
+                </button>
+
+                <button class="control-row-btn" id="btn-control-mute" type="button">
+                  <span class="control-row-left">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                      <line x1="1" y1="1" x2="23" y2="23"></line>
+                      <path d="M9 9v3a3 3 0 0 0 5.12 2.12M15 9.34V4a3 3 0 0 0-5.94-.6"></path>
+                      <path d="M17 16.95A7 7 0 0 1 5 12v-2m14 0v2a7 7 0 0 1-.11 1.23"></path>
+                      <line x1="12" y1="19" x2="12" y2="23"></line>
+                      <line x1="8" y1="23" x2="16" y2="23"></line>
+                    </svg>
+                    <span class="control-label">Mute this thread</span>
+                  </span>
+                  <span class="control-arrow">&rarr;</span>
+                </button>
+
+                <button class="control-row-btn" id="btn-control-preferences" type="button">
+                  <span class="control-row-left">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                      <circle cx="12" cy="12" r="3"></circle>
+                      <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+                    </svg>
+                    <span class="control-label">Notification preferences</span>
+                  </span>
+                  <span class="control-arrow">&rarr;</span>
+                </button>
+              </div>
+            </div>
+
+          </aside>
+
+        </div>
+
+      </main>
+    </div>
+  </div>
+
+  <!-- Interactive Slide-in Detail Drawer -->
+  <div class="inbox-drawer-backdrop" id="drawer-backdrop"></div>
+  <aside class="inbox-detail-drawer" id="inbox-detail-drawer" aria-labelledby="drawer-item-title">
+    <div class="drawer-header">
+      <div class="drawer-header-left">
+        <span class="drawer-badge" id="drawer-item-badge"></span>
+        <h2 class="drawer-title" id="drawer-item-title">Notification Details</h2>
+      </div>
+      <button type="button" class="drawer-close-btn" id="btn-close-drawer" aria-label="Close details">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+          <line x1="18" y1="6" x2="6" y2="18"></line>
+          <line x1="6" y1="6" x2="18" y2="18"></line>
+        </svg>
+      </button>
+    </div>
+
+    <div class="drawer-body">
+      <div class="drawer-meta-section">
+        <div class="drawer-meta-item">
+          <span class="drawer-meta-label">Project</span>
+          <span class="drawer-meta-val" id="drawer-project-name"></span>
+        </div>
+        <div class="drawer-meta-item">
+          <span class="drawer-meta-label">Requested By</span>
+          <span class="drawer-meta-val" id="drawer-requester-name"></span>
+        </div>
+        <div class="drawer-meta-item">
+          <span class="drawer-meta-label">Due Date</span>
+          <span class="drawer-meta-val" id="drawer-due-date"></span>
+        </div>
+        <div class="drawer-meta-item">
+          <span class="drawer-meta-label">Status</span>
+          <span class="drawer-meta-val" id="drawer-status"></span>
+        </div>
+      </div>
+
+      <div class="drawer-section">
+        <h4 class="drawer-section-heading">Description</h4>
+        <p class="drawer-desc" id="drawer-description"></p>
+      </div>
+
+      <div class="drawer-section" id="drawer-quote-section" style="display: none;">
+        <h4 class="drawer-section-heading">Mention / Comment</h4>
+        <blockquote class="drawer-quote" id="drawer-quote-text"></blockquote>
+      </div>
+
+      <div class="drawer-section">
+        <h4 class="drawer-section-heading">Supporting Reference</h4>
+        <div class="drawer-attachment-card" id="drawer-attachment-card">
+          <div class="drawer-attachment-icon">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+              <polyline points="14 2 14 8 20 8"></polyline>
+            </svg>
+          </div>
+          <div class="drawer-attachment-info">
+            <div class="drawer-attachment-name" id="drawer-doc-name"></div>
+            <div class="drawer-attachment-meta" id="drawer-doc-meta"></div>
+          </div>
+          <button type="button" class="drawer-attachment-action" id="btn-drawer-open-doc">Open &rarr;</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="drawer-footer">
+      <button type="button" class="drawer-primary-btn" id="btn-drawer-primary">Review decision &rarr;</button>
+      <button type="button" class="drawer-secondary-btn" id="btn-drawer-read">Mark as read</button>
+      <button type="button" class="drawer-secondary-btn" id="btn-drawer-archive">Archive</button>
+    </div>
+  </aside>
+
+  <!-- Snooze Preset & Custom Modal -->
+  <div class="inbox-modal-backdrop" id="modal-inbox-snooze" style="display:none;" aria-hidden="true">
+    <div class="inbox-modal-card">
+      <div class="inbox-modal-head">
+        <div>
+          <div class="section-eyebrow">NOTIFICATION CONTROL</div>
+          <h3 class="inbox-modal-title">Snooze Notification</h3>
+        </div>
+        <button type="button" class="inbox-modal-close" data-close-inbox-modal="modal-inbox-snooze">&times;</button>
+      </div>
+      <p class="inbox-modal-desc">Temporarily hide this item from active queues and unread counts until you're ready. Due dates stay unchanged.</p>
+      <div class="snooze-preset-grid">
+        <button type="button" class="snooze-preset-btn" data-snooze-preset="30M">In 30 minutes</button>
+        <button type="button" class="snooze-preset-btn" data-snooze-preset="1H">In 1 hour</button>
+        <button type="button" class="snooze-preset-btn" data-snooze-preset="3H">In 3 hours</button>
+        <button type="button" class="snooze-preset-btn" data-snooze-preset="TOMORROW_MORNING">Tomorrow morning (9:00)</button>
+        <button type="button" class="snooze-preset-btn" data-snooze-preset="NEXT_WORKING_DAY">Next working day (9:00)</button>
+      </div>
+      <div class="inbox-modal-field">
+        <label for="snooze-custom-input">Custom Date &amp; Time</label>
+        <div class="snooze-custom-row">
+          <input type="datetime-local" id="snooze-custom-input" class="inbox-modal-input">
+          <button type="button" class="inbox-modal-primary-btn" id="btn-snooze-custom-apply">Apply</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Mute Thread Modal -->
+  <div class="inbox-modal-backdrop" id="modal-inbox-mute" style="display:none;" aria-hidden="true">
+    <div class="inbox-modal-card">
+      <div class="inbox-modal-head">
+        <div>
+          <div class="section-eyebrow">THREAD PREFERENCE</div>
+          <h3 class="inbox-modal-title" id="mute-modal-title">Mute Thread</h3>
+        </div>
+        <button type="button" class="inbox-modal-close" data-close-inbox-modal="modal-inbox-mute">&times;</button>
+      </div>
+      <p class="inbox-modal-desc" id="mute-modal-desc">Suppress non-mandatory future notifications from this thread for your account. System security alerts remain active.</p>
+      <div class="inbox-modal-actions">
+        <button type="button" class="inbox-modal-secondary-btn" data-close-inbox-modal="modal-inbox-mute">Cancel</button>
+        <button type="button" class="inbox-modal-primary-btn" id="btn-confirm-mute-thread">Confirm Mute</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Decision Comment Modal -->
+  <div class="inbox-modal-backdrop" id="modal-inbox-decision" style="display:none;" aria-hidden="true">
+    <div class="inbox-modal-card">
+      <div class="inbox-modal-head">
+        <div>
+          <div class="section-eyebrow">ACTION DECISION</div>
+          <h3 class="inbox-modal-title" id="decision-modal-title">Confirm Action</h3>
+        </div>
+        <button type="button" class="inbox-modal-close" data-close-inbox-modal="modal-inbox-decision">&times;</button>
+      </div>
+      <p class="inbox-modal-desc" id="decision-modal-desc">Add an explanation or review comment for the requester.</p>
+      <div class="inbox-modal-field">
+        <label for="decision-comment-input">Comment / Reason</label>
+        <textarea id="decision-comment-input" class="inbox-modal-textarea" rows="3" placeholder="Enter your review notes..."></textarea>
+      </div>
+      <div class="inbox-modal-actions">
+        <button type="button" class="inbox-modal-secondary-btn" data-close-inbox-modal="modal-inbox-decision">Cancel</button>
+        <button type="button" class="inbox-modal-primary-btn" id="btn-confirm-decision">Submit Decision</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Quick Notification Preferences Modal -->
+  <div class="inbox-modal-backdrop" id="modal-inbox-prefs" style="display:none;" aria-hidden="true">
+    <div class="inbox-modal-card inbox-modal-card--wide">
+      <div class="inbox-modal-head">
+        <div>
+          <div class="section-eyebrow">SETTINGS / NOTIFICATIONS</div>
+          <h3 class="inbox-modal-title">Notification Preferences</h3>
+        </div>
+        <button type="button" class="inbox-modal-close" data-close-inbox-modal="modal-inbox-prefs">&times;</button>
+      </div>
+      <div id="inbox-prefs-mount" class="inbox-prefs-mount"></div>
+    </div>
+  </div>
+
+  <!-- Core Scripts -->
+  <script src="/fragments/company-data/company-data.js?v=2"></script>
+  <script src="/shared/js/api.js?v=2"></script>
+  <script src="/shared/js/auth.js?v=3"></script>
+  <script src="/fragments/sidebar/sidebar.js?v=16"></script>
+  <script src="/fragments/navbar/navbar.js?v=17"></script>
+  <script src="/shared/components/notification-preferences.js?v=1"></script>
+  <script src="/pages/inbox/services/inbox-api.js?v=3"></script>
+  <script src="/pages/inbox/personal/services/personal-api.js?v=1"></script>
+  <script src="/pages/inbox/personal/components/attachment-manager.js?v=1"></script>
+  <script src="/pages/inbox/personal/components/request-details.js?v=1"></script>
+  <script src="/pages/inbox/personal/components/conversation-list.js?v=1"></script>
+  <script src="/pages/inbox/personal/components/conversation-detail.js?v=1"></script>
+  <script src="/pages/inbox/personal/components/message-composer.js?v=1"></script>
+  <script src="/pages/inbox/personal/personal.js?v=1"></script>
+  <script src="inbox.js?v=9"></script>
+</body>
+</html>

@@ -1,0 +1,262 @@
+================================================================================
+BRICK — DETAILED PROJECT ARCHITECTURE & END-TO-END WORKFLOW
+================================================================================
+Workspace Root : d:\brick
+Tech Stack     : Java 17, Spring Boot 4.1.2, Spring Security, Spring Data JPA,
+                 PostgreSQL 19 (Flyway V1__init_schema.sql), H2 (test profile),
+                 Vanilla HTML/CSS/JS Frontend (src/main/resources/static)
+================================================================================
+
+1. SYSTEM OVERVIEW & ARCHITECTURE
+--------------------------------------------------------------------------------
+BRICK is a multi-tenant, hierarchy-aware team productivity and project
+management platform organized around Organizations -> Departments -> Teams ->
+Projects -> Tasks & Daily Updates.
+
+Backend Modules (src/main/java/com/brick):
+  - activity      : Project activity chronicle, audit logs, CSV/JSON export
+  - attendance    : Attendance tracking records (clock-in/out dropped in V48)
+  - auth          : Session authentication, login, registration, CSRF token API
+  - calendar      : Calendar events, availability, Google Calendar sync
+  - common        : Shared exceptions, GlobalExceptionHandler, ApiResponse wrapper
+  - config        : Security, web, and application configuration
+  - dailyupdate   : Daily updates, review/clarification workflow, blockers
+  - dashboard     : Today dashboard aggregation (hero projects, Kanban, schedule)
+  - department    : Department CRUD, department head & member assignments
+  - dev           : Local/test-only Developer Portal (/api/dev/*, loopback-gated)
+  - employee      : Employee directory, invitations, transfers, deliveries
+  - inbox         : Action-required inbox, follows, deadline reminders
+  - meeting       : Meetings, participants, invitations, comments
+  - notification  : User notifications and unread counts
+  - organization  : Multi-organization management and switching
+  - overview      : Executive insights and organization pulse metrics
+  - profile       : Personal profile, privacy settings, time entries, live sharing
+  - project       : Projects, status lifecycle, milestones, docs, decisions,
+                    and Automatic Project Health Engine (com.brick.project.health)
+  - provisioning  : Workspace provisioning services
+  - search        : Global search and DB-backed SavedSearch persistence
+  - security      : V38 RBAC, OrgRole, Permissions, Scopes, OrganizationAccessService
+  - settings      : Workspace settings and invitation delegation
+  - task          : Tasks, NOW/NEXT/LATER columns, subtasks, history
+  - team          : Teams, lead/assistant-lead assignments, members, libraries
+  - user          : User accounts, user profiles, login activity
+  - workspace     : Workspace overview, hierarchical access filter, scope APIs
+
+Frontend Pages (src/main/resources/static/pages):
+  - login-register : Login & 4-step Organization Registration wizard
+  - dashboard      : Today page (ongoing projects, NOW/NEXT/LATER, schedule)
+  - projects       : Project directory + Project Detail host (Overview, Tasks,
+                     Documents, Activity, Daily Updates, Access & Teams)
+  - tasks          : Task workspace & subtask management
+  - workspace      : Workspace Overview, Employees, Departments, Teams,
+                     Roles & Permissions, Team Structure, Employee Invitations
+  - calendar       : Calendar views, availability, meeting scheduling
+  - overview       : Executive Insights & Organization Pulse dashboard
+  - activity       : Global Activity Journal
+  - inbox          : Notifications, follows, and action items
+  - profile-page   : My Profile, Work Summary, Time Entries, Profile Sharing
+  - settings       : Organization & account settings
+  - discovery      : Global search & saved searches
+  - legal          : Legal & policy pages
+Shared Fragments (src/main/resources/static/fragments):
+  - sidebar, navbar, universal create modal, theme & font tokens
+
+--------------------------------------------------------------------------------
+2. AUTHENTICATION, REGISTRATION & ONBOARDING WORKFLOW
+--------------------------------------------------------------------------------
+Step 1: Organization Registration (/pages/login-register)
+  - 4-step wizard: Company Details -> Address & Legal -> Administrator Account
+    -> Review & Create.
+  - Backend creates Organization, Owner User (BCrypt 12), OrganizationMembership
+    (OWNER), and V38 System Roles (ORG_OWNER, ORG_ADMIN, DEPARTMENT_HEAD,
+    TEAM_LEAD, EMPLOYEE) with permission mappings.
+  - Password policy is enforced on backend.
+
+Step 2: Login & Session Security (/api/auth/login, /api/auth/csrf)
+  - Authenticates credentials against BCrypt hash -> issues HttpOnly session
+    cookie (BRICK_SESSION) and CSRF cookie/header (XSRF-TOKEN / X-XSRF-TOKEN).
+  - Records login activity in user login tracker.
+  - All state-changing mutations (POST, PUT, PATCH, DELETE) require CSRF token.
+
+Step 3: Employee Invitation Workflow (/pages/workspace -> Employee Invitations)
+  - 4-step wizard: Personal Info -> Organization Placement (Dept/Team/Manager)
+    -> Role & Access (L1-L5 or Custom Role, bounded by inviter's delegation)
+    -> Review & Send.
+  - Invitation tokens are hashed (never exposed in API responses).
+  - Supports All, Pending, Accepted, Expired, Revoked, and Drafts tabs, plus
+    Resend and Revoke actions.
+  - On acceptance, creates User, Employee, OrganizationMembership, Team/Dept
+    memberships, and UserRoleAssignment in one transaction.
+
+--------------------------------------------------------------------------------
+3. HIERARCHICAL RBAC & ACCESS SCOPE WORKFLOW (V38)
+--------------------------------------------------------------------------------
+System Hierarchy Levels:
+  - L5 : Organization Owner (ORG_OWNER) — ORGANIZATION scope
+  - L4 : Organization Admin (ORG_ADMIN) — ORGANIZATION or delegated scope
+  - L3 : Department Head (DEPARTMENT_HEAD) — DEPARTMENT scope
+  - L2 : Team Lead (TEAM_LEAD) — ASSIGNED_TEAM scope
+  - L1 : Employee (EMPLOYEE) — PERSONAL scope
+  - Custom Roles (e.g., Assistant Department Head):
+      Stored in org_roles (role_type = 'CUSTOM') with operational_tier_type =
+      'CUSTOM', custom_tier_name, reference_level (L1-L5), hierarchy_position,
+      explicit access_scope (PERSONAL, ASSIGNED_TEAM, DEPARTMENT,
+      ASSIGNED_PROJECTS, ORGANIZATION), role_scope_assignments, and explicit
+      permission codes in org_role_permissions.
+
+Core Authorization Rule:
+  - Role permissions define WHAT actions a user can perform (e.g. PROJECT_VIEW,
+    PROJECT_EDIT, TASK_CREATE, DAILY_UPDATE_REVIEW).
+  - Access Scope defines WHICH records they can act on.
+  - Enforced server-side in OrganizationAccessService and AccessScopeService on
+    every API call, search query, export, and notification.
+
+--------------------------------------------------------------------------------
+4. WORKSPACE & ORGANIZATION STRUCTURE WORKFLOW
+--------------------------------------------------------------------------------
+Hierarchical Workspace Filter (/api/workspace/scopes):
+  - Automatically adapts to the logged-in user's maximum authorized scope:
+      Owner / Org Admin  -> Entire Organization / Any Department / Any Team
+      Department Head    -> Assigned Department / Teams in that Department
+      Team Lead          -> Assigned Team only
+      Employee           -> Personal / explicitly authorized scope
+  - Filter applies consistently across all 7 Workspace tabs:
+      1. Workspace Overview   : Org/Dept/Team KPIs, distributions, attention items
+      2. Employees            : Directory, role assignment, status management
+      3. Departments          : Department CRUD, Head & Assistant Head assignment
+      4. Teams                : Team CRUD, Primary Lead & Assistant Lead, Members
+      5. Roles & Permissions  : 4-step Custom Role Wizard (Basic Info -> Scope
+                                -> Module Permissions -> Review)
+      6. Team Structure       : Visual Organization -> Dept -> Team hierarchy
+      7. Employee Invitations : Invitation lifecycle & onboarding tracking
+
+--------------------------------------------------------------------------------
+5. TODAY DASHBOARD WORKFLOW (/pages/dashboard/dashboard.html)
+--------------------------------------------------------------------------------
+Endpoint: GET /api/dashboard/data?scope=MY
+  - Ongoing Working Project Hero Card:
+      Lists active projects assigned to the user (via team or project membership)
+      with pager controls, progress bar, open tasks count, and due date.
+  - Your Priorities (NOW / NEXT / LATER Kanban):
+      Displays user's open tasks grouped by Kanban column; supports inline
+      creation, status toggle, drag/move between columns, and subtask CRUD.
+  - Right Rail:
+      Live date/clock, Your Day (calendar meetings), Needs Attention (blocked
+      tasks, tasks waiting, unassigned projects), and Daily Update quick card.
+
+--------------------------------------------------------------------------------
+6. PROJECTS, MILESTONES, TASKS & AUTOMATIC HEALTH WORKFLOW
+--------------------------------------------------------------------------------
+6.1 Project Creation & Automatic Visibility:
+  - New projects automatically start with status = ACTIVE.
+  - Assigning a Department, Team, Team Lead, and Members automatically grants
+    project visibility to the assigned Team, Team Lead, Department Head, and
+    authorized higher-level roles without manual sharing.
+  - Opening any project navigates to the Overview tab by default
+    (/pages/projects/project-tabs/project-detail/project-detail.html?id=...).
+
+6.2 Project Status Lifecycle (ProjectStatus):
+  - Exactly 4 statuses: ACTIVE, ON_HOLD, COMPLETED, CANCELLED.
+  - Allowed transitions:
+      ACTIVE     -> ON_HOLD | COMPLETED | CANCELLED
+      ON_HOLD    -> ACTIVE  | COMPLETED | CANCELLED
+      COMPLETED  -> ACTIVE (Reopen, reason required)
+      CANCELLED  -> ACTIVE (Reopen, reason required)
+  - Reason is required for ON_HOLD, CANCELLED, and Reopen transitions.
+  - Status changes are permission-checked, audited, and recorded in
+    project_status_history.
+
+6.3 Milestones (9-Stage Default Template):
+  - Initializing milestones starts at Stage 1 (Discovery = CURRENT) with
+    Stages 2-9 set to UPCOMING (Design, Development, Testing, Content, Review,
+    Launch Prep, Go Live, Post Launch).
+
+6.4 Tasks & Subtasks:
+  - Tasks belong to an Organization & Project (optional Milestone), with status
+    (TODO, IN_PROGRESS, IN_REVIEW, BLOCKED, COMPLETED, CANCELLED), priority
+    (LOW, MEDIUM, HIGH, URGENT), due date, optional estimatedHours,
+    progressPercent, approvedDueDateExtension, and ordered TaskSubtasks.
+
+6.5 Automatic Project Health Engine (com.brick.project.health):
+  - Formula (configurable per org in project_health_configs, summing to 100%):
+      H = 0.25*T + 0.25*D + 0.20*O + 0.15*B + 0.10*M + 0.05*A
+      T = Effort-weighted Task Completion & Progress (25%)
+      D = Deadline & Schedule Performance vs Expected Progress (25%)
+      O = Overdue Tasks & Priority Severity Penalty (20%)
+      B = Open Blockers & Blocked Tasks (15%)
+      M = Milestone Performance & Overdue Penalties (10%)
+      A = Meaningful Team Activity (Tasks, Daily Updates, Blockers, Time) (5%)
+  - Missing/Non-applicable factors (e.g., no deadline or no milestones) are
+    reweighted proportionally; zero active tasks returns INSUFFICIENT_DATA.
+  - Status Thresholds:
+      80-100 = ON_TRACK | 60-79 = AT_RISK | 0-59 = CRITICAL
+  - Operational Status Isolation:
+      ON_HOLD -> PAUSED | COMPLETED -> COMPLETED | CANCELLED -> CANCELLED
+      (preserves last calculated score without falsely flagging Critical).
+  - Mandatory Risk Overrides (lower status without altering numeric score):
+      Unresolved CRITICAL blocker or passed deadline while incomplete -> CRITICAL;
+      URGENT overdue task or CRITICAL overdue milestone -> at least AT_RISK.
+  - Automatic Recalculation:
+      Event-driven via ProjectHealthRecalcEvent on task, milestone, blocker,
+      daily update, deadline, and status changes, plus scheduled periodic
+      (every 15m) and daily (00:05) overdue checks.
+  - Persistence & APIs (/api/projects/{id}/health[/history|/risks|/factors|/recalculate]):
+      Stores snapshots (project_health_snapshots), trend history
+      (project_health_history), and open/resolved risks (project_health_risks).
+      Frontend Health Card displays score/100, status pill, top 3 risk reasons,
+      2x2 KPIs, Review Blockers link, and full Health Report modal.
+
+--------------------------------------------------------------------------------
+7. DAILY UPDATES & BLOCKER WORKFLOW
+--------------------------------------------------------------------------------
+  - Users submit one Daily Update per project/day (completed summary, progress
+    summary, tomorrow plan, total work minutes, mood tag, optional blockers).
+  - Blockers are stored in daily_update_blockers with severity (LOW, MEDIUM,
+    HIGH, CRITICAL), category, and status (REPORTED, ACKNOWLEDGED, IN_PROGRESS,
+    RESOLVED, CLOSED).
+  - Only authorized Team Leads and Department Heads (within scope) can review,
+    acknowledge, or request clarification on updates.
+  - Submitting updates or resolving blockers publishes events that recalculate
+    Project Health and emit notifications.
+
+--------------------------------------------------------------------------------
+8. CALENDAR, MEETINGS & EXTERNAL SYNC WORKFLOW
+--------------------------------------------------------------------------------
+  - Meetings link to Projects, CalendarEvents, and MeetingParticipants
+    (ORGANIZER, REQUIRED, OPTIONAL) with RSVP status and comments.
+  - Calendar events synchronize automatically from tasks, milestones, daily
+    updates, and meetings via CalendarSyncDomainEvent.
+  - Availability endpoint checks user schedule windows; optional Google Calendar
+    OAuth integration syncs external events.
+
+--------------------------------------------------------------------------------
+9. EXECUTIVE OVERVIEW, GLOBAL SEARCH & ACTIVITY JOURNAL
+--------------------------------------------------------------------------------
+  - Overview (/api/workspace/overview): Calculates Organization Pulse (Healthy,
+    Attention required, Awaiting direction, Delivery at risk, Blocked,
+    Insufficient data), KPIs, Delivery Landscape, Decision Desk, and Blocked
+    Handoffs strictly within the caller's authorized scope.
+  - Global Search: Searches projects, tasks, people, documents, and calendar
+    events with strict RBAC/team isolation + DB-backed SavedSearch persistence.
+  - Activity Journal: Tracks chronological project events with filtering,
+    mentions, detail modals, and formula-injection-safe CSV export.
+
+--------------------------------------------------------------------------------
+10. DATABASE & DEPLOYMENT WORKFLOW
+--------------------------------------------------------------------------------
+  - Schema Source of Truth:
+      d:\brick\src\main\resources\db\migration\V1__init_schema.sql
+      Pure PostgreSQL DDL (141 tables, constraints, FKs, indexes; zero dummy/
+      seed data). Flyway applies V1__init_schema.sql on a fresh PostgreSQL DB,
+      and Hibernate runs with ddl-auto=validate.
+  - Optional Data Dump:
+      d:\brick\src\main\resources\db\brick_db_dump.sql
+      Contains exported Brick HQ organization data (1 org, 3 departments,
+      12 teams, 79 users, 78 employees, 24 active projects, 216 milestones,
+      48 tasks, 79 daily updates, 24 meetings, 24 calendar events).
+      Can be loaded anytime after initial schema creation via:
+      psql -h localhost -p 5432 -U postgres -d brick -f src\main\resources\db\brick_db_dump.sql
+  - Test Profile:
+      application-test.yaml runs H2 in PostgreSQL compatibility mode with
+      ddl-auto=create-drop and flyway.enabled=false (252 automated tests).
+================================================================================

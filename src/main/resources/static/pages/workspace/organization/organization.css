@@ -1,0 +1,135 @@
+.org-data-content {
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+}
+
+.org-identity-card {
+  background: var(--dash-bg-white, #FFFFFF);
+  border: 1px solid var(--dash-border, #EAE5DB);
+  border-radius: 16px;
+  padding: 1.35rem 1.5rem;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.org-identity-main {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+}
+
+.org-identity-badge {
+  width: 54px;
+  height: 54px;
+  border-radius: 14px;
+  background: #171717;
+  color: #DDF247;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 800;
+  font-size: 1.15rem;
+  flex-shrink: 0;
+}
+
+.org-identity-name-row {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  flex-wrap: wrap;
+}
+
+.org-identity-name-row h2 {
+  margin: 0;
+  font-size: 1.3rem;
+  font-weight: 800;
+}
+
+.org-status-pill {
+  font-size: 0.72rem;
+  font-weight: 700;
+  padding: 0.2rem 0.65rem;
+  border-radius: 9999px;
+  background: #DCFCE7;
+  color: #166534;
+}
+
+.org-identity-meta {
+  margin: 0.25rem 0 0;
+  font-size: 0.85rem;
+  color: var(--dash-text-muted, #6B6B66);
+}
+
+.org-info-cards-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1.15rem;
+}
+
+.org-data-panel {
+  background: var(--dash-bg-white, #FFFFFF);
+  border: 1px solid var(--dash-border, #EAE5DB);
+  border-radius: 16px;
+  overflow: hidden;
+}
+
+.org-data-panel-head {
+  padding: 1rem 1.25rem;
+  border-bottom: 1px solid var(--dash-border, #EAE5DB);
+  background: var(--dash-bg-card, #FAF7F1);
+}
+
+.org-data-panel-title {
+  margin: 0;
+  font-size: 0.95rem;
+  font-weight: 800;
+}
+
+.org-info-kv-grid {
+  padding: 1.25rem;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1rem 1.25rem;
+}
+
+.org-info-kv {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+  min-width: 0;
+}
+
+.org-info-kv--full {
+  grid-column: 1 / -1;
+}
+
+.org-info-kv-label {
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--dash-text-light, #8E8A84);
+}
+
+.org-info-kv-val {
+  font-size: 0.88rem;
+  font-weight: 600;
+  color: var(--dash-text-primary, #171717);
+  word-break: break-word;
+}
+
+@media (max-width: 900px) {
+  .org-info-cards-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 560px) {
+  .org-info-kv-grid {
+    grid-template-columns: 1fr;
+  }
+}

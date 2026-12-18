@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>brick — meeting details.</title>
+  <link rel="icon" type="image/png" href="/assets/bric-icon.png" data-company="icon">
+  <script>
+    (function () {
+      document.documentElement.dataset.theme = localStorage.getItem('brick-theme') || 'light';
+      if (localStorage.getItem('brick-sidebar-collapsed') === 'true') {
+        document.documentElement.classList.add('sidebar-collapsed');
+      }
+    })();
+  </script>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Montserrat:wght@600;700;800;900&display=swap">
+  <link rel="stylesheet" href="/fragments/fonts/fonts.css?v=12">
+  <link rel="stylesheet" href="/fragments/theme/theme.css?v=15">
+  <link rel="stylesheet" href="/fragments/theme/reset.css">
+  <link rel="stylesheet" href="/fragments/sidebar/sidebar.css?v=17">
+  <link rel="stylesheet" href="/fragments/navbar/navbar.css?v=17">
+  <link rel="stylesheet" href="meetings.css?v=2">
+</head>
+<body class="dashboard-body">
+  <div class="dash-master-wrapper">
+    <div id="sidebar-mount" class="sidebar-mount-area"></div>
+    <div class="dash-main-area dash-app-main">
+      <div id="navbar-mount" class="navbar-mount-area"></div>
+
+      <main class="meeting-main">
+        <header class="meeting-page-header">
+          <div>
+            <span class="meeting-breadcrumb" id="md-crumb">CALENDAR / MEETING WORKFLOW</span>
+            <h1 class="meeting-hero-title" id="md-title">loading meeting...</h1>
+            <div class="meeting-meta-bar" id="md-meta-pills"></div>
+          </div>
+          <div class="meeting-header-actions" id="md-header-actions">
+            <a class="btn-brick-outline" href="/pages/calendar/calendar-page/calendar.html">&larr; Calendar</a>
+          </div>
+        </header>
+
+        <!-- Recipient Accept / Reject / Tentative / Reschedule Bar -->
+        <div id="md-response-panel"></div>
+
+        <!-- Tabs -->
+        <nav class="meeting-tabs-bar" role="tablist">
+          <button type="button" class="meeting-tab-btn active" data-tab="overview">Overview</button>
+          <button type="button" class="meeting-tab-btn" data-tab="participants">Participants &amp; Responses</button>
+          <button type="button" class="meeting-tab-btn" data-tab="agenda">Agenda &amp; Action Items</button>
+          <button type="button" class="meeting-tab-btn" data-tab="comments">Comments</button>
+          <button type="button" class="meeting-tab-btn" data-tab="attachments">Attachments</button>
+          <button type="button" class="meeting-tab-btn" data-tab="activity">Activity</button>
+        </nav>
+
+        <section id="tab-overview" class="tab-panel"></section>
+        <section id="tab-participants" class="tab-panel" style="display:none;"></section>
+        <section id="tab-agenda" class="tab-panel" style="display:none;"></section>
+        <section id="tab-comments" class="tab-panel" style="display:none;">
+          <div class="comments-sub-switcher">
+            <button type="button" class="btn-brick-lime btn-sm" id="btn-csub-all">All Visible</button>
+            <button type="button" class="btn-brick-outline btn-sm" id="btn-csub-public">Public Comments</button>
+            <button type="button" class="btn-brick-outline btn-sm" id="btn-csub-private">&#128274; Private Comments</button>
+          </div>
+          <div id="comments-public-mount"></div>
+          <div id="comments-private-mount"></div>
+        </section>
+        <section id="tab-attachments" class="tab-panel" style="display:none;"></section>
+        <section id="tab-activity" class="tab-panel" style="display:none;"></section>
+      </main>
+    </div>
+  </div>
+
+  <script src="/fragments/company-data/company-data.js?v=2"></script>
+  <script src="/shared/js/api.js?v=2"></script>
+  <script src="/shared/js/auth.js?v=2"></script>
+  <script src="/fragments/sidebar/sidebar.js?v=17"></script>
+  <script src="/fragments/navbar/navbar.js?v=17"></script>
+  <script src="/pages/calendar/meetings/services/meeting-api.js?v=1"></script>
+  <script src="/pages/calendar/meetings/services/participant-api.js?v=1"></script>
+  <script src="/pages/calendar/meetings/services/meeting-comment-api.js?v=1"></script>
+  <script src="/pages/calendar/meetings/components/employee-mention.js?v=1"></script>
+  <script src="/pages/calendar/meetings/components/attendee-selector.js?v=1"></script>
+  <script src="/pages/calendar/meetings/components/participant-list.js?v=1"></script>
+  <script src="/pages/calendar/meetings/components/response-panel.js?v=1"></script>
+  <script src="/pages/calendar/meetings/components/public-comments.js?v=1"></script>
+  <script src="/pages/calendar/meetings/components/private-comments.js?v=1"></script>
+  <script src="/pages/calendar/meetings/components/agenda-manager.js?v=1"></script>
+  <script src="/pages/calendar/meetings/components/meeting-attachments.js?v=1"></script>
+  <script src="/pages/calendar/meetings/meeting-details.js?v=1"></script>
+</body>
+</html>

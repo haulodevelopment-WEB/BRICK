@@ -1,0 +1,33 @@
+spring:
+  web:
+    resources:
+      static-locations:
+        - file:src/main/resources/static/
+        - classpath:/META-INF/resources/
+        - classpath:/resources/
+        - classpath:/static/
+        - classpath:/public/
+      cache:
+        period: 0
+        cachecontrol:
+          no-cache: true
+          no-store: true
+          must-revalidate: true
+      chain:
+        cache: false
+  devtools:
+    restart:
+      additional-exclude: static/**,public/**,resources/**,META-INF/resources/**,templates/**
+
+brick:
+  setup:
+    require-otp: false
+  dev-portal:
+    enabled: true
+  calendar:
+    google:
+      encryption-secret: ${BRICK_TOKEN_ENCRYPTION_KEY:brick-dev-token-encryption-key-change-in-prod}
+
+logging:
+  level:
+    com.brick: DEBUG

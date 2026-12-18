@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Privacy Policy — Brick</title>
+  <link rel="icon" type="image/png" href="/assets/bric-icon.png" data-company="icon">
+  <script>
+    (function () {
+      var t = localStorage.getItem('brick-theme') || 'light';
+      document.documentElement.dataset.theme = t;
+    })();
+  </script>
+  <link rel="stylesheet" href="/fragments/fonts/fonts.css">
+  <link rel="stylesheet" href="/fragments/theme/theme.css">
+  <link rel="stylesheet" href="/fragments/theme/reset.css">
+  <link rel="stylesheet" href="/fragments/components/components.css">
+  <link rel="stylesheet" href="/pages/legal/legal.css?v=1">
+  <script src="/fragments/company-data/company-data.js"></script>
+</head>
+<body class="brick-legal-body">
+
+  <header class="legal-topbar">
+    <div class="legal-topbar-inner">
+      <a href="/" class="legal-brand" title="Back to Brick">
+        <span class="legal-wordmark">brick<span class="legal-wordmark-dot">.</span></span>
+        <span class="legal-doc-tag">Legal · v1.0</span>
+      </a>
+      <nav class="legal-topbar-nav" aria-label="Legal navigation">
+        <a href="/terms" class="legal-nav-pill">Terms of Service</a>
+        <a href="/privacy" class="legal-nav-pill active" aria-current="page">Privacy Policy</a>
+        <button type="button" class="legal-nav-pill" onclick="window.print()">Print</button>
+        <a href="/pages/login-register/register/register.html" class="legal-nav-pill">Registration ↗</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="legal-shell">
+    <aside class="legal-toc-card" aria-label="Table of contents">
+      <h2 class="legal-toc-title">On This Page</h2>
+      <ul class="legal-toc-list">
+        <li><a href="#overview">1. Overview</a></li>
+        <li><a href="#data-collected">2. Data We Collect</a></li>
+        <li><a href="#cookies">3. Cookies &amp; Sessions</a></li>
+        <li><a href="#how-used">4. How Data Is Used</a></li>
+        <li><a href="#google-calendar">5. Google Calendar Data</a></li>
+        <li><a href="#security">6. Security Controls</a></li>
+        <li><a href="#retention">7. Retention &amp; Deletion</a></li>
+        <li><a href="#rights-contact">8. Your Rights &amp; Contact</a></li>
+      </ul>
+    </aside>
+
+    <article class="legal-doc-card">
+      <header class="legal-doc-header">
+        <div class="legal-meta-row">
+          <span class="legal-version-badge">Version v1.0</span>
+          <span class="legal-updated-pill">Effective Date: January 1, 2026</span>
+        </div>
+        <h1 class="legal-doc-title">BRICK Workspace Privacy Policy</h1>
+        <p class="legal-doc-lead">
+          This Privacy Policy explains how BRICK collects, stores, isolates, and protects organization, employee, collaboration, and calendar data across your workspace.
+        </p>
+      </header>
+
+      <section id="overview" class="legal-section">
+        <h2>1. Overview</h2>
+        <p>
+          BRICK processes workplace data solely to deliver organization management, project execution, calendar scheduling, meetings, inbox notifications, and direct messaging requested by your company workspace. This policy corresponds to Privacy Policy version <strong>v1.0</strong>.
+        </p>
+      </section>
+
+      <section id="data-collected" class="legal-section">
+        <h2>2. Information We Collect</h2>
+        <ul>
+          <li><strong>Account &amp; Profile Details:</strong> Name, work email, job title, phone number, profile avatar, and hashed credentials.</li>
+          <li><strong>Organization Metadata:</strong> Company legal details, registered and billing addresses, departments, teams, reporting relationships, and membership roles.</li>
+          <li><strong>Work &amp; Collaboration Records:</strong> Projects, specifications, milestones, tasks, daily updates, meetings, attendee responses, public/private comments, personal messages, notifications, and uploaded attachments.</li>
+          <li><strong>Audit &amp; Acceptance Records:</strong> Legal consent version records (<code>legal_acceptances</code>) and workspace activity/audit events.</li>
+        </ul>
+      </section>
+
+      <section id="cookies" class="legal-section">
+        <h2>3. Cookies &amp; Session Management</h2>
+        <p>
+          BRICK uses strictly necessary functional cookies for authentication and request protection:
+        </p>
+        <ul>
+          <li><code>BRICK_SESSION</code> — HttpOnly, SameSite=Lax session cookie maintaining authenticated workspace access.</li>
+          <li><code>XSRF-TOKEN</code> — CSRF protection cookie validating state-changing requests.</li>
+        </ul>
+      </section>
+
+      <section id="how-used" class="legal-section">
+        <h2>4. How Data Is Used &amp; Tenant Isolation</h2>
+        <p>
+          Every API request verifies active organization membership so workspace data stays strictly scoped to your organization. Private meeting comments and personal conversations are restricted exclusively to explicitly addressed recipients and participants.
+        </p>
+      </section>
+
+      <section id="google-calendar" class="legal-section">
+        <h2>5. Google Calendar Integration &amp; OAuth Tokens</h2>
+        <div class="legal-callout">
+          When enabled by an administrator and connected by a user, OAuth client secrets, access tokens, and refresh tokens are encrypted at rest using <strong>AES-256-GCM</strong>. Tokens are used only for authorized calendar sync and webhook channel renewal, and may be disconnected at any time from the Calendar page.
+        </div>
+      </section>
+
+      <section id="security" class="legal-section">
+        <h2>6. Security Practices</h2>
+        <ul>
+          <li><strong>Password Storage:</strong> Passwords are hashed using BCrypt (never stored in plaintext in operational authentication tables).</li>
+          <li><strong>File Upload Validation:</strong> Profile avatars and attachments undergo MIME-type and magic-byte validation, with unsafe active formats such as SVG and HTML blocked.</li>
+          <li><strong>Role-Based Access Control:</strong> Administrative actions require verified Owner/Admin privileges or scoped leadership assignments.</li>
+        </ul>
+      </section>
+
+      <section id="retention" class="legal-section">
+        <h2>7. Data Retention &amp; Workspace Removal</h2>
+        <p>
+          Workspace records remain stored in your organization’s PostgreSQL database while the workspace is active. Administrators may update employee statuses, clean attachment storage, export backups, or purge workspace data according to company retention policies.
+        </p>
+      </section>
+
+      <section id="rights-contact" class="legal-section">
+        <h2>8. Your Rights &amp; Contact</h2>
+        <p>
+          Employees may review or update their profile details and notification preferences inside BRICK Settings, or contact their workspace Owner/Admin for organization data requests. Privacy inquiries may also be directed to <a href="mailto:support@brick.app" data-company="mail" class="legal-inline-link">support@brick.app</a>.
+        </p>
+      </section>
+
+      <footer class="legal-doc-footer">
+        <span data-company="copyright">© 2026 Brick. All rights reserved.</span>
+        <span>See also: <a href="/terms" class="legal-inline-link">Terms of Service</a></span>
+      </footer>
+    </article>
+  </main>
+
+</body>
+</html>

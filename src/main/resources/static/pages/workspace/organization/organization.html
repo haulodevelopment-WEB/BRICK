@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>brick — organization data.</title>
+  <link rel="icon" type="image/png" href="/assets/bric-icon.png" data-company="icon">
+  <script>
+    (function () {
+      var t = localStorage.getItem('brick-theme') || 'light';
+      document.documentElement.dataset.theme = t;
+      if (localStorage.getItem('brick-sidebar-collapsed') === 'true') {
+        document.documentElement.classList.add('sidebar-collapsed');
+      }
+    })();
+  </script>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Inter+Tight:wght@400;500;600;700;800;900&family=Montserrat:wght@400;500;600;700;800;900&display=swap">
+  <link rel="stylesheet" href="/fragments/fonts/fonts.css?v=12">
+  <link rel="stylesheet" href="/fragments/theme/theme.css?v=15">
+  <link rel="stylesheet" href="/fragments/theme/reset.css">
+  <link rel="stylesheet" href="/fragments/sidebar/sidebar.css?v=17">
+  <link rel="stylesheet" href="/fragments/navbar/navbar.css?v=17">
+  <link rel="stylesheet" href="/shared/css/org-management.css?v=9">
+  <link rel="stylesheet" href="/pages/workspace/organization/organization.css?v=4">
+</head>
+<body class="dashboard-body org-page-body">
+  <div class="dash-master-wrapper">
+    <div id="sidebar-mount" class="sidebar-mount-area"></div>
+
+    <div class="dash-main-area">
+      <div id="navbar-mount" class="navbar-mount-area"></div>
+
+      <nav class="org-subnav" aria-label="Workspace sections">
+        <a href="/pages/workspace/workspace.html" class="org-subnav-link">Workspace Overview</a>
+        <a href="/workspace/organization" class="org-subnav-link active">Organization Data</a>
+        <a href="/pages/workspace/employees/employees.html" class="org-subnav-link">Employees</a>
+        <a href="/workspace/departments" class="org-subnav-link">Departments</a>
+        <a href="/workspace/teams" class="org-subnav-link">Teams</a>
+        <a href="/pages/workspace/roles-permissions/roles-permissions.html" class="org-subnav-link">Roles &amp; Permissions</a>
+        <a href="/pages/workspace/employees/employees.html#structure" class="org-subnav-link">Team Structure</a>
+        <a href="/pages/workspace/employees/tabs/employee-invitations/invitations.html" class="org-subnav-link">Employee Onboarding</a>
+      </nav>
+
+      <main class="org-content org-data-content">
+        <header class="org-header-row">
+          <div>
+            <div class="org-breadcrumb">WORKSPACE / ORGANIZATION DATA</div>
+            <h1 class="org-title">Organization Data<span class="org-title-dot">.</span></h1>
+            <p class="org-subtitle">Company profile, registered address, and workspace details.</p>
+          </div>
+          <div class="org-header-actions">
+            <button type="button" class="org-btn-secondary" id="btn-org-data-refresh">Refresh</button>
+          </div>
+        </header>
+
+        <div id="org-data-error" class="org-error-banner org-hidden"></div>
+
+        <!-- Organization Identity Card -->
+        <section class="org-identity-card" id="org-identity-card">
+          <div class="org-identity-main">
+            <div class="org-identity-badge" id="org-identity-initials">OR</div>
+            <div>
+              <div class="org-identity-name-row">
+                <h2 id="org-identity-name">Loading…</h2>
+                <span class="org-status-pill" id="org-identity-status">ACTIVE</span>
+              </div>
+              <p class="org-identity-meta" id="org-identity-meta"></p>
+            </div>
+          </div>
+        </section>
+
+        <!-- Company & Address Details Grid -->
+        <div class="org-info-cards-grid">
+          <section class="org-data-panel">
+            <div class="org-data-panel-head">
+              <h3 class="org-data-panel-title">Company Information</h3>
+            </div>
+            <div class="org-info-kv-grid" id="org-company-details"></div>
+          </section>
+
+          <section class="org-data-panel">
+            <div class="org-data-panel-head">
+              <h3 class="org-data-panel-title">Registered Address &amp; Legal</h3>
+            </div>
+            <div class="org-info-kv-grid" id="org-address-details"></div>
+          </section>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <script src="/fragments/company-data/company-data.js?v=2"></script>
+  <script src="/shared/js/api.js?v=8"></script>
+  <script src="/shared/js/auth.js?v=7"></script>
+  <script src="/fragments/sidebar/sidebar.js?v=17"></script>
+  <script src="/fragments/navbar/navbar.js?v=17"></script>
+  <script src="/shared/js/org-management.js?v=8"></script>
+  <script src="/pages/workspace/components/workspace-scope-filter.js?v=6"></script>
+  <script src="/pages/workspace/organization/organization.js?v=3"></script>
+</body>
+</html>

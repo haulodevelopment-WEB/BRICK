@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Share Profile — Brick</title>
+  <link rel="icon" type="image/png" href="/assets/bric-icon.png">
+  <script>
+    (function () {
+      var t = localStorage.getItem('brick-theme') || 'light';
+      document.documentElement.dataset.theme = t;
+    })();
+  </script>
+  <link rel="stylesheet" href="/fragments/fonts/fonts.css">
+  <link rel="stylesheet" href="/fragments/theme/theme.css">
+  <link rel="stylesheet" href="/fragments/theme/reset.css">
+  <link rel="stylesheet" href="/fragments/components/components.css">
+  <link rel="stylesheet" href="/fragments/sidebar/sidebar.css?v=16">
+  <link rel="stylesheet" href="/fragments/navbar/navbar.css">
+  <link rel="stylesheet" href="/pages/profile-page/profile.css?v=8">
+  <link rel="stylesheet" href="/pages/profile-page/share-profile/share-profile.css?v=2">
+</head>
+<body class="dashboard-body">
+  <div class="dash-master-wrapper">
+    <div id="sidebar-mount" class="sidebar-mount-area"></div>
+    <div class="dash-main-area">
+      <div id="navbar-mount" class="navbar-mount-area"></div>
+
+      <main class="sp-shell">
+        <div class="sp-topbar">
+          <div>
+            <div class="profile-eyebrow">PROFILE SHARING STUDIO</div>
+            <h1 class="sp-title">Share your profile.</h1>
+            <p class="profile-item-sub">Choose what you want to share, customize fields separately, preview live, and export PDF, PNG card, secure link, or email.</p>
+          </div>
+          <a href="/profile" class="profile-btn-secondary" style="text-decoration:none;">&larr; Back to My Profile</a>
+        </div>
+
+        <div class="sp-step-pills" id="sp-nav-pills">
+          <button type="button" class="sp-step-pill active" data-sp-tab="select">1. Select Outputs</button>
+          <button type="button" class="sp-step-pill" data-sp-tab="customize">2. Customize &amp; Preview</button>
+          <button type="button" class="sp-step-pill" data-sp-tab="share">3. Share, Download &amp; Links</button>
+          <button type="button" class="sp-step-pill" data-sp-tab="history">4. Active Links &amp; History</button>
+        </div>
+
+        <div id="sp-mount">Loading sharing workspace...</div>
+      </main>
+    </div>
+  </div>
+
+  <div id="profile-toast" class="profile-toast d-none" role="status" aria-live="polite"></div>
+
+  <script src="/shared/js/api.js?v=7"></script>
+  <script src="/shared/js/auth.js?v=5"></script>
+  <script src="/fragments/sidebar/sidebar.js?v=16"></script>
+  <script src="/fragments/navbar/navbar.js?v=17"></script>
+  <script src="/pages/profile-page/share-profile/share-profile.js?v=2"></script>
+</body>
+</html>

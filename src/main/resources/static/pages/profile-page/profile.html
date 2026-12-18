@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>My Profile — Brick</title>
+  <link rel="icon" type="image/png" href="/assets/bric-icon.png" data-company="icon">
+  <script>
+    (function () {
+      var t = localStorage.getItem('brick-theme') || 'light';
+      document.documentElement.dataset.theme = t;
+      if (localStorage.getItem('brick-sidebar-collapsed') === 'true') {
+        document.documentElement.classList.add('sidebar-collapsed');
+      }
+    })();
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Inter+Tight:wght@600;700;800&display=swap">
+  <link rel="stylesheet" href="/fragments/fonts/fonts.css">
+  <link rel="stylesheet" href="/fragments/theme/theme.css">
+  <link rel="stylesheet" href="/fragments/theme/reset.css">
+  <link rel="stylesheet" href="/fragments/components/components.css">
+  <link rel="stylesheet" href="/fragments/utilities/utilities.css">
+  <link rel="stylesheet" href="/fragments/sidebar/sidebar.css?v=16">
+  <link rel="stylesheet" href="/fragments/navbar/navbar.css">
+  <link rel="stylesheet" href="/shared/css/org-management.css">
+  <link rel="stylesheet" href="/pages/profile-page/profile.css?v=15">
+  <link rel="stylesheet" href="/pages/profile-page/tabs/activity-work/login-activity/login-activity.css?v=1">
+  <link rel="stylesheet" href="/shared/css/daily-update.css?v=1">
+  <script src="/fragments/company-data/company-data.js"></script>
+</head>
+<body class="dashboard-body">
+  <div class="dash-master-wrapper">
+    <div id="sidebar-mount" class="sidebar-mount-area"></div>
+
+    <div class="dash-main-area">
+      <div id="navbar-mount" class="navbar-mount-area"></div>
+
+      <main class="profile-content-wrapper">
+        <section id="profile-header-mount" class="profile-hero-card">
+          <div class="profile-item-sub">Loading your profile...</div>
+        </section>
+
+        <nav class="profile-tabs-bar" role="tablist" aria-label="My Profile Sections">
+          <button type="button" class="profile-tab-btn active" data-profile-tab="overview" role="tab" aria-selected="true">
+            <span class="profile-tab-num">01</span>
+            <span class="profile-tab-label">Overview</span>
+          </button>
+          <button type="button" class="profile-tab-btn" data-profile-tab="personal" role="tab" aria-selected="false">
+            <span class="profile-tab-num">02</span>
+            <span class="profile-tab-label">Personal</span>
+          </button>
+          <button type="button" class="profile-tab-btn" data-profile-tab="professional" role="tab" aria-selected="false">
+            <span class="profile-tab-num">03</span>
+            <span class="profile-tab-label">Professional</span>
+          </button>
+          <button type="button" class="profile-tab-btn" data-profile-tab="activity" role="tab" aria-selected="false">
+            <span class="profile-tab-num">04</span>
+            <span class="profile-tab-label">Activity &amp; Work</span>
+          </button>
+          <button type="button" class="profile-tab-btn d-none" data-profile-tab="my-team" role="tab" aria-selected="false">
+            <span class="profile-tab-num">TM</span>
+            <span class="profile-tab-label" id="tab-label-my-team">My Team</span>
+          </button>
+          <button type="button" class="profile-tab-btn d-none" data-profile-tab="my-department" role="tab" aria-selected="false">
+            <span class="profile-tab-num">DP</span>
+            <span class="profile-tab-label">My Department</span>
+          </button>
+          <button type="button" class="profile-tab-btn d-none" data-profile-tab="organization" role="tab" aria-selected="false">
+            <span class="profile-tab-num">ORG</span>
+            <span class="profile-tab-label">Organization</span>
+          </button>
+          <button type="button" class="profile-tab-btn d-none" data-profile-tab="hr-overview" role="tab" aria-selected="false">
+            <span class="profile-tab-num">HR</span>
+            <span class="profile-tab-label">HR Overview</span>
+          </button>
+          <button type="button" class="profile-tab-btn" data-profile-tab="security" role="tab" aria-selected="false">
+            <span class="profile-tab-num">05</span>
+            <span class="profile-tab-label">Security</span>
+          </button>
+          <button type="button" class="profile-tab-btn" data-profile-tab="preferences" role="tab" aria-selected="false">
+            <span class="profile-tab-num">06</span>
+            <span class="profile-tab-label">Preferences</span>
+          </button>
+        </nav>
+
+        <section id="tab-overview" class="profile-tab-pane active"></section>
+        <section id="tab-personal" class="profile-tab-pane"></section>
+        <section id="tab-professional" class="profile-tab-pane"></section>
+
+        <section id="tab-activity" class="profile-tab-pane">
+          <div id="activity-login-mount" style="margin-bottom:1.5rem;"></div>
+          <div class="profile-card" id="activity-projects-mount"></div>
+          <div class="profile-two-col">
+            <div class="profile-card" id="activity-tasks-mount"></div>
+            <div class="profile-card" id="activity-meetings-mount"></div>
+          </div>
+          <div class="profile-card" id="activity-documents-mount"></div>
+          <div class="profile-card" id="activity-daily-updates-mount"></div>
+          <div class="profile-card" id="activity-timeline-mount"></div>
+        </section>
+
+        <section id="tab-my-team" class="profile-tab-pane"></section>
+        <section id="tab-my-department" class="profile-tab-pane"></section>
+        <section id="tab-organization" class="profile-tab-pane"></section>
+        <section id="tab-hr-overview" class="profile-tab-pane"></section>
+        <section id="tab-security" class="profile-tab-pane"></section>
+        <section id="tab-preferences" class="profile-tab-pane"></section>
+      </main>
+    </div>
+  </div>
+
+  <!-- Shared Modal Backdrop -->
+  <div id="profile-modal-backdrop" class="org-modal-backdrop" role="dialog" aria-modal="true">
+    <div class="org-modal-card" style="max-width: 680px;">
+      <div class="org-modal-header">
+        <div>
+          <div id="profile-modal-eyebrow" class="profile-eyebrow">MY PROFILE</div>
+          <h2 id="profile-modal-title" class="profile-card-title" style="font-size:1.15rem;">Edit</h2>
+        </div>
+        <button type="button" class="profile-btn-secondary" data-close-profile-modal aria-label="Close">×</button>
+      </div>
+      <div id="profile-modal-body" class="org-modal-body"></div>
+    </div>
+  </div>
+
+  <div id="profile-toast" class="profile-toast d-none" role="status" aria-live="polite"></div>
+
+  <script src="/shared/js/api.js?v=8"></script>
+  <script src="/shared/js/auth.js?v=7"></script>
+  <script src="/fragments/sidebar/sidebar.js?v=16"></script>
+  <script src="/fragments/navbar/navbar.js?v=17"></script>
+  <script src="/shared/components/notification-preferences.js"></script>
+  <script src="/shared/components/daily-update-modal.js?v=1"></script>
+
+  <script src="/pages/profile-page/services/profile-api.js?v=6"></script>
+  <script src="/pages/profile-page/services/profile-state.js?v=1"></script>
+  <script src="/pages/profile-page/services/profile-utils.js?v=3"></script>
+  <script src="/pages/profile-page/services/profile-permissions.js?v=1"></script>
+  <script src="/pages/profile-page/modals/edit-profile/edit-profile-modal.js?v=3"></script>
+  <script src="/pages/profile-page/modals/change-avatar/change-avatar-modal.js?v=2"></script>
+  <script src="/pages/profile-page/modals/change-password/change-password-modal.js?v=3"></script>
+  <script src="/pages/profile-page/modals/terminate-session/terminate-session-modal.js?v=2"></script>
+  <script src="/pages/profile-page/modals/log-time/log-time-modal.js?v=1"></script>
+
+  <script src="/pages/profile-page/components/profile-header/profile-header.js?v=3"></script>
+  <script src="/pages/profile-page/tabs/overview/components/personal-overview.js?v=9"></script>
+  <script src="/pages/profile-page/tabs/overview/components/profile-overview.js?v=2"></script>
+  <script src="/pages/profile-page/tabs/overview/overview.js?v=1"></script>
+  <script src="/pages/profile-page/tabs/personal/personal.js?v=1"></script>
+  <script src="/pages/profile-page/tabs/professional/professional.js?v=1"></script>
+  <script src="/pages/profile-page/tabs/activity-work/projects/profile-projects.js?v=1"></script>
+  <script src="/pages/profile-page/tabs/activity-work/tasks/profile-tasks.js?v=1"></script>
+  <script src="/pages/profile-page/tabs/activity-work/meetings/profile-meetings.js?v=1"></script>
+  <script src="/pages/profile-page/tabs/activity-work/timeline/activity-timeline.js?v=2"></script>
+  <script src="/pages/profile-page/tabs/role-views/role-views.js?v=3"></script>
+  <script src="/pages/profile-page/tabs/role-views/my-team/my-team.js?v=1"></script>
+  <script src="/pages/profile-page/tabs/role-views/my-department/my-department.js?v=1"></script>
+  <script src="/pages/profile-page/tabs/role-views/organization/organization.js?v=1"></script>
+  <script src="/pages/profile-page/tabs/role-views/hr-overview/hr-overview.js?v=1"></script>
+  <script src="/pages/profile-page/tabs/activity-work/login-activity/login-activity.js?v=1"></script>
+  <script src="/pages/profile-page/tabs/security/security.js?v=3"></script>
+  <script src="/pages/profile-page/tabs/preferences/preferences.js?v=2"></script>
+
+  <script src="/pages/profile-page/profile.js?v=6"></script>
+</body>
+</html>

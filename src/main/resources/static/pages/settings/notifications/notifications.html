@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>brick — notification preferences.</title>
+  <link rel="icon" type="image/png" href="/assets/bric-icon.png">
+  <script>
+    (function () {
+      var t = localStorage.getItem('brick-theme') || 'light';
+      document.documentElement.dataset.theme = t;
+      if (localStorage.getItem('brick-sidebar-collapsed') === 'true') {
+        document.documentElement.classList.add('sidebar-collapsed');
+      }
+    })();
+  </script>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap">
+  <link rel="stylesheet" href="/fragments/fonts/fonts.css?v=12">
+  <link rel="stylesheet" href="/fragments/theme/theme.css?v=16">
+  <link rel="stylesheet" href="/fragments/theme/reset.css">
+  <link rel="stylesheet" href="/fragments/sidebar/sidebar.css?v=16">
+  <link rel="stylesheet" href="/fragments/navbar/navbar.css?v=16">
+  <link rel="stylesheet" href="notifications.css?v=1">
+</head>
+<body class="dashboard-body np-body">
+  <div class="dash-master-wrapper">
+    <div id="sidebar-mount" class="sidebar-mount-area"></div>
+    <div class="dash-main-area np-main">
+      <div id="navbar-mount" class="navbar-mount-area"></div>
+      <main class="np-canvas">
+        <header class="np-header">
+          <div>
+            <nav class="np-breadcrumb">
+              <a href="/pages/settings/settings.html">SETTINGS</a>
+              <span>/</span>
+              <span>NOTIFICATIONS</span>
+            </nav>
+            <h1 class="np-title">notification preferences.</h1>
+            <p class="np-subtitle">Control Inbox event categories, quiet hours, sound alerts, and muted threads.</p>
+          </div>
+          <div class="np-header-links">
+            <a href="/pages/settings/settings.html?tab=notifications" class="np-btn-link">Workspace Settings</a>
+            <a href="/pages/inbox/inbox.html" class="np-btn-link">Back to Inbox</a>
+          </div>
+        </header>
+
+        <div id="notification-preferences-mount"></div>
+      </main>
+    </div>
+  </div>
+
+  <div id="np-toast" style="display:none;position:fixed;bottom:24px;right:24px;background:#141414;color:#fff;padding:12px 18px;border-radius:10px;font-size:13px;font-weight:700;z-index:9999;"></div>
+
+  <script src="/fragments/company-data/company-data.js?v=2"></script>
+  <script src="/shared/js/api.js?v=2"></script>
+  <script src="/shared/js/auth.js?v=3"></script>
+  <script src="/fragments/sidebar/sidebar.js?v=16"></script>
+  <script src="/fragments/navbar/navbar.js?v=17"></script>
+  <script src="/shared/components/notification-preferences.js?v=1"></script>
+  <script src="notifications.js?v=2"></script>
+</body>
+</html>

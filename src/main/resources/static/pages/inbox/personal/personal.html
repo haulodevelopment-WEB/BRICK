@@ -1,0 +1,20 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>brick — Personal Inbox</title>
+  <script>
+    (function () {
+      var target = new URL('/pages/inbox/inbox.html', window.location.origin);
+      var current = new URLSearchParams(window.location.search);
+      current.forEach(function (v, k) { target.searchParams.set(k, v); });
+      target.searchParams.set('tab', 'personal');
+      window.location.replace(target.toString());
+    })();
+  </script>
+</head>
+<body>
+  <p>Redirecting to <a href="/pages/inbox/inbox.html?tab=personal">BRICK Personal Inbox</a>...</p>
+</body>
+</html>

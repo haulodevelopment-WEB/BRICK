@@ -1,0 +1,428 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>brick — employee details.</title>
+  <link rel="icon" type="image/png" href="/assets/bric-icon.png" data-company="icon">
+  <script>
+    (function () {
+      var t = localStorage.getItem('brick-theme') || 'light';
+      document.documentElement.dataset.theme = t;
+      if (localStorage.getItem('brick-sidebar-collapsed') === 'true') {
+        document.documentElement.classList.add('sidebar-collapsed');
+      }
+    })();
+  </script>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Inter+Tight:wght@400;500;600;700;800;900&family=Montserrat:wght@400;500;600;700;800;900&display=swap">
+  <link rel="stylesheet" href="/fragments/fonts/fonts.css?v=12">
+  <link rel="stylesheet" href="/fragments/theme/theme.css?v=15">
+  <link rel="stylesheet" href="/fragments/theme/reset.css">
+  <link rel="stylesheet" href="/fragments/sidebar/sidebar.css?v=17">
+  <link rel="stylesheet" href="/fragments/navbar/navbar.css?v=17">
+  <link rel="stylesheet" href="/shared/css/org-management.css?v=8">
+  <link rel="stylesheet" href="/pages/workspace/employees/employee-details.css?v=1">
+</head>
+<body class="dashboard-body org-page-body">
+  <div class="org-master-wrapper">
+    <div id="sidebar-mount" class="sidebar-mount-area"></div>
+    <div class="org-main-area">
+      <div id="navbar-mount"></div>
+
+      <nav class="org-subnav" aria-label="Organization Structure">
+        <a href="/pages/workspace/workspace.html" class="org-subnav-link">Workspace Overview</a>
+        <a href="/pages/workspace/employees/employees.html" class="org-subnav-link active">Employees</a>
+        <a href="/workspace/departments" class="org-subnav-link">Departments</a>
+        <a href="/workspace/teams" class="org-subnav-link">Teams</a>
+        <a href="/pages/workspace/roles-permissions/roles-permissions.html" class="org-subnav-link">Roles &amp; Permissions</a>
+        <a href="/pages/workspace/employees/employees.html#structure" class="org-subnav-link">Team Structure</a>
+        <a href="/pages/workspace/employees/tabs/employee-invitations/invitations.html" class="org-subnav-link">Employee Invitations</a>
+      </nav>
+
+      <main class="org-content">
+        <div class="org-breadcrumb">
+          <a href="/pages/workspace/employees/employees.html">EMPLOYEES</a>
+          <span>/</span>
+          <span id="ed-breadcrumb-code">PROFILE</span>
+        </div>
+
+        <section class="org-hero-card">
+          <div class="ed-hero-left">
+            <div class="ed-avatar" id="ed-avatar">BR</div>
+            <div>
+              <div class="ed-badges-row">
+                <span class="org-code-pill" id="ed-emp-code">EMP-0000</span>
+                <span class="ed-status-pill" id="ed-status-pill">ACTIVE</span>
+                <span class="ed-role-pill" id="ed-op-role-pill">Employee</span>
+                <span class="ed-role-pill" id="ed-org-role-pill">MEMBER</span>
+                <span class="ed-role-pill ed-viewer-pill" id="ed-viewer-pill">Viewing as: Member</span>
+              </div>
+              <h1 class="ed-hero-name" id="ed-hero-name">Loading employee...</h1>
+              <p class="ed-hero-sub" id="ed-hero-sub">Email &middot; Job Title</p>
+            </div>
+          </div>
+          <div class="ed-hero-actions">
+            <a href="/pages/workspace/employees/employees.html" class="org-btn-secondary">Back to Employees</a>
+            <button type="button" id="btn-open-transfer-modal" class="org-btn-primary org-hidden">Change Department</button>
+            <button type="button" id="btn-toggle-suspend" class="org-btn-secondary org-hidden">Suspend</button>
+            <button type="button" id="btn-deactivate-emp" class="org-btn-danger org-hidden">Deactivate</button>
+          </div>
+        </section>
+
+        <!-- 7 Tabs Navigation -->
+        <div class="org-tabs-bar" role="tablist" aria-label="Employee Details Sections">
+          <button type="button" class="org-tab-btn active" data-tab="overview" role="tab">Overview</button>
+          <button type="button" class="org-tab-btn" data-tab="organization" role="tab">Organization</button>
+          <button type="button" class="org-tab-btn" data-tab="teams" role="tab">Teams (<span id="count-teams">0</span>)</button>
+          <button type="button" class="org-tab-btn" data-tab="projects" role="tab">Projects (<span id="count-projects">0</span>)</button>
+          <button type="button" class="org-tab-btn" data-tab="tasks" role="tab">Tasks (<span id="count-tasks">0</span>)</button>
+          <button type="button" class="org-tab-btn" data-tab="documents" role="tab">Documents (<span id="count-documents">0</span>)</button>
+          <button type="button" class="org-tab-btn" data-tab="activity" role="tab">Activity (<span id="count-activity">0</span>)</button>
+          <button type="button" class="org-tab-btn" data-tab="history" role="tab">History (<span id="count-history">0</span>)</button>
+        </div>
+
+        <div id="ed-error-banner" class="org-error-banner org-hidden"></div>
+
+        <!-- TAB 1: Overview -->
+        <section class="org-tab-pane active" id="tab-overview">
+          <div class="org-kpi-grid">
+            <div class="org-kpi-card org-kpi-card--accent">
+              <span class="org-kpi-label">Primary Department</span>
+              <span class="org-kpi-val ed-kpi-sm" id="kpi-dept">Unassigned</span>
+              <span class="org-kpi-hint" id="kpi-dept-role">No department role</span>
+            </div>
+            <div class="org-kpi-card">
+              <span class="org-kpi-label">Active Teams</span>
+              <span class="org-kpi-val" id="kpi-teams">0</span>
+              <span class="org-kpi-hint">Current memberships</span>
+            </div>
+            <div class="org-kpi-card">
+              <span class="org-kpi-label">Projects</span>
+              <span class="org-kpi-val" id="kpi-projects">0</span>
+              <span class="org-kpi-hint">Assigned or owned</span>
+            </div>
+            <div class="org-kpi-card">
+              <span class="org-kpi-label">Tasks</span>
+              <span class="org-kpi-val" id="kpi-tasks">0</span>
+              <span class="org-kpi-hint">Total assigned tasks</span>
+            </div>
+          </div>
+
+          <div id="ed-work-summary-wrap" class="org-card org-hidden" style="margin-top:1.25rem;">
+            <div class="ed-card-header-row">
+              <div>
+                <h2 class="ed-card-title">Work Overview</h2>
+                <p class="ed-card-subtitle" id="ed-work-summary-sub">Scoped project &amp; task delivery metrics</p>
+              </div>
+            </div>
+            <div class="org-kpi-grid" id="ed-work-summary-kpis"></div>
+          </div>
+
+          <div class="ed-two-col">
+            <div class="org-card">
+              <h2 class="ed-card-title">Employee Profile</h2>
+              <dl class="ed-dl" id="ed-profile-dl"></dl>
+            </div>
+            <div class="org-card">
+              <div class="ed-card-header-row">
+                <h2 class="ed-card-title">Responsibilities</h2>
+              </div>
+              <div id="ed-responsibilities-list" class="ed-stack-list"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- TAB 2: Organization -->
+        <section class="org-tab-pane" id="tab-organization">
+          <div class="org-card">
+            <div class="ed-card-header-row">
+              <div>
+                <h2 class="ed-card-title">Organizational Information</h2>
+                <p class="ed-card-subtitle">Employee account, department membership, and team memberships are managed independently.</p>
+              </div>
+              <div class="ed-inline-actions">
+                <button type="button" id="btn-org-change-dept" class="org-btn-primary org-hidden">Change Department</button>
+                <a href="/workspace/teams" class="org-btn-secondary">Manage Teams</a>
+              </div>
+            </div>
+            <div class="ed-org-grid" id="ed-org-info-grid"></div>
+          </div>
+        </section>
+
+        <!-- TAB 3: Teams -->
+        <section class="org-tab-pane" id="tab-teams">
+          <div class="org-tab-subbar">
+            <h2 class="ed-card-title" style="margin:0;">Team Memberships</h2>
+            <div class="org-view-toggle" role="group" aria-label="Employee teams view mode">
+              <button type="button" class="org-view-btn active" id="ed-teams-btn-cards" data-view="cards">Cards</button>
+              <button type="button" class="org-view-btn" id="ed-teams-btn-table" data-view="table">Table</button>
+            </div>
+          </div>
+          <div class="org-cards-grid" id="ed-teams-cards"></div>
+          <div class="org-dir-table-wrap" id="ed-teams-table-wrap" style="display:none;">
+            <div class="org-dir-table-scroll">
+              <table class="org-dir-table">
+                <thead>
+                  <tr>
+                    <th>Team</th>
+                    <th>Department</th>
+                    <th>Role</th>
+                    <th>Status</th>
+                    <th>Joined</th>
+                    <th>Action</th>
+                  </tr>
+                </thead>
+                <tbody id="ed-teams-tbody"></tbody>
+              </table>
+            </div>
+          </div>
+          <div class="org-pagination-bar" id="ed-teams-pagination-bar" style="display:none;">
+            <div class="org-pagination-info" id="ed-teams-pagination-info"></div>
+            <div class="org-pagination-controls" id="ed-teams-pagination-controls"></div>
+          </div>
+        </section>
+
+        <!-- TAB 4: Projects -->
+        <section class="org-tab-pane" id="tab-projects">
+          <div class="org-tab-subbar">
+            <h2 class="ed-card-title" style="margin:0;">Assigned Projects</h2>
+            <div class="org-view-toggle" role="group" aria-label="Employee projects view mode">
+              <button type="button" class="org-view-btn active" id="ed-projects-btn-cards" data-view="cards">Cards</button>
+              <button type="button" class="org-view-btn" id="ed-projects-btn-table" data-view="table">Table</button>
+            </div>
+          </div>
+          <div class="org-cards-grid" id="ed-projects-cards"></div>
+          <div class="org-dir-table-wrap" id="ed-projects-table-wrap" style="display:none;">
+            <div class="org-dir-table-scroll">
+              <table class="org-dir-table">
+                <thead>
+                  <tr>
+                    <th>Project</th>
+                    <th>Team</th>
+                    <th>Role</th>
+                    <th>Status</th>
+                    <th>Progress</th>
+                  </tr>
+                </thead>
+                <tbody id="ed-projects-tbody"></tbody>
+              </table>
+            </div>
+          </div>
+          <div class="org-pagination-bar" id="ed-projects-pagination-bar" style="display:none;">
+            <div class="org-pagination-info" id="ed-projects-pagination-info"></div>
+            <div class="org-pagination-controls" id="ed-projects-pagination-controls"></div>
+          </div>
+        </section>
+
+        <!-- TAB 5: Tasks -->
+        <section class="org-tab-pane" id="tab-tasks">
+          <div class="org-tab-subbar">
+            <h2 class="ed-card-title" style="margin:0;">Assigned Tasks</h2>
+            <div class="org-view-toggle" role="group" aria-label="Employee tasks view mode">
+              <button type="button" class="org-view-btn active" id="ed-tasks-btn-cards" data-view="cards">Cards</button>
+              <button type="button" class="org-view-btn" id="ed-tasks-btn-table" data-view="table">Table</button>
+            </div>
+          </div>
+          <div class="org-cards-grid" id="ed-tasks-cards"></div>
+          <div class="org-dir-table-wrap" id="ed-tasks-table-wrap" style="display:none;">
+            <div class="org-dir-table-scroll">
+              <table class="org-dir-table">
+                <thead>
+                  <tr>
+                    <th>Task</th>
+                    <th>Project</th>
+                    <th>Priority</th>
+                    <th>Status</th>
+                    <th>Due Date</th>
+                  </tr>
+                </thead>
+                <tbody id="ed-tasks-tbody"></tbody>
+              </table>
+            </div>
+          </div>
+          <div class="org-pagination-bar" id="ed-tasks-pagination-bar" style="display:none;">
+            <div class="org-pagination-info" id="ed-tasks-pagination-info"></div>
+            <div class="org-pagination-controls" id="ed-tasks-pagination-controls"></div>
+          </div>
+        </section>
+
+        <!-- TAB 5B: Documents -->
+        <section class="org-tab-pane" id="tab-documents">
+          <div class="org-card">
+            <h2 class="ed-card-title">Permitted Shared Documents</h2>
+            <p class="ed-card-subtitle" id="ed-docs-sub">Documents visible under workspace privacy and security policy.</p>
+            <div id="ed-documents-list" class="ed-stack-list" style="margin-top:1rem;"></div>
+          </div>
+        </section>
+
+        <!-- TAB 6: Activity -->
+        <section class="org-tab-pane" id="tab-activity">
+          <div class="org-card">
+            <h2 class="ed-card-title">Recent Activity</h2>
+            <div id="ed-activity-list" class="ed-stack-list"></div>
+          </div>
+        </section>
+
+        <!-- TAB 7: History (Transfers & Department Memberships) -->
+        <section class="org-tab-pane" id="tab-history">
+          <div class="org-card" style="margin-bottom: 1.5rem;">
+            <div class="org-tab-subbar">
+              <h2 class="ed-card-title" style="margin:0;">Department Transfer History</h2>
+              <div class="org-view-toggle" role="group" aria-label="Transfer history view mode">
+                <button type="button" class="org-view-btn active" id="ed-transfers-btn-cards" data-view="cards">Cards</button>
+                <button type="button" class="org-view-btn" id="ed-transfers-btn-table" data-view="table">Table</button>
+              </div>
+            </div>
+            <div class="org-cards-grid" id="ed-transfers-cards"></div>
+            <div class="org-dir-table-wrap" id="ed-transfers-table-wrap" style="display:none;">
+              <div class="org-dir-table-scroll">
+                <table class="org-dir-table">
+                  <thead>
+                    <tr>
+                      <th>From</th>
+                      <th>To</th>
+                      <th>Effective</th>
+                      <th>Reason</th>
+                      <th>Team Action</th>
+                      <th>Transferred By</th>
+                    </tr>
+                  </thead>
+                  <tbody id="ed-transfers-tbody"></tbody>
+                </table>
+              </div>
+            </div>
+            <div class="org-pagination-bar" id="ed-transfers-pagination-bar" style="display:none;">
+              <div class="org-pagination-info" id="ed-transfers-pagination-info"></div>
+              <div class="org-pagination-controls" id="ed-transfers-pagination-controls"></div>
+            </div>
+          </div>
+
+          <div class="org-card">
+            <div class="org-tab-subbar">
+              <h2 class="ed-card-title" style="margin:0;">Department Membership Log</h2>
+              <div class="org-view-toggle" role="group" aria-label="Department log view mode">
+                <button type="button" class="org-view-btn active" id="ed-deptlog-btn-cards" data-view="cards">Cards</button>
+                <button type="button" class="org-view-btn" id="ed-deptlog-btn-table" data-view="table">Table</button>
+              </div>
+            </div>
+            <div class="org-cards-grid" id="ed-deptlog-cards"></div>
+            <div class="org-dir-table-wrap" id="ed-deptlog-table-wrap" style="display:none;">
+              <div class="org-dir-table-scroll">
+                <table class="org-dir-table">
+                  <thead>
+                    <tr>
+                      <th>Department</th>
+                      <th>Role</th>
+                      <th>Status</th>
+                      <th>Joined</th>
+                      <th>Left</th>
+                    </tr>
+                  </thead>
+                  <tbody id="ed-dept-history-tbody"></tbody>
+                </table>
+              </div>
+            </div>
+            <div class="org-pagination-bar" id="ed-deptlog-pagination-bar" style="display:none;">
+              <div class="org-pagination-info" id="ed-deptlog-pagination-info"></div>
+              <div class="org-pagination-controls" id="ed-deptlog-pagination-controls"></div>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <!-- =====================================================================
+       EMPLOYEE DEPARTMENT TRANSFER WIZARD MODAL
+       ===================================================================== -->
+  <div class="org-modal-backdrop" id="transfer-modal" role="dialog" aria-modal="true">
+    <div class="org-modal-card ed-transfer-dialog">
+      <div class="org-modal-header">
+        <div>
+          <div class="org-modal-eyebrow">EMPLOYEE / DEPARTMENT TRANSFER</div>
+          <h2 class="org-modal-title">Transfer Employee Department</h2>
+        </div>
+        <button type="button" class="org-modal-close" id="btn-close-transfer">&times;</button>
+      </div>
+      <form id="transfer-form" class="org-modal-form" novalidate>
+        <div class="org-modal-body">
+          <div class="org-form-grid">
+            <div class="org-field">
+              <label class="org-label" for="tr-target-dept">Target Department *</label>
+              <select id="tr-target-dept" class="org-select" required>
+                <option value="">Select target department...</option>
+              </select>
+            </div>
+            <div class="org-field">
+              <label class="org-label" for="tr-effective-date">Effective Date</label>
+              <input type="date" id="tr-effective-date" class="org-input">
+            </div>
+            <div class="org-field">
+              <label class="org-label" for="tr-reason">Transfer Reason</label>
+              <select id="tr-reason" class="org-select">
+                <option value="Team Restructuring">Team Restructuring</option>
+                <option value="Promotion / Role Change">Promotion / Role Change</option>
+                <option value="Cross-Functional Reassignment">Cross-Functional Reassignment</option>
+                <option value="Workload Rebalancing">Workload Rebalancing</option>
+                <option value="Employee Request">Employee Request</option>
+                <option value="Initial Department Assignment">Initial Department Assignment</option>
+                <option value="Other">Other</option>
+              </select>
+            </div>
+            <div class="org-field">
+              <label class="org-label" for="tr-new-title">New Job Title (Optional)</label>
+              <input type="text" id="tr-new-title" class="org-input" placeholder="Leave blank to keep current">
+            </div>
+            <div class="org-field">
+              <label class="org-label" for="tr-dept-role">Department Role (Optional)</label>
+              <input type="text" id="tr-dept-role" class="org-input" placeholder="e.g. Senior Engineer">
+            </div>
+            <div class="org-field">
+              <label class="org-label" for="tr-team-action">Existing Team Memberships</label>
+              <select id="tr-team-action" class="org-select">
+                <option value="REMOVE_OLD_TEAMS">Remove from previous department teams</option>
+                <option value="KEEP_CROSS_DEPT">Keep existing teams (cross-department)</option>
+                <option value="MOVE_TO_TARGET_TEAM">Move to a team in the target department</option>
+                <option value="LEAVE_UNASSIGNED">Remove from old teams &amp; leave unassigned</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="org-field org-hidden" id="tr-target-team-wrap" style="margin-top:0.75rem;">
+            <label class="org-label" for="tr-target-team">Target Department Team</label>
+            <select id="tr-target-team" class="org-select">
+              <option value="">Select team in target department...</option>
+            </select>
+          </div>
+
+          <div class="org-field" style="margin-top:0.75rem;">
+            <label class="org-label" for="tr-notes">Additional Notes</label>
+            <textarea id="tr-notes" class="org-textarea" rows="2" placeholder="Optional transfer notes for the audit log..."></textarea>
+          </div>
+
+          <!-- Impact Preview Box -->
+          <div id="tr-preview-box" class="ed-preview-box org-hidden">
+            <div class="ed-preview-title">Transfer Impact Preview</div>
+            <div id="tr-preview-body" class="ed-preview-body"></div>
+          </div>
+        </div>
+
+        <div class="org-modal-footer">
+          <div class="org-modal-footer-actions">
+            <button type="button" class="org-btn-secondary" id="btn-cancel-transfer">Cancel</button>
+            <button type="submit" class="org-btn-primary" id="btn-confirm-transfer">Confirm Transfer</button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script src="/fragments/company-data/company-data.js?v=2"></script>
+  <script src="/shared/js/api.js?v=2"></script>
+  <script src="/shared/js/auth.js?v=3"></script>
+  <script src="/fragments/sidebar/sidebar.js?v=17"></script>
+  <script src="/fragments/navbar/navbar.js?v=17"></script>
+  <script src="/shared/js/org-management.js?v=7"></script>
+  <script src="/pages/workspace/employees/employee-details.js?v=3"></script>
+</body>
+</html>

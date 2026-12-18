@@ -1,0 +1,360 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>brick — today.</title>
+  <link rel="icon" type="image/png" href="/assets/bric-icon.png" data-company="icon">
+  <script>
+    (function () {
+      var t = localStorage.getItem('brick-theme') || 'light';
+      document.documentElement.dataset.theme = t;
+      if (localStorage.getItem('brick-sidebar-collapsed') === 'true') {
+        document.documentElement.classList.add('sidebar-collapsed');
+      }
+    })();
+  </script>
+
+  <!-- Display & Typography Fonts -->
+  <link rel="stylesheet"
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Inter+Tight:wght@400;500;600;700;800;900&family=Montserrat:ital,wght@0,300;0,400;0,500;0,600;0,700;0,800;0,900;1,400;1,600;1,700&family=Unbounded:wght@800;900&display=swap">
+  <link rel="stylesheet" href="/fragments/fonts/fonts.css?v=12">
+  <link rel="stylesheet" href="/fragments/theme/theme.css?v=14">
+  <link rel="stylesheet" href="/fragments/theme/reset.css">
+
+  <!-- Modular Fragment Styles (Called from fragments folder) -->
+  <link rel="stylesheet" href="/fragments/sidebar/sidebar.css?v=17">
+  <link rel="stylesheet" href="/fragments/navbar/navbar.css?v=17">
+
+  <!-- Dashboard Page Styles -->
+  <link rel="stylesheet" href="dashboard.css?v=32">
+  <link rel="stylesheet" href="/shared/css/daily-update.css?v=1">
+</head>
+
+<body class="dashboard-body">
+
+  <div class="dash-master-wrapper">
+    <!-- Modular Sidebar Mount (Loaded dynamically from /fragments/sidebar/sidebar.html?v=17) -->
+    <div id="sidebar-mount" class="sidebar-mount-area"></div>
+
+    <!-- Main Workspace Container -->
+    <div class="dash-main-area dash-app-main">
+      <!-- Modular Topbar Mount (Loaded dynamically from /fragments/navbar/navbar.html) -->
+      <div id="navbar-mount" class="navbar-mount-area"></div>
+
+      <!-- Main Content Split (Center Workspace + Right Rail) -->
+      <div class="dash-content-split">
+        <!-- ===================================================================
+             CENTER WORKSPACE COLUMN
+             =================================================================== -->
+        <main class="dash-center-column">
+          <!-- Header Area (Breadcrumb + Headline) -->
+          <div class="dash-top-header">
+            <!-- Breadcrumb (Live Date moved to Navbar) -->
+            <div class="dash-header-meta">
+              <span class="dash-breadcrumb-text" id="dash-breadcrumb-text">YOUR WORKSPACE / 01</span>
+              <span class="dash-header-date" id="dash-header-date" style="display: none;"></span>
+            </div>
+
+            <!-- Headline: today. + Daily Update Trigger -->
+            <div class="dash-headline-row">
+              <div class="dash-headline-group">
+                <h1 class="dash-title-today">today<span class="title-square-dot"
+                    aria-hidden="true"></span></h1>
+                <p class="dash-subtitle">Everything that needs your attention.</p>
+              </div>
+              <div class="dash-header-actions">
+                <div class="mobile-headline-date" id="mobile-headline-date" aria-label="Current date">
+                  <div class="mhd-left">
+                    <span class="mhd-month" id="mobile-hd-month">DEC</span>
+                    <span class="mhd-year" id="mobile-hd-year">2026</span>
+                  </div>
+                  <div class="mhd-right">
+                    <span class="mhd-day" id="mobile-hd-day">15</span>
+                    <span class="mhd-dow" id="mobile-hd-dow">TUESDAY</span>
+                  </div>
+                </div>
+                <button type="button" class="dash-daily-update-trigger-btn" id="header-daily-update-btn"
+                  onclick="window.openDailyUpdateModal()" title="Create or review today's daily update">
+                  <span class="btn-icon">⚡</span>
+                  <span class="btn-label">Daily Update</span>
+                  <span class="btn-pill pill-pending" id="header-update-pill">Not Started</span>
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Mobile Compact Date & Day Context Pill -->
+          <div class="mobile-date-context-bar" id="mobile-date-context-bar" aria-label="Today's date and schedule">
+            <span class="mobile-ctx-item">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+              <span id="mobile-live-date">—</span>
+            </span>
+            <span class="mobile-ctx-item">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+              <span id="mobile-live-time">No events today</span>
+            </span>
+            <span class="mobile-ctx-item">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg>
+              <span id="mobile-live-meta">Workspace</span>
+            </span>
+          </div>
+
+          <!-- Ongoing Working Project Card (Matte Black) -->
+          <section class="dash-hero-card" id="dash-hero-card" aria-label="Ongoing Working Project">
+            <div class="hero-card-header-row">
+              <span class="hero-badge-prefix" id="hero-badge-prefix">01 / ONGOING WORKING PROJECT</span>
+              <div class="hero-right-top">
+                <div class="hero-project-pager" id="hero-project-pager" style="display: none;" aria-label="Switch ongoing working project">
+                  <button type="button" class="hero-pager-btn" id="hero-prev-project-btn" onclick="window.cycleHeroProject(-1)" aria-label="Previous ongoing project" title="Previous ongoing project">‹</button>
+                  <span class="hero-pager-count" id="hero-project-counter">1 / 1</span>
+                  <button type="button" class="hero-pager-btn" id="hero-next-project-btn" onclick="window.cycleHeroProject(1)" aria-label="Next ongoing project" title="Next ongoing project">›</button>
+                </div>
+                <button type="button" class="hero-options-btn" id="hero-options-btn" onclick="window.openHeroOptions()"
+                  aria-label="Project options" title="Project options">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
+                    <circle cx="5" cy="12" r="1.75" />
+                    <circle cx="12" cy="12" r="1.75" />
+                    <circle cx="19" cy="12" r="1.75" />
+                  </svg>
+                </button>
+              </div>
+            </div>
+
+            <!-- Left Column: Project Details -->
+            <div class="hero-left-col">
+              <h2 class="hero-task-title" id="hero-title">Loading ongoing<br>working project...</h2>
+
+              <div class="hero-tags-row">
+                <span class="hero-tag-item">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                    stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"></path>
+                  </svg>
+                  <span id="hero-project-tag">Workspace</span>
+                </span>
+                <span class="hero-tag-sep">•</span>
+                <span class="hero-tag-item">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                    stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
+                    <circle cx="9" cy="7" r="4"></circle>
+                    <path d="M23 21v-2a4 4 0 0 0-3-3.87"></path>
+                    <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
+                  </svg>
+                  <span id="hero-team-tag">General</span>
+                </span>
+                <span class="hero-tag-sep">•</span>
+                <span class="hero-priority-pill">
+                  <span class="pill-dot dot-gray" id="hero-priority-dot"></span>
+                  <span id="hero-priority-label">None</span>
+                </span>
+                <span class="hero-status-tag" id="hero-project-status-tag">
+                  <span class="status-dot"></span>
+                  <span id="hero-project-status-label">Project: --</span>
+                </span>
+                <span class="hero-status-tag" id="hero-task-status-tag">
+                  <span class="status-dot"></span>
+                  <span id="hero-task-status-label">0 Open Tasks</span>
+                </span>
+              </div>
+
+              <p class="hero-description" id="hero-desc">
+                Syncing your active project assignments...
+              </p>
+              <button type="button" class="hero-desc-toggle d-none" id="hero-desc-toggle">Read more</button>
+
+              <div class="hero-attachments" id="hero-attachments-row" style="display: none;">
+              </div>
+            </div>
+
+            <!-- Right Column: Due Date & Open Project Button -->
+            <div class="hero-right-col">
+              <div class="hero-due-box">
+                <span class="due-label">DUE DATE</span>
+                <div class="due-date-split">
+                  <span class="due-number" id="hero-due-day">--</span>
+                  <div class="due-my" id="hero-due-my">
+                    <span class="due-month">--</span>
+                    <span class="due-year">----</span>
+                  </div>
+                </div>
+              </div>
+
+              <div class="hero-cta-row">
+                <button type="button" class="hero-daily-update-btn" id="hero-daily-update-btn" onclick="window.openHeroDailyUpdate(event)">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path>
+                    <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path>
+                  </svg>
+                  <span>Add daily update</span>
+                </button>
+
+                <button type="button" class="hero-continue-btn" id="hero-continue-btn" onclick="window.openHeroProject()">
+                  <span id="hero-continue-label">Open project</span>
+                  <span class="btn-arrow">→</span>
+                </button>
+              </div>
+            </div>
+          </section>
+
+          <!-- Kanban Priorities Section (NOW, NEXT, LATER) -->
+          <section class="dash-priorities-block" aria-label="Your Priorities">
+            <div class="dash-section-head">
+              <div class="ap-head-left">
+                <h2 class="dash-section-title">YOUR PRIORITIES</h2>
+                <div class="dash-scope-pills" role="status" aria-label="Task Scope">
+                  <span class="dash-scope-pill active" id="scope-btn-my" style="cursor: default;">Assigned to me</span>
+                </div>
+              </div>
+              <a href="#all-tasks" class="dash-action-link" id="dash-total-tasks-link"
+                onclick="window.openAllTasksModal(event)">
+                <span id="dash-total-tasks-count">00 TASKS</span> →
+              </a>
+            </div>
+
+            <div class="kanban-grid-three">
+              <!-- Column NOW -->
+              <div class="kanban-column" id="kanban-col-now" data-col="NOW">
+                <div class="kanban-col-header">
+                  <span class="col-title">NOW</span>
+                  <span class="col-badge" id="badge-count-now">00</span>
+                </div>
+                <div class="kanban-task-list" id="list-tasks-now" data-col="NOW"></div>
+                <button type="button" class="kanban-add-btn" onclick="openAddTaskModal('NOW')">
+                  + Add task
+                </button>
+              </div>
+
+              <!-- Column NEXT -->
+              <div class="kanban-column" id="kanban-col-next" data-col="NEXT">
+                <div class="kanban-col-header">
+                  <span class="col-title">NEXT</span>
+                  <span class="col-badge" id="badge-count-next">00</span>
+                </div>
+                <div class="kanban-task-list" id="list-tasks-next" data-col="NEXT"></div>
+                <button type="button" class="kanban-add-btn" onclick="openAddTaskModal('NEXT')">
+                  + Add task
+                </button>
+              </div>
+
+              <!-- Column LATER -->
+              <div class="kanban-column" id="kanban-col-later" data-col="LATER">
+                <div class="kanban-col-header">
+                  <span class="col-title">LATER</span>
+                  <span class="col-badge" id="badge-count-later">00</span>
+                </div>
+                <div class="kanban-task-list" id="list-tasks-later" data-col="LATER"></div>
+                <button type="button" class="kanban-add-btn" onclick="openAddTaskModal('LATER')">
+                  + Add task
+                </button>
+              </div>
+            </div>
+          </section>
+
+          <!-- Recent Activity Section -->
+          <section class="dash-activity-block" aria-label="Recent Activity">
+            <div class="dash-section-head activity-head">
+              <div class="activity-head-left">
+                <h2 class="dash-section-title">RECENT ACTIVITY</h2>
+                <span class="activity-subtitle" id="activity-movements-label">LATEST MOVEMENTS</span>
+              </div>
+              <a href="/pages/activity/activity.html" class="dash-action-link" id="activity-view-all-link">View all
+                →</a>
+            </div>
+
+            <div class="activity-timeline" id="activity-timeline-list"></div>
+          </section>
+        </main>
+
+        <!-- ===================================================================
+             RIGHT COMPANION RAIL
+             =================================================================== -->
+        <aside class="dash-right-rail" aria-label="Agenda and Attention Items">
+          <!-- Giant Date Card: dynamic live date -->
+          <div class="rail-date-card" id="rail-date-card">
+            <div class="date-card-left">
+              <span class="date-month-text" id="rail-month">NOV</span>
+              <span class="date-year-text" id="rail-year">2026</span>
+            </div>
+            <div class="date-card-right">
+              <div class="date-huge-number" id="rail-day"><span class="date-digit-first" id="rail-day-d1">1</span><span
+                  class="date-digit-second" id="rail-day-d2">0</span></div>
+              <div class="date-dow-label" id="rail-dow">
+                <span>T</span><span>U</span><span>E</span><span>S</span><span>D</span><span>A</span><span>Y</span></div>
+            </div>
+          </div>
+
+          <!-- Divider -->
+          <div class="rail-divider"></div>
+
+          <!-- YOUR DAY Schedule -->
+          <div class="rail-section-block">
+            <div class="rail-section-head">
+              <h3 class="rail-title">YOUR DAY</h3>
+              <a href="#calendar" class="rail-link" onclick="window.openCalendarView(event)">View calendar →</a>
+            </div>
+            <div class="rail-schedule-list" id="rail-schedule-list"></div>
+          </div>
+
+          <!-- Divider -->
+          <div class="rail-divider"></div>
+
+          <!-- NEEDS ATTENTION -->
+          <div class="rail-section-block">
+            <div class="rail-section-head">
+              <h3 class="rail-title">NEEDS ATTENTION</h3>
+              <a href="#attention" class="rail-link" onclick="window.openAttentionSummaryModal(event)">View all →</a>
+            </div>
+            <div class="rail-attention-cards" id="rail-attention-list"></div>
+          </div>
+
+          <!-- Divider -->
+          <div class="rail-divider"></div>
+
+          <!-- DAILY UPDATE Card -->
+          <div class="rail-section-block">
+            <div class="rail-section-head">
+              <h3 class="rail-title">DAILY UPDATE</h3>
+              <a href="#daily-update" class="rail-link" onclick="window.openDailyUpdateModal(event)">→</a>
+            </div>
+            <div class="daily-update-card">
+              <div class="update-icon-box">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+                  <polyline points="14 2 14 8 20 8"></polyline>
+                  <line x1="16" y1="13" x2="8" y2="13"></line>
+                  <line x1="16" y1="17" x2="8" y2="17"></line>
+                  <polyline points="10 9 9 9 8 9"></polyline>
+                </svg>
+              </div>
+              <div class="update-copy">
+                <strong id="rail-daily-update-title">Today's daily update not started</strong>
+                <p id="rail-daily-update-desc">Share your progress, focus &amp; blockers for today.</p>
+              </div>
+              <button type="button" class="update-action-btn" id="rail-daily-update-btn" title="Open Daily Update"
+                aria-label="Open Daily Update" onclick="event.stopPropagation(); window.openDailyUpdateModal()">
+                ➔
+              </button>
+            </div>
+          </div>
+        </aside>
+      </div>
+    </div>
+  </div>
+
+  <!-- Shared Scripts -->
+  <script src="/fragments/company-data/company-data.js?v=2"></script>
+  <script src="/shared/js/api.js?v=2"></script>
+  <script src="/shared/js/auth.js?v=2"></script>
+  <script src="/fragments/sidebar/sidebar.js?v=17"></script>
+  <script src="/fragments/navbar/navbar.js?v=17"></script>
+
+  <!-- Shared Daily Update Modal -->
+  <script src="/shared/components/daily-update-modal.js?v=1"></script>
+  <!-- Dashboard Script -->
+  <script src="dashboard.js?v=26"></script>
+</body>
+
+</html>

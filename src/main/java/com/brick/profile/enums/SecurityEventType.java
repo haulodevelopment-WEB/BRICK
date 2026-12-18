@@ -1,0 +1,13 @@
+package com.brick.profile.enums;
+
+public enum SecurityEventType {
+    LOGIN_SUCCESS,
+    LOGIN_FAILED,
+    PASSWORD_CHANGED,
+    PASSWORD_RESET,
+    NEW_DEVICE_LOGIN,
+    SESSION_TERMINATED,
+    TWO_FACTOR_ENABLED,
+    TWO_FACTOR_DISABLED,
+    RECOVERY_UPDATED
+}
