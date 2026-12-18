@@ -20,7 +20,7 @@
   <link rel="stylesheet" href="/fragments/theme/reset.css">
   <link rel="stylesheet" href="/fragments/components/components.css">
   <link rel="stylesheet" href="/fragments/utilities/utilities.css">
-  <link rel="stylesheet" href="/pages/login-register/register/register.css?v=4">
+  <link rel="stylesheet" href="/pages/login-register/register/register.css?v=5">
   <script src="/fragments/company-data/company-data.js"></script>
 </head>
 <body class="brick-register-body">
@@ -160,7 +160,10 @@
         <nav class="stepper-track" id="stepper-track" aria-label="Registration Progress"></nav>
 
         <div class="step-header-area">
-          <div class="step-eyebrow" id="step-eyebrow">STEP 1 OF 3</div>
+          <div class="step-eyebrow-row">
+            <div class="step-eyebrow" id="step-eyebrow">STEP 1 OF 3</div>
+            <span class="step-mode-pill step-mode-pill--personal d-none" id="step-mode-pill">Personal Account</span>
+          </div>
           <h2 class="step-main-title" id="step-title">How would you like to use the platform?</h2>
           <p class="step-description" id="step-desc">Select an account type to tailor your setup.</p>
         </div>
@@ -173,27 +176,43 @@
           <!-- STEP 1: Account Type Selection -->
           <div class="form-step-section active" id="step-account-type">
             <div class="account-type-grid">
-              <button type="button" class="account-type-card selected" data-account-type="PERSONAL" id="card-type-personal">
-                <div class="account-type-icon">
-                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                    <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
-                    <circle cx="12" cy="7" r="4"></circle>
-                  </svg>
+              <button type="button" class="account-type-card account-type-card--personal selected" data-account-type="PERSONAL" id="card-type-personal">
+                <div class="account-type-card-top">
+                  <div class="account-type-icon">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                      <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
+                      <circle cx="12" cy="7" r="4"></circle>
+                    </svg>
+                  </div>
+                  <span class="account-type-tag">Individual</span>
                 </div>
                 <div class="account-type-title">Personal</div>
                 <div class="account-type-desc">For individual use, personal tasks, projects, notes, and productivity.</div>
+                <ul class="account-type-bullets">
+                  <li>Private personal workspace</li>
+                  <li>Custom color &amp; icon</li>
+                  <li>Ready in 3 quick steps</li>
+                </ul>
               </button>
 
-              <button type="button" class="account-type-card" data-account-type="ORGANIZATION" id="card-type-organization">
-                <div class="account-type-icon">
-                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                    <path d="M3 21h18"></path>
-                    <path d="M5 21V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v16"></path>
-                    <path d="M9 8h1M9 12h1M14 8h1M14 12h1"></path>
-                  </svg>
+              <button type="button" class="account-type-card account-type-card--org" data-account-type="ORGANIZATION" id="card-type-organization">
+                <div class="account-type-card-top">
+                  <div class="account-type-icon">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                      <path d="M3 21h18"></path>
+                      <path d="M5 21V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v16"></path>
+                      <path d="M9 8h1M9 12h1M14 8h1M14 12h1"></path>
+                    </svg>
+                  </div>
+                  <span class="account-type-tag">Teams &amp; Company</span>
                 </div>
                 <div class="account-type-title">Organization</div>
                 <div class="account-type-desc">For companies, teams, employee management, projects, and collaboration.</div>
+                <ul class="account-type-bullets">
+                  <li>Departments, teams &amp; roles</li>
+                  <li>Invite &amp; manage employees</li>
+                  <li>Organization-wide health &amp; tracking</li>
+                </ul>
               </button>
             </div>
           </div>
@@ -452,6 +471,6 @@
 
   <script src="/shared/js/api.js"></script>
   <script src="/shared/js/auth.js"></script>
-  <script src="/pages/login-register/register/register.js?v=4"></script>
+  <script src="/pages/login-register/register/register.js?v=5"></script>
 </body>
 </html>

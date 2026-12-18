@@ -1346,63 +1346,170 @@ body.brick-register-body {
 }
 
 /* Dual-Account Registration Additions */
+.step-eyebrow-row {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  flex-wrap: wrap;
+}
+
+.step-mode-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.16rem 0.6rem;
+  border-radius: 9999px;
+  font-size: 0.68rem;
+  font-weight: 800;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+
+.step-mode-pill--personal {
+  background: rgba(124, 58, 237, 0.12);
+  color: #6D28D9;
+  border: 1px solid rgba(124, 58, 237, 0.28);
+}
+
+.step-mode-pill--org {
+  background: rgba(221, 242, 71, 0.35);
+  color: #171717;
+  border: 1px solid rgba(23, 23, 23, 0.18);
+}
+
 .account-type-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 1rem;
+  gap: 1.1rem;
 }
 
 .account-type-card {
   position: relative;
   text-align: left;
-  padding: 1.25rem;
-  border-radius: 14px;
+  padding: 1.4rem 1.35rem;
+  border-radius: 16px;
   border: 1.5px solid var(--brick-border);
   background: var(--dash-bg-white, #FFFFFF);
   cursor: pointer;
   display: flex;
   flex-direction: column;
-  gap: 0.55rem;
-  transition: border-color 0.15s ease, box-shadow 0.15s ease, transform 0.15s ease;
+  gap: 0.65rem;
+  transition: border-color 0.18s ease, box-shadow 0.18s ease, transform 0.18s ease, background-color 0.18s ease;
 }
 
 .account-type-card:hover {
-  border-color: var(--dash-text-primary, #171717);
-  transform: translateY(-1px);
+  transform: translateY(-2px);
+  box-shadow: 0 10px 24px rgba(17, 17, 15, 0.06);
 }
 
-.account-type-card.selected {
+.account-type-card--personal.selected {
+  border-color: #7C3AED;
+  background: rgba(124, 58, 237, 0.05);
+  box-shadow: 0 0 0 3px rgba(124, 58, 237, 0.14);
+}
+
+.account-type-card--org.selected {
   border-color: var(--dash-text-primary, #171717);
-  box-shadow: 0 0 0 2px rgba(23, 23, 23, 0.08);
   background: var(--dash-bg-card, #FAF8F2);
+  box-shadow: 0 0 0 3px rgba(23, 23, 23, 0.1);
+}
+
+.account-type-card-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
 }
 
 .account-type-icon {
-  width: 38px;
-  height: 38px;
-  border-radius: 10px;
+  width: 42px;
+  height: 42px;
+  border-radius: 12px;
   background: var(--dash-bg-search, #F3EFE7);
   color: var(--dash-text-primary, #171717);
   display: inline-flex;
   align-items: center;
   justify-content: center;
+  transition: background-color 0.18s ease, color 0.18s ease;
 }
 
-.account-type-card.selected .account-type-icon {
+.account-type-card--personal.selected .account-type-icon {
+  background: #7C3AED;
+  color: #FFFFFF;
+}
+
+.account-type-card--org.selected .account-type-icon {
   background: var(--dash-text-primary, #171717);
   color: #DDF247;
 }
 
+.account-type-tag {
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  padding: 0.2rem 0.55rem;
+  border-radius: 9999px;
+  background: var(--dash-bg-search, #F3EFE7);
+  color: var(--brick-text-secondary, #6B6B66);
+}
+
+.account-type-card--personal.selected .account-type-tag {
+  background: rgba(124, 58, 237, 0.12);
+  color: #6D28D9;
+}
+
+.account-type-card--org.selected .account-type-tag {
+  background: #DDF247;
+  color: #171717;
+}
+
 .account-type-title {
-  font-size: 1rem;
+  font-size: 1.05rem;
   font-weight: 800;
   color: var(--dash-text-primary, #171717);
 }
 
 .account-type-desc {
-  font-size: 0.8rem;
-  line-height: 1.45;
+  font-size: 0.82rem;
+  line-height: 1.5;
   color: var(--brick-text-secondary, #6B6B66);
+}
+
+.account-type-bullets {
+  margin: 0.15rem 0 0;
+  padding-left: 1rem;
+  font-size: 0.76rem;
+  color: var(--brick-text-body, #444440);
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+}
+
+[data-theme="dark"] .account-type-card {
+  background: #1C1C1A;
+  border-color: #2E2E2A;
+}
+
+[data-theme="dark"] .account-type-card--personal.selected {
+  background: rgba(124, 58, 237, 0.14);
+  border-color: #A78BFA;
+}
+
+[data-theme="dark"] .account-type-card--org.selected {
+  background: rgba(221, 242, 71, 0.08);
+  border-color: #DDF247;
+}
+
+[data-theme="dark"] .step-mode-pill--personal {
+  background: rgba(167, 139, 250, 0.18);
+  color: #DDD6FE;
+  border-color: rgba(167, 139, 250, 0.35);
+}
+
+[data-theme="dark"] .step-mode-pill--org {
+  background: rgba(221, 242, 71, 0.2);
+  color: #DDF247;
+  border-color: rgba(221, 242, 71, 0.35);
 }
 
 .color-swatch-row {

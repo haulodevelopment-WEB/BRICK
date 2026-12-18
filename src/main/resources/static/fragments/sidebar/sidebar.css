@@ -183,6 +183,14 @@ html.sidebar-collapsed .tl-main-area {
   margin-bottom: 0.2rem;
 }
 
+.workspace-eyebrow--personal {
+  color: #7C3AED;
+}
+
+[data-theme="dark"] .workspace-eyebrow--personal {
+  color: #C4B5FD;
+}
+
 .workspace-dropdown-trigger {
   width: 100%;
   display: flex;

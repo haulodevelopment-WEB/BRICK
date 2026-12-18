@@ -208,6 +208,16 @@
       if (stepTitle) stepTitle.textContent = currentStep.title;
       if (stepDesc) stepDesc.textContent = currentStep.desc;
 
+      document.body.dataset.registerMode = state.accountType === 'PERSONAL' ? 'personal' : 'organization';
+      const modePill = document.getElementById('step-mode-pill');
+      if (modePill) {
+        const showPill = state.stepIndex > 0;
+        modePill.classList.toggle('d-none', !showPill);
+        modePill.classList.toggle('step-mode-pill--personal', state.accountType === 'PERSONAL');
+        modePill.classList.toggle('step-mode-pill--org', state.accountType !== 'PERSONAL');
+        modePill.textContent = state.accountType === 'PERSONAL' ? 'Personal Account' : 'Organization Account';
+      }
+
       document.querySelectorAll('.form-step-section').forEach(sec => sec.classList.remove('active'));
       document.getElementById(currentStep.id)?.classList.add('active');
 

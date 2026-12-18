@@ -129,6 +129,35 @@ const Sidebar = (() => {
     if (wsNameEl && userData.activeOrganizationName) {
       wsNameEl.textContent = userData.activeOrganizationName;
     }
+
+    const accountType = String(userData.accountType || 'ORGANIZATION').toUpperCase();
+    document.documentElement.dataset.accountType = accountType;
+    const isPersonal = accountType === 'PERSONAL';
+
+    const eyebrowEl = document.querySelector('.sidebar-workspace-select .workspace-eyebrow');
+    if (eyebrowEl) {
+      eyebrowEl.textContent = isPersonal ? 'PERSONAL WORKSPACE' : 'WORKSPACE';
+      eyebrowEl.classList.toggle('workspace-eyebrow--personal', isPersonal);
+    }
+
+    const workspaceNav = document.getElementById('nav-workspace');
+    if (workspaceNav) {
+      workspaceNav.style.display = isPersonal ? 'none' : '';
+    }
+    const mobilePeopleLink = document.querySelector('#mobile-bottom-nav a[href="/pages/workspace/workspace.html"]');
+    if (mobilePeopleLink) {
+      mobilePeopleLink.style.display = isPersonal ? 'none' : '';
+    }
+
+    let seq = 1;
+    document.querySelectorAll('.sidebar-nav .nav-item').forEach((navItem) => {
+      if (navItem.style.display === 'none') return;
+      const numEl = navItem.querySelector('.nav-num');
+      if (numEl) {
+        numEl.textContent = String(seq).padStart(2, '0');
+      }
+      seq++;
+    });
   }
 
   function init(user) {
