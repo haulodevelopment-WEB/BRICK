@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>BRICK — Platform Management Dashboard</title>
+  <link rel="stylesheet" href="/management/management.css?v=2">
+</head>
+<body>
+  <div class="mgmt-shell">
+    <header class="mgmt-header">
+      <div class="mgmt-header-left">
+        <span class="mgmt-eyebrow">PLATFORM MANAGEMENT</span>
+        <h1 class="mgmt-title">Management Dashboard<span class="mgmt-dot">.</span></h1>
+        <p class="mgmt-subtitle">Live overview of users, organizations, workspace sizes, and platform activity.</p>
+      </div>
+      <div class="mgmt-header-actions">
+        <span class="mgmt-updated-at" id="mgmt-updated-at">Loading...</span>
+        <button type="button" class="mgmt-btn mgmt-btn-secondary" id="mgmt-theme-btn">Dark Mode</button>
+        <button type="button" class="mgmt-btn mgmt-btn-primary" id="mgmt-refresh-btn">Refresh</button>
+      </div>
+    </header>
+
+    <div class="mgmt-alert d-none" id="mgmt-alert" role="alert"></div>
+
+    <!-- KPI Grid -->
+    <section class="mgmt-kpi-grid" aria-label="Key Metrics">
+      <article class="mgmt-kpi-card mgmt-kpi-card--accent">
+        <div class="mgmt-kpi-label">TOTAL USERS</div>
+        <div class="mgmt-kpi-value" id="kpi-total-users">—</div>
+        <div class="mgmt-kpi-meta" id="kpi-users-meta">—</div>
+      </article>
+      <article class="mgmt-kpi-card">
+        <div class="mgmt-kpi-label">TOTAL ORGANIZATIONS</div>
+        <div class="mgmt-kpi-value" id="kpi-total-orgs">—</div>
+        <div class="mgmt-kpi-meta" id="kpi-orgs-meta">—</div>
+      </article>
+      <article class="mgmt-kpi-card">
+        <div class="mgmt-kpi-label">AVG ORGANIZATION SIZE</div>
+        <div class="mgmt-kpi-value" id="kpi-avg-size">—</div>
+        <div class="mgmt-kpi-meta" id="kpi-largest-org">—</div>
+      </article>
+    </section>
+
+    <!-- Breakdown Charts -->
+    <section class="mgmt-split-grid">
+      <article class="mgmt-panel">
+        <div class="mgmt-panel-head">
+          <div>
+            <h2 class="mgmt-panel-title">Organization Size Distribution</h2>
+            <p class="mgmt-panel-sub">Grouped by account type and active member count.</p>
+          </div>
+        </div>
+        <div class="mgmt-bars" id="chart-org-size"></div>
+      </article>
+
+      <article class="mgmt-panel">
+        <div class="mgmt-panel-head">
+          <div>
+            <h2 class="mgmt-panel-title">Organizations by Industry</h2>
+            <p class="mgmt-panel-sub">Top industries across registered workspaces.</p>
+          </div>
+        </div>
+        <div class="mgmt-bars" id="chart-org-industry"></div>
+      </article>
+    </section>
+
+    <!-- Organizations Directory -->
+    <section class="mgmt-panel">
+      <div class="mgmt-panel-head mgmt-panel-head--wrap">
+        <div>
+          <h2 class="mgmt-panel-title">Organizations &amp; Workspaces</h2>
+          <p class="mgmt-panel-sub">Member count, employees, departments, teams, projects, and tasks per workspace.</p>
+        </div>
+        <div class="mgmt-toolbar">
+          <div class="mgmt-filter-pills" id="org-type-filters">
+            <button type="button" class="mgmt-pill active" data-type="ALL">All</button>
+            <button type="button" class="mgmt-pill" data-type="ORGANIZATION">Organization</button>
+            <button type="button" class="mgmt-pill" data-type="PERSONAL">Personal</button>
+          </div>
+          <input type="search" id="org-search-input" class="mgmt-search" placeholder="Search name, industry, or email...">
+        </div>
+      </div>
+
+      <div class="mgmt-table-wrap">
+        <table class="mgmt-table">
+          <thead>
+            <tr>
+              <th>Workspace</th>
+              <th>Type</th>
+              <th>Industry</th>
+              <th>Members</th>
+              <th>Employees</th>
+              <th>Depts / Teams</th>
+              <th>Projects / Tasks</th>
+              <th>Status</th>
+              <th>Created</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody id="orgs-table-body">
+            <tr><td colspan="10" class="mgmt-empty">Loading organizations...</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </div>
+
+  <script src="/management/management.js?v=4"></script>
+</body>
+</html>

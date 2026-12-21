@@ -5,9 +5,7 @@ import com.brick.common.exception.ForbiddenException;
 import com.brick.common.exception.ResourceNotFoundException;
 import com.brick.dailyupdate.entity.DailyUpdateAttachment;
 import com.brick.dailyupdate.repository.DailyUpdateAttachmentRepository;
-import com.brick.employee.entity.Department;
 import com.brick.employee.entity.Employee;
-import com.brick.employee.repository.DepartmentRepository;
 import com.brick.employee.repository.EmployeeRepository;
 import com.brick.security.OrganizationAccessService;
 import com.brick.security.OrganizationAccessService.AccessContext;
@@ -45,7 +43,6 @@ public class UploadAccessController {
     private static final Set<String> PROTECTED_SCOPES = Set.of("departments", "teams", "daily-updates", "avatars");
 
     private final OrganizationAccessService accessService;
-    private final DepartmentRepository departmentRepository;
     private final TeamRepository teamRepository;
     private final DailyUpdateAttachmentRepository dailyUpdateAttachmentRepository;
     private final EmployeeRepository employeeRepository;

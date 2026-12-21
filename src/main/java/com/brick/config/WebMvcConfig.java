@@ -8,6 +8,7 @@ import org.springframework.core.env.Profiles;
 import org.springframework.http.CacheControl;
 import org.springframework.web.servlet.config.annotation.InterceptorRegistry;
 import org.springframework.web.servlet.config.annotation.ResourceHandlerRegistry;
+import org.springframework.web.servlet.config.annotation.ViewControllerRegistry;
 import org.springframework.web.servlet.config.annotation.WebMvcConfigurer;
 
 import java.nio.file.Paths;
@@ -26,12 +27,27 @@ public class WebMvcConfig implements WebMvcConfigurer {
     }
 
     @Override
+    public void addViewControllers(ViewControllerRegistry registry) {
+        if (environment.acceptsProfiles(Profiles.of("dev", "local", "test"))) {
+            registry.addRedirectViewController("/management", "/management/index.html");
+            registry.addRedirectViewController("/management/", "/management/index.html");
+        }
+    }
+
+    @Override
     public void addResourceHandlers(ResourceHandlerRegistry registry) {
         if (environment.acceptsProfiles(Profiles.of("dev", "local"))) {
             String devUsePath = Paths.get("dev use").toAbsolutePath().toUri().toString();
             String location = devUsePath.endsWith("/") ? devUsePath : devUsePath + "/";
             registry.addResourceHandler("/dev use/**", "/dev%20use/**", "/dev-use/**", "/devuse/**")
                     .addResourceLocations(location);
+        }
+
+        if (environment.acceptsProfiles(Profiles.of("dev", "local", "test"))) {
+            String managementPath = Paths.get("management", "frontend").toAbsolutePath().toUri().toString();
+            String managementLoc = managementPath.endsWith("/") ? managementPath : managementPath + "/";
+            registry.addResourceHandler("/management/**")
+                    .addResourceLocations(managementLoc);
         }
 
         String avatarUploads = Paths.get("uploads", "avatars").toAbsolutePath().toUri().toString();

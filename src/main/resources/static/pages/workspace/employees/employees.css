@@ -69,6 +69,47 @@
   flex-wrap: wrap;
 }
 
+.emp-top-header {
+  width: 100%;
+  max-width: 1320px;
+  margin: 0 auto;
+  padding: 1.5rem 2rem 1.15rem;
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 1.25rem;
+  flex-wrap: wrap;
+}
+
+.emp-top-eyebrow {
+  font-size: 0.72rem;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--emp-text-muted);
+  margin-bottom: 0.35rem;
+}
+
+.emp-top-title {
+  font-family: 'Inter Tight', 'Montserrat', sans-serif;
+  font-size: clamp(1.75rem, 2.5vw, 2.25rem);
+  font-weight: 900;
+  letter-spacing: -0.03em;
+  line-height: 1.05;
+  color: var(--emp-text-primary);
+  margin: 0 0 0.35rem 0;
+}
+
+.emp-top-dot {
+  color: var(--emp-lime);
+}
+
+.emp-top-subtitle {
+  font-size: 0.9rem;
+  color: var(--emp-text-muted);
+  margin: 0;
+}
+
 .ws-workspace-subnav::-webkit-scrollbar {
   display: none;
 }

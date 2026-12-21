@@ -169,7 +169,7 @@ public class SecurityConfig {
                     "/*.ico"
                 ).permitAll();
                 if (devProfileActive) {
-                    auth.requestMatchers("/dev use/**", "/dev-use/**", "/api/dev/**")
+                    auth.requestMatchers("/dev use/**", "/dev-use/**", "/api/dev/**", "/management", "/management/**", "/api/management/**")
                             .access(new WebExpressionAuthorizationManager("hasIpAddress('127.0.0.1') or hasIpAddress('::1') or hasIpAddress('0:0:0:0:0:0:0:1')"));
                 }
                 // Google Calendar callback & webhook (protected by one-time OAuth state / webhook channel token)
