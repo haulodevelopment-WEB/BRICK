@@ -1444,7 +1444,6 @@ public class WorkspaceDemoSeederService {
                 "reporting_relationships",
                 "employee_transfers",
                 "team_transfers",
-                "invitations",
                 "team_activity",
                 "team_permissions",
                 "team_lead_assignments",

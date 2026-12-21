@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BRICK — Employee Onboarding</title>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Inter+Tight:wght@400;500;600;700;800;900&family=Montserrat:wght@400;500;600;700;800;900&display=swap" />
+  <link rel="stylesheet" href="/fragments/fonts/fonts.css?v=12" />
+  <link rel="stylesheet" href="/fragments/theme/theme.css?v=15" />
+  <link rel="stylesheet" href="/fragments/theme/reset.css" />
+  <link rel="stylesheet" href="/fragments/sidebar/sidebar.css?v=17" />
+  <link rel="stylesheet" href="/fragments/navbar/navbar.css?v=17" />
+  <link rel="stylesheet" href="/pages/workspace/employees/employees.css?v=15" />
+  <link rel="stylesheet" href="/shared/css/org-management.css?v=10" />
+  <link rel="stylesheet" href="/pages/workspace/employees/tabs/employee-invitations/onboarding.css?v=8" />
+</head>
+
+<body class="dashboard-body employees-page-body">
+  <div class="dash-master-wrapper">
+    <div id="sidebar-mount" class="sidebar-mount-area"></div>
+
+    <div class="dash-main-area">
+      <div id="navbar-mount" class="navbar-mount-area"></div>
+
+      <header class="inv-header-row inv-header-row--top">
+        <div>
+          <div class="inv-kicker">WORKSPACE / ONBOARDING</div>
+          <h1 class="inv-page-title">employee onboarding.</h1>
+          <p class="inv-page-subtitle">Create employees directly and track first-login password and profile
+            completion.</p>
+        </div>
+        <div class="inv-header-actions">
+          <button type="button" class="inv-btn-primary" id="btn-send-invitation" style="display:none;">+ Create
+            Employee</button>
+        </div>
+      </header>
+
+      <nav class="ws-workspace-subnav" aria-label="Workspace sections">
+        <a href="/pages/workspace/workspace.html" class="ws-subnav-tab">Workspace Overview</a>
+        <a href="/workspace/organization" class="ws-subnav-tab" id="ws-tab-organization">Organization Data</a>
+        <a href="/pages/workspace/employees/employees.html" class="ws-subnav-tab">Employees</a>
+        <a href="/workspace/departments" class="ws-subnav-tab">Departments</a>
+        <a href="/workspace/teams" class="ws-subnav-tab">Teams</a>
+        <a href="/pages/workspace/roles-permissions/roles-permissions.html" class="ws-subnav-tab">Roles &amp;
+          Permissions</a>
+        <a href="/pages/workspace/employees/employees.html#structure" class="ws-subnav-tab">Team Structure</a>
+        <a href="/pages/workspace/employees/tabs/employee-invitations/onboarding.html"
+          class="ws-subnav-tab ws-subnav-tab--active">Employee Onboarding</a>
+      </nav>
+
+      <main class="inv-page-canvas">
+        <section id="inv-summary-mount" class="inv-summary-grid" aria-label="Onboarding Summary"></section>
+
+        <div class="inv-tabs-bar" id="inv-status-tabs" role="tablist">
+          <button type="button" class="inv-tab-pill active" data-status="ALL">All Employees <span class="inv-tab-badge"
+              id="tab-count-all">0</span></button>
+          <button type="button" class="inv-tab-pill" data-status="PASSWORD_PENDING">Password Pending <span
+              class="inv-tab-badge" id="tab-count-pending">0</span></button>
+          <button type="button" class="inv-tab-pill" data-status="PROFILE_PENDING">Profile Pending <span
+              class="inv-tab-badge" id="tab-count-accepted">0</span></button>
+          <button type="button" class="inv-tab-pill" data-status="COMPLETED">Completed <span class="inv-tab-badge"
+              id="tab-count-expired">0</span></button>
+        </div>
+
+        <section id="inv-filters-mount" class="inv-filters-bar"></section>
+        <section id="inv-table-mount" class="inv-content-card"></section>
+        <div id="inv-pagination-mount" class="inv-pagination-bar"></div>
+      </main>
+    </div>
+  </div>
+
+  <!-- Modal Container -->
+  <div id="inv-modal-root"></div>
+  <div id="inv-toast" class="inv-toast" role="status" aria-live="polite"></div>
+
+  <script src="/shared/js/auth.js?v=10"></script>
+  <script src="/shared/js/api.js?v=10"></script>
+  <script src="/shared/js/utils.js"></script>
+  <script src="/fragments/sidebar/sidebar.js?v=17"></script>
+  <script src="/fragments/navbar/navbar.js?v=17"></script>
+  <script src="/pages/workspace/employees/tabs/employee-invitations/services/invitations-api.js?v=3"></script>
+  <script src="/pages/workspace/employees/tabs/employee-invitations/components/invitation-summary.js?v=3"></script>
+  <script src="/pages/workspace/employees/tabs/employee-invitations/components/invitation-filters.js?v=2"></script>
+  <script src="/pages/workspace/employees/tabs/employee-invitations/components/invitation-table.js?v=7"></script>
+  <script src="/pages/workspace/employees/tabs/employee-invitations/modals/send-invitation-modal.js?v=2"></script>
+  <script src="/pages/workspace/components/workspace-scope-filter.js?v=7"></script>
+  <script src="/pages/workspace/employees/tabs/employee-invitations/onboarding.js?v=4"></script>
+</body>
+
+</html>

@@ -37,12 +37,17 @@ public class RegisterRequestDto {
     @NotBlank(message = "Confirm password is required")
     private String confirmPassword;
 
+    private String jobTitle;
+    private String phoneNumber;
     private String profilePicture;
     private String timeZone;
 
     // --- Organization Account Details (required when accountType == ORGANIZATION) ---
     @Size(max = 150, message = "Organization name must not exceed 150 characters")
     private String organizationName;
+
+    @Size(max = 200, message = "Legal name must not exceed 200 characters")
+    private String legalName;
 
     private String organizationLogo;
 
@@ -61,6 +66,36 @@ public class RegisterRequestDto {
     @Size(max = 50, message = "Organization size must not exceed 50 characters")
     private String organizationSize;
 
+    @Size(max = 255, message = "Website URL must not exceed 255 characters")
+    private String websiteUrl;
+
+    private Integer yearEstablished;
+
+    @Size(max = 1000, message = "Organization description must not exceed 1000 characters")
+    private String organizationDescription;
+
+    // --- Optional Organization Address Fields (NO country) ---
+    @Size(max = 255)
+    private String registeredAddress;
+
+    @Size(max = 255)
+    private String addressLine2;
+
+    @Size(max = 100)
+    private String city;
+
+    @Size(max = 100)
+    private String state;
+
+    @Size(max = 30)
+    private String postalCode;
+
+    @Size(max = 100)
+    private String businessRegNumber;
+
+    @Size(max = 100)
+    private String taxId;
+
     // --- Workspace Setup ---
     @NotBlank(message = "Workspace name is required")
     @Size(min = 2, max = 150, message = "Workspace name must be between 2 and 150 characters")
@@ -73,6 +108,22 @@ public class RegisterRequestDto {
 
     @Size(max = 500, message = "Workspace description must not exceed 500 characters")
     private String workspaceDescription;
+
+    // --- Optional Preferences ---
+    @Size(max = 20)
+    private String theme;
+
+    @Size(max = 30)
+    private String dateFormat;
+
+    @Size(max = 20)
+    private String weekStartDay;
+
+    @Size(max = 20)
+    private String defaultView;
+
+    // --- Honeypot (must remain blank) ---
+    private String honeypot;
 
     // --- Legal Consent ---
     @NotNull(message = "Terms & Conditions acceptance is required")

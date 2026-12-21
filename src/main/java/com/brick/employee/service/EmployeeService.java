@@ -308,6 +308,7 @@ public class EmployeeService {
     ) {
         AccessContext ctx = accessService.requireAuthenticatedContext();
         Organization org = ctx.organization();
+        accessService.requireOrganizationAccountType(org, "Employee onboarding");
         List<Employee> allEmployees = employeeRepository.findByOrganizationIdOrderBySortOrderAscCreatedAtAsc(org.getId());
         String normalizedSearch = search != null ? search.trim().toLowerCase(Locale.ROOT) : "";
         String normalizedStatus = statusFilter != null ? statusFilter.trim().toUpperCase(Locale.ROOT) : "ALL";
@@ -648,6 +649,10 @@ public class EmployeeService {
                 .viewerRelationship(vis.viewerRelationship())
                 .operationalRole(empOpRole.code())
                 .operationalRoleLabel(empOpRole.label())
+                .accessLevel(profile.getAccessLevel())
+                .accessLevelLabel(profile.getAccessLevelLabel())
+                .accessRoleCode(profile.getAccessRoleCode())
+                .accessRoleName(profile.getAccessRoleName())
                 .organizationInfo(orgInfo)
                 .teams(teams)
                 .projects(new ArrayList<>(projectMap.values()))
@@ -682,6 +687,7 @@ public class EmployeeService {
     @Transactional
     public EmployeeDto createEmployee(CreateEmployeeRequestDto req) {
         AccessContext ctx = accessService.requireAuthenticatedContext();
+        accessService.requireOrganizationAccountType(ctx.organization(), "Creating employees");
         accessService.requireCanCreateEmployee(ctx, req.getDepartmentId());
         Organization org = ctx.organization();
 
@@ -982,6 +988,7 @@ public class EmployeeService {
     @Transactional
     public EmployeeResponsibilityDto addResponsibility(UUID employeeId, AddResponsibilityRequestDto req) {
         AccessContext ctx = accessService.requireAuthenticatedContext();
+        accessService.requireOrganizationAccountType(ctx.organization(), "Managing employee responsibilities");
         accessService.requireCanManageOrganizationEmployees(ctx);
         Organization org = ctx.organization();
         Employee emp = findEmployeeOrThrow(employeeId, org.getId());
@@ -1011,6 +1018,7 @@ public class EmployeeService {
     @Transactional
     public void deleteResponsibility(UUID employeeId, UUID respId) {
         AccessContext ctx = accessService.requireAuthenticatedContext();
+        accessService.requireOrganizationAccountType(ctx.organization(), "Managing employee responsibilities");
         accessService.requireCanManageOrganizationEmployees(ctx);
         Organization org = ctx.organization();
         EmployeeResponsibility resp = responsibilityRepository.findByIdAndOrganizationId(respId, org.getId())
@@ -1024,6 +1032,7 @@ public class EmployeeService {
     @Transactional
     public EmployeeDto updateEmployeeStatus(UUID employeeId, String newStatus) {
         AccessContext ctx = accessService.requireAuthenticatedContext();
+        accessService.requireOrganizationAccountType(ctx.organization(), "Managing employees");
         accessService.requireCanManageOrganizationEmployees(ctx);
         Organization org = ctx.organization();
         Employee emp = findEmployeeOrThrow(employeeId, org.getId());
@@ -1094,6 +1103,7 @@ public class EmployeeService {
     @Transactional
     public WorkspaceRoleDto createRole(WorkspaceRoleDto req) {
         AccessContext ctx = accessService.requireAuthenticatedContext();
+        accessService.requireOrganizationAccountType(ctx.organization(), "Creating workspace roles");
         accessService.requireCanManageOrganizationEmployees(ctx);
         Organization org = ctx.organization();
         if (req.getName() == null || req.getName().isBlank()) {
@@ -1122,6 +1132,7 @@ public class EmployeeService {
     public TeamStructureNodeDto getTeamStructure() {
         AccessContext ctx = accessService.requireAuthenticatedContext();
         Organization org = ctx.organization();
+        accessService.requireOrganizationAccountType(org, "Team structure");
         List<Employee> visibleEmployees = employeeRepository.findByOrganizationIdOrderBySortOrderAscCreatedAtAsc(org.getId())
                 .stream()
                 .filter(e -> accessService.canViewEmployee(ctx, e))

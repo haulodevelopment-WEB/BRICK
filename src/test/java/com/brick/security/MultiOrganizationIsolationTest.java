@@ -163,7 +163,6 @@ public class MultiOrganizationIsolationTest {
                 jdbcTemplate.execute("UPDATE employees SET department_id = NULL");
                 jdbcTemplate.execute("DELETE FROM employee_transfers");
                 jdbcTemplate.execute("DELETE FROM team_transfers");
-                jdbcTemplate.execute("DELETE FROM invitations");
                 jdbcTemplate.execute("DELETE FROM teams");
                 jdbcTemplate.execute("DELETE FROM employees");
                 jdbcTemplate.execute("DELETE FROM departments");
@@ -405,5 +404,77 @@ public class MultiOrganizationIsolationTest {
                                 .session(sessionAlpha))
                                 .andExpect(status().isOk())
                                 .andExpect(jsonPath("$.title").value(projectAlphaName));
+        }
+
+        @Test
+        @DisplayName("switch-organization rejects non-member org and isolates active org data after valid switch")
+        void testSwitchOrganizationIsolation() throws Exception {
+                // User Alpha is not a member of orgBeta -> 403 Forbidden
+                mockMvc.perform(post("/api/auth/switch-organization")
+                                .with(csrf())
+                                .session(sessionAlpha)
+                                .contentType(MediaType.APPLICATION_JSON)
+                                .content("{\"organizationId\":\"" + orgBeta.getId() + "\"}"))
+                                .andExpect(status().isForbidden());
+
+                // Grant User Alpha membership in orgBeta, then switch
+                membershipRepository.save(OrganizationMembership.builder()
+                                .organization(orgBeta)
+                                .user(userAlpha)
+                                .role(MembershipRole.MEMBER)
+                                .status(MembershipStatus.ACTIVE)
+                                .build());
+
+                mockMvc.perform(post("/api/auth/switch-organization")
+                                .with(csrf())
+                                .session(sessionAlpha)
+                                .contentType(MediaType.APPLICATION_JSON)
+                                .content("{\"organizationId\":\"" + orgBeta.getId() + "\"}"))
+                                .andExpect(status().isOk())
+                                .andExpect(jsonPath("$.data.organizationId").value(orgBeta.getId().toString()))
+                                .andExpect(jsonPath("$.data.active").value(true));
+
+                // After switching to orgBeta, projectAlpha from orgAlpha is no longer accessible
+                mockMvc.perform(get("/api/projects/" + projectAlpha.getId() + "/overview")
+                                .session(sessionAlpha))
+                                .andExpect(status().isBadRequest());
+        }
+
+        @Test
+        @DisplayName("PERSONAL tenant isolates its data from organization tenants")
+        void testPersonalTenantIsolation() throws Exception {
+                Organization personalOrg = organizationRepository.save(Organization.builder()
+                                .name("Alpha Personal")
+                                .accountType("PERSONAL")
+                                .status(OrganizationStatus.ACTIVE)
+                                .build());
+
+                membershipRepository.save(OrganizationMembership.builder()
+                                .organization(personalOrg)
+                                .user(userAlpha)
+                                .role(MembershipRole.OWNER)
+                                .status(MembershipStatus.ACTIVE)
+                                .build());
+
+                mockMvc.perform(post("/api/auth/switch-organization")
+                                .with(csrf())
+                                .session(sessionAlpha)
+                                .contentType(MediaType.APPLICATION_JSON)
+                                .content("{\"organizationId\":\"" + personalOrg.getId() + "\"}"))
+                                .andExpect(status().isOk())
+                                .andExpect(jsonPath("$.data.accountType").value("PERSONAL"));
+
+                // Organization Alpha's project is not accessible from Alpha's PERSONAL tenant
+                mockMvc.perform(get("/api/projects/" + projectAlpha.getId() + "/overview")
+                                .session(sessionAlpha))
+                                .andExpect(status().isBadRequest());
+
+                // Organization Beta's user cannot switch to Alpha's PERSONAL tenant
+                mockMvc.perform(post("/api/auth/switch-organization")
+                                .with(csrf())
+                                .session(sessionBeta)
+                                .contentType(MediaType.APPLICATION_JSON)
+                                .content("{\"organizationId\":\"" + personalOrg.getId() + "\"}"))
+                                .andExpect(status().isForbidden());
         }
 }

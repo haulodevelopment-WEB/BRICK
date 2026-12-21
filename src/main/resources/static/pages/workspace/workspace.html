@@ -25,7 +25,7 @@
   <link rel="stylesheet" href="/fragments/sidebar/sidebar.css?v=17">
   <link rel="stylesheet" href="/fragments/navbar/navbar.css?v=17">
   <link rel="stylesheet" href="/shared/css/org-management.css?v=8">
-  <link rel="stylesheet" href="/pages/workspace/workspace.css?v=5">
+  <link rel="stylesheet" href="/pages/workspace/workspace.css?v=9">
 </head>
 
 <body class="dashboard-body workspace-body org-page-body">
@@ -34,6 +34,57 @@
 
     <div class="org-main-area ws-main-area">
       <div id="navbar-mount" class="navbar-mount-area"></div>
+
+      <!-- 1. Page Heading & Controls -->
+      <header class="ws-header-row ws-header-row--top">
+        <div>
+          <div class="org-breadcrumb">
+            <span>WORKSPACE / OVERVIEW</span>
+            <span class="org-meta-badge" id="ws-role-scope-badge">Loading…</span>
+          </div>
+          <h1 class="org-title">Workspace Overview<span class="org-title-dot">.</span></h1>
+          <p class="org-subtitle">Your organization's structure, active workforce, and operational checks at a glance.
+          </p>
+        </div>
+
+        <div class="ws-controls-bar">
+          <select id="ws-org-select" class="org-select ws-control-select" aria-label="Organization selector"
+            style="display: none;"></select>
+
+          <select id="ws-date-range" class="org-select ws-control-select"
+            aria-label="Activity and project date range">
+            <option value="7d">Last 7 days</option>
+            <option value="30d" selected>Last 30 days</option>
+            <option value="90d">Last 90 days</option>
+            <option value="all">All time</option>
+            <option value="custom">Custom range</option>
+          </select>
+
+          <div class="ws-custom-dates org-hidden" id="ws-custom-dates">
+            <input type="date" id="ws-from-date" class="org-input ws-date-input" aria-label="From date">
+            <input type="date" id="ws-to-date" class="org-input ws-date-input" aria-label="To date">
+            <button type="button" id="ws-apply-dates" class="org-btn-secondary org-btn-sm">Apply</button>
+          </div>
+
+          <button type="button" id="ws-btn-refresh" class="org-btn-secondary"
+            title="Reload overview data">Refresh</button>
+
+          <div class="ws-quick-create-wrap" id="ws-quick-create-wrap" style="display: none;">
+            <button type="button" id="ws-btn-quick-create" class="org-btn-primary">+ Create &#9662;</button>
+            <div class="ws-quick-create-menu" id="ws-quick-create-menu">
+              <button type="button" class="ws-qc-item" data-action="invite" id="ws-qc-invite">Invite Employee</button>
+              <button type="button" class="ws-qc-item" data-action="dept" id="ws-qc-dept">Create Department</button>
+              <button type="button" class="ws-qc-item" data-action="team" id="ws-qc-team">Create Team</button>
+              <button type="button" class="ws-qc-item" data-action="assign" id="ws-qc-assign">Assign Employee to
+                Department</button>
+              <a href="/pages/workspace/employees/employees.html" class="ws-qc-item" id="ws-qc-transfer">Transfer
+                Employee &rarr;</a>
+              <a href="/pages/projects/project-tabs/create-project/create-project.html" class="ws-qc-item"
+                id="ws-qc-project">Create Project &rarr;</a>
+            </div>
+          </div>
+        </div>
+      </header>
 
       <!-- Workspace Sub-navigation Strip -->
       <nav class="ws-workspace-subnav" aria-label="Workspace sections">
@@ -47,7 +98,7 @@
           id="ws-tab-roles">Roles &amp; Permissions</a>
         <a href="/pages/workspace/employees/employees.html#structure" class="ws-subnav-tab"
           id="ws-tab-structure-nav">Team Structure</a>
-        <a href="/pages/workspace/employees/tabs/employee-invitations/invitations.html" class="ws-subnav-tab"
+        <a href="/pages/workspace/employees/tabs/employee-invitations/onboarding.html" class="ws-subnav-tab"
           id="ws-tab-invitations">Employee Onboarding</a>
       </nav>
 
@@ -58,57 +109,6 @@
           <span id="ws-error-msg">Unable to load workspace overview.</span>
           <button type="button" class="org-btn-secondary org-btn-sm" id="ws-btn-retry">Retry</button>
         </div>
-
-        <!-- 1. Page Heading & Controls -->
-        <header class="ws-header-row">
-          <div>
-            <div class="org-breadcrumb">
-              <span>WORKSPACE / OVERVIEW</span>
-              <span class="org-meta-badge" id="ws-role-scope-badge">Loading…</span>
-            </div>
-            <h1 class="org-title">Workspace Overview<span class="org-title-dot">.</span></h1>
-            <p class="org-subtitle">Your organization's structure, active workforce, and operational checks at a glance.
-            </p>
-          </div>
-
-          <div class="ws-controls-bar">
-            <select id="ws-org-select" class="org-select ws-control-select" aria-label="Organization selector"
-              style="display: none;"></select>
-
-            <select id="ws-date-range" class="org-select ws-control-select"
-              aria-label="Activity and project date range">
-              <option value="7d">Last 7 days</option>
-              <option value="30d" selected>Last 30 days</option>
-              <option value="90d">Last 90 days</option>
-              <option value="all">All time</option>
-              <option value="custom">Custom range</option>
-            </select>
-
-            <div class="ws-custom-dates org-hidden" id="ws-custom-dates">
-              <input type="date" id="ws-from-date" class="org-input ws-date-input" aria-label="From date">
-              <input type="date" id="ws-to-date" class="org-input ws-date-input" aria-label="To date">
-              <button type="button" id="ws-apply-dates" class="org-btn-secondary org-btn-sm">Apply</button>
-            </div>
-
-            <button type="button" id="ws-btn-refresh" class="org-btn-secondary"
-              title="Reload overview data">Refresh</button>
-
-            <div class="ws-quick-create-wrap" id="ws-quick-create-wrap" style="display: none;">
-              <button type="button" id="ws-btn-quick-create" class="org-btn-primary">+ Create &#9662;</button>
-              <div class="ws-quick-create-menu" id="ws-quick-create-menu">
-                <button type="button" class="ws-qc-item" data-action="invite" id="ws-qc-invite">Invite Employee</button>
-                <button type="button" class="ws-qc-item" data-action="dept" id="ws-qc-dept">Create Department</button>
-                <button type="button" class="ws-qc-item" data-action="team" id="ws-qc-team">Create Team</button>
-                <button type="button" class="ws-qc-item" data-action="assign" id="ws-qc-assign">Assign Employee to
-                  Department</button>
-                <a href="/pages/workspace/employees/employees.html" class="ws-qc-item" id="ws-qc-transfer">Transfer
-                  Employee &rarr;</a>
-                <a href="/pages/projects/project-tabs/create-project/create-project.html" class="ws-qc-item"
-                  id="ws-qc-project">Create Project &rarr;</a>
-              </div>
-            </div>
-          </div>
-        </header>
 
         <!-- Search Filter Toolbar -->
         <section class="org-toolbar ws-search-toolbar" aria-label="Search Workspace Overview">
@@ -125,23 +125,18 @@
 
         <!-- First-Time Empty Organization Setup Guide -->
         <section class="ws-onboarding-card org-hidden" id="ws-empty-onboarding" aria-label="Workspace Setup Guide">
-          <div class="ws-onboarding-head">
+          <div class="ws-onboarding-head" style="display:flex;justify-content:space-between;align-items:flex-start;gap:1rem;">
             <div>
-              <span class="org-meta-badge org-meta-badge--active">GETTING STARTED</span>
-              <h2 class="ws-onboarding-title">Set up your Brick organization</h2>
-              <p class="ws-onboarding-sub">Start inviting employees or creating your organizational departments in any
-                order.</p>
+              <span class="org-meta-badge org-meta-badge--active">GET STARTED</span>
+              <h2 class="ws-onboarding-title">Set up your organization</h2>
+              <p class="ws-onboarding-sub">Add departments and teams, create employees, or configure organization preferences.</p>
             </div>
+            <button type="button" class="btn-brick-secondary" id="ws-dismiss-get-started" aria-label="Dismiss get started guide" style="padding:0.35rem 0.75rem;font-size:0.8rem;">Dismiss</button>
           </div>
           <div class="ws-onboarding-steps">
-            <button type="button" class="ws-setup-step" data-setup="invite"><strong>1. Invite
-                Employees</strong><span>Send email invitations</span></button>
-            <button type="button" class="ws-setup-step" data-setup="dept"><strong>2. Create
-                Departments</strong><span>Engineering, Design, Growth…</span></button>
-            <button type="button" class="ws-setup-step" data-setup="team"><strong>3. Create Teams</strong><span>Select
-                department &amp; Team Lead</span></button>
-            <a href="/pages/projects/project-tabs/create-project/create-project.html" class="ws-setup-step"><strong>4.
-                Create Projects</strong><span>Connect teams to deliverables</span></a>
+            <a href="/pages/workspace/departments/departments.html" class="ws-setup-step"><strong>1. Add Departments &amp; Teams</strong><span>Organize units and team leads</span></a>
+            <a href="/pages/workspace/employees/tabs/employee-invitations/onboarding.html" class="ws-setup-step"><strong>2. Create Employee</strong><span>Add team members with login credentials</span></a>
+            <a href="/pages/settings/settings.html" class="ws-setup-step"><strong>3. Organization Preferences</strong><span>Configure workspace &amp; defaults</span></a>
           </div>
         </section>
 
@@ -646,8 +641,8 @@
   </div>
 
   <script src="/fragments/company-data/company-data.js?v=2"></script>
-  <script src="/shared/js/api.js?v=2"></script>
-  <script src="/shared/js/auth.js?v=3"></script>
+  <script src="/shared/js/api.js?v=10"></script>
+  <script src="/shared/js/auth.js?v=10"></script>
   <script src="/fragments/sidebar/sidebar.js?v=17"></script>
   <script src="/fragments/navbar/navbar.js?v=17"></script>
   <script src="/shared/js/org-management.js?v=7"></script>

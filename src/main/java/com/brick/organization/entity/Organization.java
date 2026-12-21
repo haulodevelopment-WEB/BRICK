@@ -58,6 +58,9 @@ public class Organization {
     @Column(name = "contact_number", length = 50)
     private String contactNumber;
 
+    @Column(name = "description", length = 1000)
+    private String description;
+
     @Enumerated(EnumType.STRING)
     @Column(name = "status", nullable = false, length = 30)
     @Builder.Default

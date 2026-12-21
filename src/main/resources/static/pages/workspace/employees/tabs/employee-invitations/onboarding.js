@@ -100,42 +100,8 @@
   async function handleRowAction(action, id) {
     const item = state.items.find(i => String(i.id) === String(id));
     if (!item) return;
-    const modalRoot = document.getElementById('inv-modal-root');
-
-    if (action === 'view') {
-      window.InvitationDetailsModal.open({ modalRoot, id, onToast: showToast });
-    } else if (action === 'resend') {
-      window.ResendInvitationModal.open({ modalRoot, item, onSuccess: loadInvitations, onToast: showToast });
-    } else if (action === 'revoke') {
-      window.RevokeInvitationModal.open({ modalRoot, item, onSuccess: loadInvitations, onToast: showToast });
-    } else if (action === 'edit-draft') {
-      window.SendInvitationModal.open({ modalRoot, refs: state.refs, draftItem: item, onSuccess: loadInvitations, onToast: showToast });
-    } else if (action === 'send-draft') {
-      try {
-        await window.InvitationsApi.sendDraft(id);
-        showToast(`Invitation sent to ${item.email}`);
-        if (window.WorkspaceScopeFilter) {
-      await window.WorkspaceScopeFilter.ready();
-      window.WorkspaceScopeFilter.onChange(() => loadInvitations());
-    }
-    await loadInvitations();
-      } catch (err) {
-        showToast(err.message);
-      }
-    } else if (action === 'delete-draft') {
-      try {
-        await window.InvitationsApi.deleteDraft(id);
-        showToast('Draft deleted');
-        if (window.WorkspaceScopeFilter) {
-      await window.WorkspaceScopeFilter.ready();
-      window.WorkspaceScopeFilter.onChange(() => loadInvitations());
-    }
-    await loadInvitations();
-      } catch (err) {
-        showToast(err.message);
-      }
-    } else if (action === 'reinvite') {
-      window.SendInvitationModal.open({ modalRoot, refs: state.refs, prefillEmail: item.email, onSuccess: loadInvitations, onToast: showToast });
+    if (action === 'view-profile' && item.employeeId) {
+      window.location.href = `/pages/workspace/employees/employee-details.html?id=${encodeURIComponent(item.employeeId)}`;
     }
   }
 

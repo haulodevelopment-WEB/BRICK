@@ -152,7 +152,6 @@ public class FullAuditRegressionIntegrationTest {
                 jdbcTemplate.execute("UPDATE employees SET department_id = NULL");
                 jdbcTemplate.execute("DELETE FROM employee_transfers");
                 jdbcTemplate.execute("DELETE FROM team_transfers");
-                jdbcTemplate.execute("DELETE FROM invitations");
                 jdbcTemplate.execute("DELETE FROM teams");
                 jdbcTemplate.execute("DELETE FROM employees");
                 jdbcTemplate.execute("DELETE FROM departments");
@@ -224,42 +223,37 @@ public class FullAuditRegressionIntegrationTest {
         }
 
         @Test
-        @DisplayName("Invitation accept preserves existing cross-org password and blocks member token read")
-        void testCrossOrgInvitationPasswordPreservationAndMemberRestriction() throws Exception {
-                MvcResult invRes = mockMvc.perform(post("/api/employees/invitations")
+        @DisplayName("Direct employee creation enforces member restriction and sets first-login onboarding flags")
+        void testDirectEmployeeCreationAndMemberRestriction() throws Exception {
+                // Normal member cannot create employees or view onboarding list
+                mockMvc.perform(post("/api/employees")
+                                .session(memberAlphaSession)
+                                .contentType(MediaType.APPLICATION_JSON)
+                                .content("""
+                                                {
+                                                  "fullName": "Blocked Direct",
+                                                  "email": "blocked.direct@alpha.app",
+                                                  "password": "DirectPass123!",
+                                                  "jobTitle": "Analyst",
+                                                  "orgRole": "MEMBER"
+                                                }
+                                                """))
+                                .andExpect(status().isForbidden());
+
+                // Existing user email across orgs is rejected with 409 without overwriting password hash
+                mockMvc.perform(post("/api/employees")
                                 .session(ownerAlphaSession)
                                 .contentType(MediaType.APPLICATION_JSON)
                                 .content("""
                                                 {
+                                                  "fullName": "Beta Existing",
                                                   "email": "existing@beta.app",
-                                                  "firstName": "Beta",
-                                                  "lastName": "Existing",
+                                                  "password": "AttackerOverridePassword99!",
                                                   "jobTitle": "Partner Architect",
                                                   "orgRole": "MEMBER"
                                                 }
                                                 """))
-                                .andExpect(status().isCreated())
-                                .andReturn();
-                String token = JsonPath.read(invRes.getResponse().getContentAsString(), "$.token");
-
-                mockMvc.perform(get("/api/employees/invitations").session(memberAlphaSession))
-                                .andExpect(status().isForbidden());
-
-                // Wrong password for existing account must reject 401 without overwriting
-                // password hash
-                mockMvc.perform(post("/api/employees/invitations/accept")
-                                .contentType(MediaType.APPLICATION_JSON)
-                                .content("""
-                                                {
-                                                  "token": "%s",
-                                                  "firstName": "Beta",
-                                                  "lastName": "Existing",
-                                                  "password": "AttackerOverridePassword99!",
-                                                  "confirmPassword": "AttackerOverridePassword99!",
-                                                  "termsAccepted": true
-                                                }
-                                                """.formatted(token)))
-                                .andExpect(status().isUnauthorized());
+                                .andExpect(status().isConflict());
 
                 User afterRejectedAttempt = userRepository.findById(existingUserBeta.getId()).orElseThrow();
                 assertThat(passwordEncoder.matches("ExistingPass123!", afterRejectedAttempt.getPasswordHash()))
@@ -267,24 +261,24 @@ public class FullAuditRegressionIntegrationTest {
                 assertThat(passwordEncoder.matches("AttackerOverridePassword99!",
                                 afterRejectedAttempt.getPasswordHash())).isFalse();
 
-                // Correct existing password accepts into new org while preserving original
-                // password hash
-                mockMvc.perform(post("/api/employees/invitations/accept")
+                // Owner creating a new employee sets mustChangePassword=true & onboardingProfileRequired=true
+                mockMvc.perform(post("/api/employees")
+                                .session(ownerAlphaSession)
                                 .contentType(MediaType.APPLICATION_JSON)
                                 .content("""
                                                 {
-                                                  "token": "%s",
-                                                  "firstName": "Beta",
-                                                  "lastName": "Existing",
-                                                  "password": "ExistingPass123!",
-                                                  "confirmPassword": "ExistingPass123!",
-                                                  "termsAccepted": true
+                                                  "fullName": "Direct New Hire",
+                                                  "email": "direct.hire@alpha.app",
+                                                  "password": "DirectPass123!",
+                                                  "jobTitle": "Partner Architect",
+                                                  "orgRole": "MEMBER"
                                                 }
-                                                """.formatted(token)))
+                                                """))
                                 .andExpect(status().isCreated());
 
-                User reloaded = userRepository.findById(existingUserBeta.getId()).orElseThrow();
-                assertThat(passwordEncoder.matches("ExistingPass123!", reloaded.getPasswordHash())).isTrue();
+                User created = userRepository.findByEmailIgnoreCase("direct.hire@alpha.app").orElseThrow();
+                assertThat(created.isMustChangePassword()).isTrue();
+                assertThat(created.isOnboardingProfileRequired()).isTrue();
         }
 
         @Test

@@ -151,7 +151,6 @@ public class DeadlineReminderIntegrationTest {
                 jdbcTemplate.execute("UPDATE employees SET department_id = NULL");
                 jdbcTemplate.execute("DELETE FROM employee_transfers");
                 jdbcTemplate.execute("DELETE FROM team_transfers");
-                jdbcTemplate.execute("DELETE FROM invitations");
                 jdbcTemplate.execute("DELETE FROM teams");
                 jdbcTemplate.execute("DELETE FROM employees");
                 jdbcTemplate.execute("DELETE FROM departments");
@@ -161,14 +160,15 @@ public class DeadlineReminderIntegrationTest {
                 jdbcTemplate.execute("DELETE FROM users");
                 jdbcTemplate.execute("DELETE FROM organizations");
 
+                String runTag = UUID.randomUUID().toString().substring(0, 8);
                 orgAlpha = organizationRepository.save(Organization.builder()
-                                .id(UUID.randomUUID()).name("Deadline Alpha").status(OrganizationStatus.ACTIVE)
+                                .id(UUID.randomUUID()).name("Deadline Alpha " + runTag).status(OrganizationStatus.ACTIVE)
                                 .build());
                 orgBeta = organizationRepository.save(Organization.builder()
-                                .id(UUID.randomUUID()).name("Deadline Beta").status(OrganizationStatus.ACTIVE).build());
+                                .id(UUID.randomUUID()).name("Deadline Beta " + runTag).status(OrganizationStatus.ACTIVE).build());
 
-                userAlpha = createUser("Alpha Owner", "alpha@deadlines.app", orgAlpha, MembershipRole.OWNER);
-                userBeta = createUser("Beta Owner", "beta@deadlines.app", orgBeta, MembershipRole.OWNER);
+                userAlpha = createUser("Alpha Owner", "alpha_" + runTag + "@deadlines.app", orgAlpha, MembershipRole.OWNER);
+                userBeta = createUser("Beta Owner", "beta_" + runTag + "@deadlines.app", orgBeta, MembershipRole.OWNER);
 
                 sessionAlpha = login(userAlpha.getEmail(), orgAlpha.getId());
                 sessionBeta = login(userBeta.getEmail(), orgBeta.getId());
@@ -321,7 +321,7 @@ public class DeadlineReminderIntegrationTest {
         @Test
         @DisplayName("Default ASSIGNED_ONLY policy delivers task deadline notifications strictly to task assignee, never creator/Owner")
         void testTaskDeadlineRemindersDeliveredOnlyToAssignee() throws Exception {
-                User assignee = createUser("Worker Assignee", "worker@deadlines.app", orgAlpha, MembershipRole.MEMBER);
+                User assignee = createUser("Worker Assignee", "worker_" + UUID.randomUUID().toString().substring(0, 8) + "@deadlines.app", orgAlpha, MembershipRole.MEMBER);
                 MockHttpSession assigneeSession = login(assignee.getEmail(), orgAlpha.getId());
 
                 Project proj = projectRepository.save(Project.builder()
@@ -347,6 +347,12 @@ public class DeadlineReminderIntegrationTest {
                                 .build());
 
                 deadlineReminderService.syncTaskSchedule(assignedTask, null);
+                Instant pastDue = Instant.now().minusSeconds(5);
+                List<DeadlineReminder> pending = reminderRepository.findAll().stream()
+                                .filter(r -> r.getOrganization() != null && orgAlpha.getId().equals(r.getOrganization().getId()))
+                                .toList();
+                pending.forEach(r -> r.setScheduledAt(pastDue));
+                reminderRepository.saveAll(pending);
                 int dispatched = deadlineReminderService.processDueReminders(orgAlpha.getId());
                 assertEquals(1, dispatched);
 

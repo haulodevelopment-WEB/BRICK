@@ -39,9 +39,15 @@ scratch/
 
 ### Runtime uploads, local data & backups ###
 backups/
+*.bak
+*.sql.gz
 data/
 storage/
 uploads/
 .neon
 node_modules/
+.env
 .env.local
+.env.*.local
+*.log
+output.txt

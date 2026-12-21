@@ -2,6 +2,7 @@ package com.brick.profile.service;
 
 import com.brick.activity.service.AuditLogService;
 import com.brick.common.exception.BadRequestException;
+import com.brick.common.exception.FieldValidationException;
 import com.brick.common.exception.ForbiddenException;
 import com.brick.common.exception.ResourceNotFoundException;
 import com.brick.employee.entity.Employee;
@@ -63,10 +64,14 @@ public class ProfileUpdateService {
                 emergencyContactRepository.findByUserId(user.getId()).orElse(null));
 
         boolean canEditName = accessService.canManageOrganizationAdmin(ctx);
-        applyNameChanges(req, user, profile, employee, canEditName);
-        applyPersonalFieldChanges(req, profile, employee);
+        Map<String, String> fieldErrors = new LinkedHashMap<>();
+        applyNameChanges(req, user, profile, employee, canEditName, fieldErrors);
+        applyPersonalFieldChanges(req, profile, employee, fieldErrors);
         applyAddressChanges(req.getAddress(), user);
-        applyEmergencyContactChanges(req.getEmergencyContact(), user);
+        applyEmergencyContactChanges(req.getEmergencyContact(), user, fieldErrors);
+        if (!fieldErrors.isEmpty()) {
+            throw new FieldValidationException(fieldErrors.values().iterator().next(), fieldErrors);
+        }
 
         userProfileRepository.save(profile);
         userRepository.save(user);
@@ -321,7 +326,7 @@ public class ProfileUpdateService {
                 "USER_LANGUAGE", langId, Map.of("languageName", lang.getLanguageName()), null, "Removed language from My Profile");
     }
 
-    private void applyNameChanges(UpdateMyProfileRequest req, User user, UserProfile profile, Employee employee, boolean canEditName) {
+    private void applyNameChanges(UpdateMyProfileRequest req, User user, UserProfile profile, Employee employee, boolean canEditName, Map<String, String> fieldErrors) {
         String existingFirst = deriveFirstName(profile, employee, user);
         String existingLast = deriveLastName(profile, employee, user);
         String reqFirst = trimToNull(req.getFirstName());
@@ -337,20 +342,22 @@ public class ProfileUpdateService {
         } else {
             if (req.getFirstName() != null) {
                 if (reqFirst == null) {
-                    throw new BadRequestException("First name is required");
+                    fieldErrors.put("firstName", "First name is required");
+                } else {
+                    profile.setFirstName(reqFirst);
+                    if (employee != null) employee.setFirstName(reqFirst);
                 }
-                profile.setFirstName(reqFirst);
-                if (employee != null) employee.setFirstName(reqFirst);
             }
             if (req.getMiddleName() != null) {
                 profile.setMiddleName(reqMiddle);
             }
             if (req.getLastName() != null) {
                 if (reqLast == null) {
-                    throw new BadRequestException("Last name is required");
+                    fieldErrors.put("lastName", "Last name is required");
+                } else {
+                    profile.setLastName(reqLast);
+                    if (employee != null) employee.setLastName(reqLast);
                 }
-                profile.setLastName(reqLast);
-                if (employee != null) employee.setLastName(reqLast);
             }
 
             String effectiveFirst = profile.getFirstName() != null ? profile.getFirstName() : existingFirst;
@@ -373,36 +380,47 @@ public class ProfileUpdateService {
         }
     }
 
-    private void applyPersonalFieldChanges(UpdateMyProfileRequest req, UserProfile profile, Employee employee) {
+    private void applyPersonalFieldChanges(UpdateMyProfileRequest req, UserProfile profile, Employee employee, Map<String, String> fieldErrors) {
         if (req.getDateOfBirth() != null) {
             if (req.getDateOfBirth().isAfter(LocalDate.now())) {
-                throw new BadRequestException("Date of birth cannot be in the future");
+                fieldErrors.put("dateOfBirth", "Date of birth cannot be in the future");
+            } else {
+                profile.setDateOfBirth(req.getDateOfBirth());
             }
-            profile.setDateOfBirth(req.getDateOfBirth());
         }
         if (req.getGender() != null) {
             String g = trimToNull(req.getGender());
             if (g != null) {
-                g = switch (g.toLowerCase(Locale.ROOT)) {
-                    case "male" -> "Male";
-                    case "female" -> "Female";
-                    case "trans" -> "Trans";
-                    default -> throw new BadRequestException("Gender must be Male, Female, or Trans");
-                };
+                switch (g.toLowerCase(Locale.ROOT)) {
+                    case "male" -> g = "Male";
+                    case "female" -> g = "Female";
+                    case "trans" -> g = "Trans";
+                    default -> {
+                        fieldErrors.put("gender", "Gender must be Male, Female, or Trans");
+                        g = null;
+                    }
+                }
             }
-            profile.setGender(g);
+            if (!fieldErrors.containsKey("gender")) {
+                profile.setGender(g);
+            }
         }
         if (req.getPersonalEmail() != null) {
             String personalEmail = trimToNull(req.getPersonalEmail());
             profile.setPersonalEmail(personalEmail != null ? personalEmail.toLowerCase(Locale.ROOT) : null);
         }
         if (req.getPhoneNumber() != null) {
-            String phone = validatePhoneOrNull(req.getPhoneNumber(), "Phone number");
-            profile.setPhoneNumber(phone);
-            if (employee != null) employee.setPhone(phone);
+            String phone = validatePhoneOrNull(req.getPhoneNumber(), "Phone number", "phoneNumber", fieldErrors);
+            if (!fieldErrors.containsKey("phoneNumber")) {
+                profile.setPhoneNumber(phone);
+                if (employee != null) employee.setPhone(phone);
+            }
         }
         if (req.getAlternatePhone() != null) {
-            profile.setAlternatePhone(validatePhoneOrNull(req.getAlternatePhone(), "Alternate phone"));
+            String alt = validatePhoneOrNull(req.getAlternatePhone(), "Alternate phone", "alternatePhone", fieldErrors);
+            if (!fieldErrors.containsKey("alternatePhone")) {
+                profile.setAlternatePhone(alt);
+            }
         }
         if (req.getBio() != null) {
             String bio = trimToNull(req.getBio());
@@ -426,35 +444,45 @@ public class ProfileUpdateService {
         userAddressRepository.save(address);
     }
 
-    private void applyEmergencyContactChanges(UpdateMyProfileRequest.EmergencyContactInput input, User user) {
+    private void applyEmergencyContactChanges(UpdateMyProfileRequest.EmergencyContactInput input, User user, Map<String, String> fieldErrors) {
         if (input == null) return;
         if (Boolean.TRUE.equals(input.getClear())) {
             emergencyContactRepository.deleteByUserId(user.getId());
             return;
         }
         String name = trimToNull(input.getContactName());
-        String phone = validatePhoneOrNull(input.getPhoneNumber(), "Emergency phone number");
-        if (name == null && phone == null && trimToNull(input.getRelationship()) == null) {
+        String phone = validatePhoneOrNull(input.getPhoneNumber(), "Emergency phone number", "emergencyContact.phoneNumber", fieldErrors);
+        if (name == null && phone == null && trimToNull(input.getRelationship()) == null && !fieldErrors.containsKey("emergencyContact.phoneNumber")) {
             emergencyContactRepository.deleteByUserId(user.getId());
             return;
         }
-        if (name == null || phone == null) {
-            throw new BadRequestException("Emergency contact name and phone number are required when setting an emergency contact");
+        if (name == null) {
+            fieldErrors.put("emergencyContact.contactName", "Emergency contact name is required when setting an emergency contact");
+        }
+        if (phone == null && !fieldErrors.containsKey("emergencyContact.phoneNumber")) {
+            fieldErrors.put("emergencyContact.phoneNumber", "Emergency contact phone number is required when setting an emergency contact");
+        }
+        String alt = validatePhoneOrNull(input.getAlternatePhone(), "Emergency alternate phone", "emergencyContact.alternatePhone", fieldErrors);
+        if (fieldErrors.containsKey("emergencyContact.contactName")
+                || fieldErrors.containsKey("emergencyContact.phoneNumber")
+                || fieldErrors.containsKey("emergencyContact.alternatePhone")) {
+            return;
         }
         EmergencyContact ec = emergencyContactRepository.findByUserId(user.getId())
                 .orElseGet(() -> EmergencyContact.builder().user(user).build());
         ec.setContactName(name);
         ec.setRelationship(trimToNull(input.getRelationship()));
         ec.setPhoneNumber(phone);
-        ec.setAlternatePhone(validatePhoneOrNull(input.getAlternatePhone(), "Emergency alternate phone"));
+        ec.setAlternatePhone(alt);
         emergencyContactRepository.save(ec);
     }
 
-    private String validatePhoneOrNull(String raw, String fieldLabel) {
+    private String validatePhoneOrNull(String raw, String fieldLabel, String fieldKey, Map<String, String> fieldErrors) {
         String trimmed = trimToNull(raw);
         if (trimmed == null) return null;
         if (!PHONE_PATTERN.matcher(trimmed).matches()) {
-            throw new BadRequestException(fieldLabel + " format is invalid");
+            fieldErrors.put(fieldKey, fieldLabel + " format is invalid");
+            return null;
         }
         return trimmed;
     }

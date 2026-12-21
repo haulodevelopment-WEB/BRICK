@@ -136,35 +136,51 @@
       saveBtn.disabled = true;
       saveBtn.textContent = 'Saving...';
 
-      const ecName = document.getElementById('ep-ec-name').value.trim();
-      const ecPhone = document.getElementById('ep-ec-phone').value.trim();
-      const ecRel = document.getElementById('ep-ec-rel').value.trim();
-      const ecAlt = document.getElementById('ep-ec-alt').value.trim();
+      const trimOrNull = (val) => {
+        if (val === null || val === undefined) return null;
+        const s = String(val).trim();
+        return s.length > 0 ? s : null;
+      };
+
+      const ecName = trimOrNull(document.getElementById('ep-ec-name').value);
+      const ecPhone = trimOrNull(document.getElementById('ep-ec-phone').value);
+      const ecRel = trimOrNull(document.getElementById('ep-ec-rel').value);
+      const ecAlt = trimOrNull(document.getElementById('ep-ec-alt').value);
+
+      const addrStreet = trimOrNull(document.getElementById('ep-street').value);
+      const addrCity = trimOrNull(document.getElementById('ep-city').value);
+      const addrState = trimOrNull(document.getElementById('ep-state').value);
+      const addrCountry = trimOrNull(document.getElementById('ep-country').value);
+      const addrPostal = trimOrNull(document.getElementById('ep-postal').value);
+      const hasAddress = Boolean(addrStreet || addrCity || addrState || addrCountry || addrPostal);
+
+      const rawDob = trimOrNull(document.getElementById('ep-dob').value);
+      const isoDob = (rawDob && /^\d{4}-\d{2}-\d{2}$/.test(rawDob)) ? rawDob : null;
 
       const payload = {
-        displayName: document.getElementById('ep-display-name').value.trim(),
-        personalEmail: document.getElementById('ep-personal-email').value.trim(),
-        phoneNumber: document.getElementById('ep-phone').value.trim(),
-        alternatePhone: document.getElementById('ep-alt-phone').value.trim(),
-        dateOfBirth: document.getElementById('ep-dob').value || null,
-        gender: document.getElementById('ep-gender').value,
-        bio: document.getElementById('ep-bio').value.trim(),
-        address: {
-          streetAddress: document.getElementById('ep-street').value.trim(),
-          city: document.getElementById('ep-city').value.trim(),
-          state: document.getElementById('ep-state').value.trim(),
-          country: document.getElementById('ep-country').value,
-          postalCode: document.getElementById('ep-postal').value.trim()
-        },
+        displayName: trimOrNull(document.getElementById('ep-display-name').value),
+        personalEmail: trimOrNull(document.getElementById('ep-personal-email').value),
+        phoneNumber: trimOrNull(document.getElementById('ep-phone').value),
+        alternatePhone: trimOrNull(document.getElementById('ep-alt-phone').value),
+        dateOfBirth: isoDob,
+        gender: trimOrNull(document.getElementById('ep-gender').value),
+        bio: trimOrNull(document.getElementById('ep-bio').value),
+        address: hasAddress ? {
+          streetAddress: addrStreet,
+          city: addrCity,
+          state: addrState,
+          country: addrCountry,
+          postalCode: addrPostal
+        } : null,
         emergencyContact: (ecName || ecPhone || ecRel || ecAlt)
           ? { contactName: ecName, relationship: ecRel, phoneNumber: ecPhone, alternatePhone: ecAlt, clear: false }
           : { clear: true }
       };
 
       if (canEditName) {
-        payload.firstName = document.getElementById('ep-first-name').value.trim();
-        payload.middleName = document.getElementById('ep-middle-name').value.trim();
-        payload.lastName = document.getElementById('ep-last-name').value.trim();
+        payload.firstName = trimOrNull(document.getElementById('ep-first-name').value);
+        payload.middleName = trimOrNull(document.getElementById('ep-middle-name').value);
+        payload.lastName = trimOrNull(document.getElementById('ep-last-name').value);
       }
 
       try {
@@ -174,7 +190,11 @@
       } catch (err) {
         saveBtn.disabled = false;
         saveBtn.textContent = 'Save Changes';
-        if (callbacks.onError) callbacks.onError(err.message);
+        const fieldErrs = err?.data?.errors || err?.errors;
+        const firstFieldMsg = (fieldErrs && typeof fieldErrs === 'object' && !Array.isArray(fieldErrs))
+          ? Object.values(fieldErrs)[0]
+          : null;
+        if (callbacks.onError) callbacks.onError(firstFieldMsg || err.message);
       }
     });
   }

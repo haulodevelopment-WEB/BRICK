@@ -3,7 +3,12 @@ package com.brick.auth.service;
 import com.brick.auth.dto.AuthResponse;
 import com.brick.auth.dto.FirstLoginPasswordRequest;
 import com.brick.auth.dto.LoginRequest;
+import com.brick.auth.dto.OrganizationMembershipDto;
 import com.brick.auth.dto.UserProfileDto;
+import com.brick.organization.entity.MembershipStatus;
+import com.brick.organization.entity.OrganizationMembership;
+import com.brick.organization.entity.OrganizationStatus;
+import com.brick.organization.repository.OrganizationMembershipRepository;
 import com.brick.common.exception.BadRequestException;
 import com.brick.common.exception.ForbiddenException;
 import com.brick.common.exception.UnauthorizedException;
@@ -37,6 +42,8 @@ import org.springframework.security.core.AuthenticationException;
 import org.springframework.security.core.context.SecurityContext;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.web.context.SecurityContextRepository;
+import org.springframework.security.web.csrf.CookieCsrfTokenRepository;
+import org.springframework.security.web.csrf.CsrfToken;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -58,6 +65,28 @@ public class AuthService {
     private final OrganizationAccessService accessService;
     private final AccessScopeService accessScopeService;
     private final OrganizationRepository organizationRepository;
+    private final OrganizationMembershipRepository membershipRepository;
+
+    public UserProfileDto authenticateAfterRegistration(
+            String email,
+            String rawPassword,
+            HttpServletRequest httpRequest,
+            HttpServletResponse httpResponse
+    ) {
+        AuthResponse response = login(
+                LoginRequest.builder().email(email).password(rawPassword).build(),
+                httpRequest,
+                httpResponse
+        );
+        return response.getUser();
+    }
+
+    private void rotateCsrfToken(HttpServletRequest request, HttpServletResponse response) {
+        CookieCsrfTokenRepository repo = CookieCsrfTokenRepository.withHttpOnlyFalse();
+        CsrfToken newToken = repo.generateToken(request);
+        repo.saveToken(newToken, request, response);
+        request.setAttribute(CsrfToken.class.getName(), newToken);
+    }
 
     public AuthResponse login(LoginRequest request, HttpServletRequest httpRequest, HttpServletResponse httpResponse) {
         String normalizedEmail = request.getEmail().trim().toLowerCase();
@@ -70,6 +99,7 @@ public class AuthService {
 
             httpRequest.getSession(true);
             httpRequest.changeSessionId();
+            rotateCsrfToken(httpRequest, httpResponse);
 
             SecurityContext context = SecurityContextHolder.createEmptyContext();
             context.setAuthentication(authentication);
@@ -191,6 +221,69 @@ public class AuthService {
         userRepository.save(user);
 
         return getCurrentUserProfile();
+    }
+
+    @Transactional(readOnly = true)
+    public java.util.List<OrganizationMembershipDto> listActiveOrganizations() {
+        CustomUserDetails userDetails = SecurityUtils.getRequiredAuthenticatedUser();
+        UUID activeOrgId = userDetails.getActiveOrganizationId();
+        return membershipRepository.findActiveMembershipsByUserId(userDetails.getId(), MembershipStatus.ACTIVE)
+                .stream()
+                .map(m -> OrganizationMembershipDto.builder()
+                        .organizationId(m.getOrganization().getId())
+                        .name(m.getOrganization().getName())
+                        .accountType(m.getOrganization().getAccountType() != null ? m.getOrganization().getAccountType() : "ORGANIZATION")
+                        .role(m.getRole())
+                        .active(m.getOrganization().getId().equals(activeOrgId))
+                        .build())
+                .toList();
+    }
+
+    @Transactional(readOnly = true)
+    public OrganizationMembershipDto switchOrganization(UUID targetOrgId, HttpServletRequest httpRequest, HttpServletResponse httpResponse) {
+        if (targetOrgId == null) {
+            throw new BadRequestException("Organization ID is required");
+        }
+        CustomUserDetails current = SecurityUtils.getRequiredAuthenticatedUser();
+        User user = userRepository.findById(current.getId())
+                .orElseThrow(() -> new UnauthorizedException("User record not found"));
+
+        OrganizationMembership membership = membershipRepository.findByOrganizationIdAndUserId(targetOrgId, user.getId())
+                .filter(m -> m.getStatus() == MembershipStatus.ACTIVE
+                        && m.getOrganization() != null
+                        && m.getOrganization().getStatus() == OrganizationStatus.ACTIVE)
+                .orElseThrow(() -> new ForbiddenException("You do not have an active membership in this organization"));
+
+        Organization targetOrg = membership.getOrganization();
+        CustomUserDetails updatedDetails = CustomUserDetails.create(
+                user.getId(),
+                user.getFullName(),
+                user.getEmail(),
+                user.getPasswordHash(),
+                user.getStatus(),
+                targetOrg.getId(),
+                targetOrg.getName(),
+                membership.getRole(),
+                user.isPlatformAdmin()
+        );
+
+        Authentication updatedAuth = new UsernamePasswordAuthenticationToken(
+                updatedDetails,
+                null,
+                updatedDetails.getAuthorities()
+        );
+        SecurityContext context = SecurityContextHolder.createEmptyContext();
+        context.setAuthentication(updatedAuth);
+        SecurityContextHolder.setContext(context);
+        securityContextRepository.saveContext(context, httpRequest, httpResponse);
+
+        return OrganizationMembershipDto.builder()
+                .organizationId(targetOrg.getId())
+                .name(targetOrg.getName())
+                .accountType(targetOrg.getAccountType() != null ? targetOrg.getAccountType() : "ORGANIZATION")
+                .role(membership.getRole())
+                .active(true)
+                .build();
     }
 
     private ResolvedAccessLevel resolveAccessLevelForUser(UUID orgId, UUID userId, boolean platformAdmin) {

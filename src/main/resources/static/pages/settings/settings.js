@@ -1043,46 +1043,11 @@
       });
     }
 
-    // 4. Invite Member Modal
+    // 4. Direct Employee Creation redirect
     const btnOpenInvite = document.getElementById('btn-open-invite');
     if (btnOpenInvite) {
-      btnOpenInvite.addEventListener('click', async () => {
-        document.getElementById('form-invite-member').reset();
-        await loadDepartmentOptions();
-        openModal('modal-invite-member');
-      });
-    }
-
-    const formInviteMember = document.getElementById('form-invite-member');
-    if (formInviteMember) {
-      formInviteMember.addEventListener('submit', async (e) => {
-        e.preventDefault();
-        const payload = {
-          fullName: document.getElementById('input-member-name').value.trim(),
-          email: document.getElementById('input-member-email').value.trim(),
-          department: document.getElementById('select-member-dept').value,
-          role: document.getElementById('select-member-role').value
-        };
-
-        try {
-          const res = await fetch('/api/settings/members/invite', {
-            method: 'POST',
-            credentials: 'same-origin',
-            headers: csrfHeaders({ 'Content-Type': 'application/json' }),
-            body: JSON.stringify(payload)
-          });
-          if (!res.ok) {
-            const errJson = await res.json().catch(() => ({}));
-            throw new Error(errJson.message || `HTTP ${res.status}`);
-          }
-          const newMember = await res.json();
-          closeModal('modal-invite-member');
-          showToast(`Invitation sent to ${newMember.fullName}.`);
-          await loadSettingsData();
-        } catch (err) {
-          console.error('Failed to invite member:', err);
-          showToast(err.message || 'Failed to invite member.');
-        }
+      btnOpenInvite.addEventListener('click', () => {
+        window.location.href = '/pages/workspace/employees/employees.html';
       });
     }
 

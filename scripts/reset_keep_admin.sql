@@ -1,21 +1,28 @@
 -- ==============================================================================
--- BRICK — Reset Workspace Data While Preserving Only admin@brick.app
+-- BRICK — Reset Workspace Data While Preserving Only the Configured Admin User
+-- Usage:
+--   PGOPTIONS="-c brick.admin_email=<admin-email>" psql -h <host> -U <user> -d <db> -f scripts/reset_keep_admin.sql
 -- Safe, dependency-ordered cleanup inside an explicit transaction.
 -- ==============================================================================
 BEGIN;
 
 DO $$
 DECLARE
+    v_admin_email   TEXT := LOWER(TRIM(COALESCE(NULLIF(current_setting('brick.admin_email', true), ''), '')));
     v_admin_user_id UUID;
     v_admin_org_id  UUID;
 BEGIN
+    IF v_admin_email = '' THEN
+        RAISE EXCEPTION 'Aborting reset: brick.admin_email setting is required (e.g. PGOPTIONS="-c brick.admin_email=you@example.com").';
+    END IF;
+
     SELECT id INTO v_admin_user_id
     FROM users
-    WHERE LOWER(email) = 'admin@brick.app'
+    WHERE LOWER(email) = v_admin_email
     LIMIT 1;
 
     IF v_admin_user_id IS NULL THEN
-        RAISE EXCEPTION 'Aborting reset: required user admin@brick.app was not found in users.';
+        RAISE EXCEPTION 'Aborting reset: required user % was not found in users.', v_admin_email;
     END IF;
 
     SELECT organization_id INTO v_admin_org_id
@@ -26,7 +33,7 @@ BEGIN
     LIMIT 1;
 
     IF v_admin_org_id IS NULL THEN
-        RAISE EXCEPTION 'Aborting reset: admin@brick.app does not have an active organization membership.';
+        RAISE EXCEPTION 'Aborting reset: % does not have an active organization membership.', v_admin_email;
     END IF;
 
     -- 1. Meetings & Comments domain
@@ -127,19 +134,18 @@ BEGIN
     DELETE FROM workspace_integrations;
     DELETE FROM workspace_settings;
     DELETE FROM workspace_roles;
-    DELETE FROM email_verifications;
 
-    -- 8. Keep ONLY admin@brick.app identity, own employee record, and primary org
+    -- 8. Keep ONLY configured admin identity, own employee record, and primary org
     DELETE FROM employees
      WHERE user_id IS DISTINCT FROM v_admin_user_id
-       AND LOWER(email) <> 'admin@brick.app';
+       AND LOWER(email) <> v_admin_email;
 
     UPDATE employees
        SET department_id = NULL,
            department_name = 'Unassigned',
            reporting_manager_id = NULL
      WHERE user_id = v_admin_user_id
-        OR LOWER(email) = 'admin@brick.app';
+        OR LOWER(email) = v_admin_email;
 
     DELETE FROM organization_memberships
      WHERE user_id <> v_admin_user_id

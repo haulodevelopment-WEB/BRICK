@@ -29,6 +29,8 @@ server:
 brick:
   dev-portal:
     enabled: true
+  rate-limit:
+    enabled: false
   scheduler:
     enabled: false
   calendar:

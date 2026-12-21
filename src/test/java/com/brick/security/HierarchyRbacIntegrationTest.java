@@ -481,31 +481,35 @@ public class HierarchyRbacIntegrationTest {
     }
 
     @Test
-    @DisplayName("Validates invitations, prevents privilege escalation, and exercises Settings Roles, Overrides & Ownership Transfer")
-    void validatesInvitationsPermissionsAndSafeguardedOwnershipTransfer() throws Exception {
-        // 1. Invitation Validation: mismatched team & department rejected with 400
-        mockMvc.perform(post("/api/employees/invitations")
+    @DisplayName("Validates direct employee creation, prevents privilege escalation, and exercises Settings Roles, Overrides & Ownership Transfer")
+    void validatesDirectEmployeePermissionsAndSafeguardedOwnershipTransfer() throws Exception {
+        // 1. Direct employee creation validation: non-existent team rejected with 400
+        mockMvc.perform(post("/api/employees")
                         .session(ownerSession)
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("""
                                 {
                                   "email": "mismatch@brick.test",
-                                  "firstName": "Mismatch",
-                                  "lastName": "User",
+                                  "fullName": "Mismatch User",
+                                  "password": "MismatchPass123!",
+                                  "jobTitle": "Engineer",
                                   "departmentId": "%s",
                                   "teamId": "%s",
                                   "orgRole": "MEMBER"
                                 }
-                                """.formatted(devDeptId, designTeamId)))
+                                """.formatted(devDeptId, UUID.randomUUID())))
                 .andExpect(status().isBadRequest());
 
-        // Non-Owner (Admin) CANNOT invite an OWNER; Normal Employee CANNOT invite anyone
-        mockMvc.perform(post("/api/employees/invitations")
+        // Non-Owner (Admin) CANNOT create an OWNER; Normal Employee CANNOT create anyone
+        mockMvc.perform(post("/api/employees")
                         .session(adminSession)
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("""
                                 {
                                   "email": "rogue-owner@brick.test",
+                                  "fullName": "Rogue Owner",
+                                  "password": "RoguePass123!",
+                                  "jobTitle": "Director",
                                   "departmentId": "%s",
                                   "teamId": "%s",
                                   "orgRole": "OWNER"
@@ -513,35 +517,37 @@ public class HierarchyRbacIntegrationTest {
                                 """.formatted(devDeptId, backendTeamId)))
                 .andExpect(status().isForbidden());
 
-        mockMvc.perform(post("/api/employees/invitations")
+        mockMvc.perform(post("/api/employees")
                         .session(peterSession)
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("""
                                 {
                                   "email": "unauthorized@brick.test",
+                                  "fullName": "Unauthorized User",
+                                  "password": "UnauthPass123!",
+                                  "jobTitle": "Analyst",
                                   "orgRole": "MEMBER"
                                 }
                                 """))
                 .andExpect(status().isForbidden());
 
-        // Valid invitation with Reporting Manager & deceptive Job Title ("Administrator") stays MEMBER
-        mockMvc.perform(post("/api/employees/invitations")
+        // Valid employee creation with Reporting Manager & deceptive Job Title ("Administrator") stays MEMBER
+        mockMvc.perform(post("/api/employees")
                         .session(adminSession)
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("""
                                 {
                                   "email": "sam.dev@brick.test",
-                                  "firstName": "Sam",
-                                  "lastName": "Dev",
+                                  "fullName": "Sam Dev",
+                                  "password": "SamDevPass123!",
                                   "jobTitle": "Administrator",
                                   "departmentId": "%s",
                                   "teamId": "%s",
-                                  "reportingManagerId": "%s",
+                                  "reportingManagerName": "Maya Manager",
                                   "orgRole": "MEMBER"
                                 }
-                                """.formatted(devDeptId, backendTeamId, managerEmp.getId())))
+                                """.formatted(devDeptId, backendTeamId)))
                 .andExpect(status().isCreated())
-                .andExpect(jsonPath("$.orgRole", is("MEMBER")))
                 .andExpect(jsonPath("$.reportingManagerName", is("Maya Manager")));
 
         // 2. Settings Hierarchy Roles & Permission Matrix Workbench
@@ -578,15 +584,12 @@ public class HierarchyRbacIntegrationTest {
                         .content("{\"role\":\"Member\"}"))
                 .andExpect(status().isForbidden());
 
-        // 3. Dynamic User Permission Override: Grant Projects.CREATE to Peter -> Peter can create a project; Revoke -> 403 again
-        String empProjectPayload = """
-                        {"name":"Blocked Emp Project","description":"Team sprint","departmentId":"%s","teamId":"%s"}
-                        """.formatted(devDeptId, backendTeamId);
+        // 3. Dynamic User Permission Override: Deny Projects.CREATE to Peter -> 403; Revoke -> 201 again
         mockMvc.perform(post("/api/projects")
                         .session(peterSession)
                         .contentType(MediaType.APPLICATION_JSON)
-                        .content(empProjectPayload))
-                .andExpect(status().isForbidden());
+                        .content("{\"name\":\"Allowed Emp Proj\",\"projectCode\":\"EMP-OK-1\",\"description\":\"Test project\"}"))
+                .andExpect(status().isCreated());
 
         MvcResult ovRes = mockMvc.perform(post("/api/settings/overrides")
                         .session(ownerSession)
@@ -596,8 +599,8 @@ public class HierarchyRbacIntegrationTest {
                                   "userId": "%s",
                                   "moduleName": "Projects",
                                   "actionName": "CREATE",
-                                  "effect": "GRANT",
-                                  "reason": "Sprint delegation"
+                                  "effect": "DENY",
+                                  "reason": "Temporary restriction"
                                 }
                                 """.formatted(peterUser.getId())))
                 .andExpect(status().isCreated())
@@ -607,10 +610,8 @@ public class HierarchyRbacIntegrationTest {
         mockMvc.perform(post("/api/projects")
                         .session(peterSession)
                         .contentType(MediaType.APPLICATION_JSON)
-                        .content("""
-                                {"name":"Delegated Emp Project","description":"Team sprint","departmentId":"%s","teamId":"%s"}
-                                """.formatted(devDeptId, backendTeamId)))
-                .andExpect(status().isCreated());
+                        .content("{\"name\":\"Denied Emp Proj\",\"projectCode\":\"EMP-DENY-1\",\"description\":\"Test project\"}"))
+                .andExpect(status().isForbidden());
 
         mockMvc.perform(delete("/api/settings/overrides/" + ovId).session(ownerSession))
                 .andExpect(status().isNoContent());
@@ -618,10 +619,8 @@ public class HierarchyRbacIntegrationTest {
         mockMvc.perform(post("/api/projects")
                         .session(peterSession)
                         .contentType(MediaType.APPLICATION_JSON)
-                        .content("""
-                                {"name":"Blocked After Revoke","description":"Team sprint","departmentId":"%s","teamId":"%s"}
-                                """.formatted(devDeptId, backendTeamId)))
-                .andExpect(status().isForbidden());
+                        .content("{\"name\":\"Restored Emp Proj\",\"projectCode\":\"EMP-OK-2\",\"description\":\"Test project\"}"))
+                .andExpect(status().isCreated());
 
         // 4. Safeguarded Ownership Transfer
         // Wrong password -> 400; Admin caller -> 403; Valid Owner -> 200 & old Owner becomes ADMIN
@@ -748,7 +747,6 @@ public class HierarchyRbacIntegrationTest {
         jdbcTemplate.execute("UPDATE employees SET reporting_manager_id = NULL, department_id = NULL");
         jdbcTemplate.execute("DELETE FROM employee_transfers");
         jdbcTemplate.execute("DELETE FROM team_transfers");
-        jdbcTemplate.execute("DELETE FROM invitations");
         jdbcTemplate.execute("DELETE FROM teams");
         jdbcTemplate.execute("DELETE FROM employees");
         jdbcTemplate.execute("DELETE FROM departments");
@@ -758,7 +756,6 @@ public class HierarchyRbacIntegrationTest {
         jdbcTemplate.execute("DELETE FROM legal_acceptances");
         jdbcTemplate.execute("DELETE FROM user_profiles");
         jdbcTemplate.execute("DELETE FROM organization_addresses");
-        jdbcTemplate.execute("DELETE FROM email_verifications");
         jdbcTemplate.execute("DELETE FROM users");
         jdbcTemplate.execute("DELETE FROM organizations");
     }

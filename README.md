@@ -60,8 +60,8 @@ Brick centralizes daily work, people operations, planning, internal knowledge, a
    cd brick
    ```
 
-2. **Configure PostgreSQL**:
-   Update `src/main/resources/application.yaml` with your database credentials (defaults to `jdbc:postgresql://localhost:5432/brick`).
+2. **Configure Local Environment (`.env.local`)**:
+   Copy `.env.local.example` to `.env.local` (git-ignored) and set `DB_PASSWORD` (or `start.bat` will prompt for it). For production/default profiles, `BRICK_TOKEN_ENCRYPTION_KEY` is required (startup fails fast if unset); `SESSION_TIMEOUT` defaults to `12h` and `COOKIE_SECURE` defaults to `true` (`false` in `local`).
 
 3. **Build & Run**:
    * **Windows One-Click Launcher** (Starts backend & frontend, monitors health check, and opens Google Chrome automatically):
@@ -73,6 +73,75 @@ Brick centralizes daily work, people operations, planning, internal knowledge, a
      ```bash
      ./mvnw spring-boot:run
      ```
+
+---
+
+### Registration Flow & Account Types
+
+Brick supports two self-service registration flows at `/pages/login-register/register/register.html` (no OTP/email verification, no country/currency fields):
+
+* **Personal (`PERSONAL`)** — Single-member private workspace (`organizations.account_type = 'PERSONAL'`):
+  * **Steps:** Account Type → Account Details & Credentials → Personal Workspace Setup → Preferences (optional) → Review & Create.
+  * **Restrictions:** Service layer returns `403` for employee creation/onboarding, departments, teams, custom/assigned roles, permission overrides, ownership transfer, and organization directory/hierarchy. Navigation items for those modules are hidden in the sidebar and workspace tabs. One `PERSONAL` workspace per user.
+* **Organization (`ORGANIZATION`)** — Multi-member company workspace:
+  * **Steps:** Account Type → Organization Details → Admin Account → Review & Create (workspace name defaults to organization name).
+  * **Capabilities:** Full access to departments, teams, employees, roles & permissions, and organization directory (subject to RBAC).
+* Self-registered owners land on `/pages/dashboard/dashboard.html` already authenticated (`mustChangePassword = false`, `onboardingProfileRequired = false`).
+
+### Registration API Contract
+
+| Endpoint | Method | Auth | Description |
+| :--- | :--- | :--- | :--- |
+| `/api/setup/register` | `POST` | Public (CSRF) | Nested registration payload (`accountType`, `account`, `workspace`, optional `preferences`, plus `company` for `ORGANIZATION`, `acceptTerms`, `acceptPrivacy`, `honeypot`, `turnstileToken`). Returns `201` with `{ user, redirectUrl }` and sets the authenticated session. Field errors return `400`/`409` `{ success: false, message, errors: { "<field>": "<msg>" } }`. |
+| `/api/setup/email-available?email=` | `GET` | Public | Returns `{ available: boolean }` (case-insensitive check). |
+| `/api/setup/password-rules` | `GET` | Public | Returns `{ minLength, maxLength, disallowedPasswords }` matching `PasswordPolicyValidator`. |
+| `/api/setup/config` | `GET` | Public | Returns `{ turnstileEnabled, turnstileSiteKey }` (never exposes secret key). |
+| `/api/setup/organizations` | `POST` | Authenticated (CSRF) | Creates an additional `ORGANIZATION` workspace for the logged-in user and switches the active session to it. |
+| `/api/setup/register-company` | `POST` | Public (CSRF) | **@Deprecated** legacy flat registration endpoint. Retained temporarily for backwards compatibility. |
+
+### Registration Security & Config Properties
+
+`SetupRateLimitFilter` rate-limits `POST /api/setup/register`, `POST /api/setup/register-company`, `POST /api/setup/organizations`, `GET /api/setup/email-available`, and `GET /api/setup/config` per client IP (`request.getRemoteAddr()`). On Render/reverse-proxy deployments, `server.forward-headers-strategy=native` lets Tomcat resolve the client IP from trusted proxy headers.
+
+| Property | Environment Variable | Default | Description |
+| :--- | :--- | :--- | :--- |
+| `brick.rate-limit.enabled` | `BRICK_RATE_LIMIT_ENABLED` | `true` | Enable/disable registration rate limiting |
+| `brick.rate-limit.max-requests` | `BRICK_RATE_LIMIT_MAX_REQUESTS` | `5` | Max POST requests per IP per endpoint in the window |
+| `brick.rate-limit.window-seconds` | `BRICK_RATE_LIMIT_WINDOW_SECONDS` | `3600` | Fixed window duration in seconds for registration POSTs (1 hour) |
+| `brick.rate-limit.email-check-max-requests` | `BRICK_RATE_LIMIT_EMAIL_CHECK_MAX_REQUESTS` | `30` | Max GET requests per IP for `/email-available` and `/config` |
+| `brick.rate-limit.email-check-window-seconds` | `BRICK_RATE_LIMIT_EMAIL_CHECK_WINDOW_SECONDS` | `3600` | Fixed window duration in seconds for GET checks (1 hour) |
+| `brick.turnstile.enabled` | `BRICK_TURNSTILE_ENABLED` | `false` | Enable/disable Cloudflare Turnstile verification (fails closed when enabled) |
+| `brick.turnstile.site-key` | `BRICK_TURNSTILE_SITE_KEY` | `""` | Public Turnstile site key exposed by `GET /api/setup/config` |
+| `brick.turnstile.secret-key` | `BRICK_TURNSTILE_SECRET_KEY` | `""` | Server-side Turnstile secret key (never exposed) |
+| `brick.turnstile.verify-url` | `BRICK_TURNSTILE_VERIFY_URL` | `https://challenges.cloudflare.com/turnstile/v0/siteverify` | Turnstile verification endpoint |
+| `server.forward-headers-strategy` | `SERVER_FORWARD_HEADERS_STRATEGY` | `native` | Enables Tomcat native forward-header resolution behind reverse proxies |
+
+### Development & Seed Scripts (`scripts/`)
+
+All seed and reset scripts require credentials via parameters or environment variables (no hardcoded emails or passwords):
+
+* **`scripts/seed_3_depts_9_teams_45_members.ps1`**:
+  ```powershell
+  $env:BRICK_ADMIN_EMAIL = "<owner-email>"
+  $env:BRICK_ADMIN_PASSWORD = "<owner-password>"
+  $env:BRICK_EMPLOYEE_PASSWORD = "<temp-employee-password>"
+  .\scripts\seed_3_depts_9_teams_45_members.ps1 -BaseUrl "http://localhost:8080"
+  ```
+* **`scripts/seed_office_org.ps1`**:
+  ```powershell
+  .\scripts\seed_office_org.ps1 -BaseUrl "http://localhost:8080" -OwnerEmail "<admin-email>" -OwnerPassword "<admin-password>" -DefaultEmployeePassword "<emp-password>"
+  ```
+* **`scripts/reset_keep_admin.sql`**:
+  ```powershell
+  $env:PGPASSWORD = $env:DB_PASSWORD
+  $env:PGOPTIONS = "-c brick.admin_email=<admin-email>"
+  psql -h 127.0.0.1 -U postgres -d brick -f scripts/reset_keep_admin.sql
+  ```
+
+### Planned Stage 2 Cleanup (Deprecated)
+
+The following items are deprecated and scheduled for removal in Stage 2 cleanup (after live QA):
+* `POST /api/setup/register-company`, `SetupRegisterMapper`, and `RegisterRequestDto` (replaced by `POST /api/setup/register` and `SetupRegisterRequest`).
 
 ---
 

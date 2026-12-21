@@ -693,7 +693,6 @@ public class TeamRoleRbacIntegrationTest {
         jdbcTemplate.execute("UPDATE employees SET reporting_manager_id = NULL, department_id = NULL");
         jdbcTemplate.execute("DELETE FROM employee_transfers");
         jdbcTemplate.execute("DELETE FROM team_transfers");
-        jdbcTemplate.execute("DELETE FROM invitations");
         jdbcTemplate.execute("DELETE FROM teams");
         jdbcTemplate.execute("DELETE FROM employees");
         jdbcTemplate.execute("DELETE FROM departments");
@@ -703,7 +702,6 @@ public class TeamRoleRbacIntegrationTest {
         jdbcTemplate.execute("DELETE FROM legal_acceptances");
         jdbcTemplate.execute("DELETE FROM user_profiles");
         jdbcTemplate.execute("DELETE FROM organization_addresses");
-        jdbcTemplate.execute("DELETE FROM email_verifications");
         jdbcTemplate.execute("DELETE FROM users");
         jdbcTemplate.execute("DELETE FROM organizations");
     }

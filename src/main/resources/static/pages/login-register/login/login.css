@@ -1416,7 +1416,13 @@ html, body.brick-auth-body {
   .auth-form-pane {
     height: auto;
     max-height: none;
-    padding: 2rem 1rem;
+    padding: 1.5rem 1rem 2rem;
+    align-items: stretch;
+  }
+
+  .auth-card {
+    max-width: 100%;
+    padding: 1.25rem 1.1rem;
   }
 }
 
@@ -1504,24 +1510,43 @@ html, body.brick-auth-body {
 
 @media (max-width: 480px) {
   .brand-pane-inner {
-    padding: 1.25rem 1rem;
+    padding: 1rem;
   }
 
   .auth-form-pane {
-    padding: 1.25rem 0.85rem;
+    padding: 1rem 0.85rem 1.5rem;
+  }
+
+  .auth-card {
+    padding: 1.1rem 0.95rem;
+    border-radius: 14px;
+  }
+
+  .signin-header h1,
+  .auth-title {
+    font-size: 1.5rem;
+  }
+
+  .form-row-between,
+  .auth-meta-row {
+    flex-wrap: wrap;
+    gap: 0.5rem;
   }
 
   .brick-control,
   .input-with-icon input,
   .logo-upload-dropzone {
     font-size: 16px !important;
-    min-height: 42px;
+    min-height: 44px;
   }
 
   .btn-brick-cta,
-  .btn-brick-primary {
+  .btn-brick-primary,
+  .btn-brick-secondary {
     min-height: 44px;
     font-size: 0.875rem;
+    width: 100%;
+    justify-content: center;
   }
 }
 

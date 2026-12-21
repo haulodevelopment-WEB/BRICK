@@ -6,13 +6,20 @@
 #>
 [CmdletBinding()]
 param(
-    [string]$BaseUrl = "http://localhost:8080",
-    [string]$OwnerEmail = "sivasurya.official.8@gmail.com",
-    [string]$OwnerPassword = "Password123!",
-    [string]$DefaultEmployeePassword = "Password123!"
+    [string]$BaseUrl = $env:BRICK_BASE_URL,
+    [string]$OwnerEmail = $env:BRICK_ADMIN_EMAIL,
+    [string]$OwnerPassword = $env:BRICK_ADMIN_PASSWORD,
+    [string]$DefaultEmployeePassword = $env:BRICK_EMPLOYEE_PASSWORD
 )
 
 $ErrorActionPreference = "Stop"
+if ([string]::IsNullOrWhiteSpace($BaseUrl)) { $BaseUrl = "http://localhost:8080" }
+if ([string]::IsNullOrWhiteSpace($OwnerEmail) -or [string]::IsNullOrWhiteSpace($OwnerPassword)) {
+    throw "Owner credentials required. Pass -OwnerEmail and -OwnerPassword or set BRICK_ADMIN_EMAIL and BRICK_ADMIN_PASSWORD."
+}
+if ([string]::IsNullOrWhiteSpace($DefaultEmployeePassword)) {
+    throw "Employee password required. Pass -DefaultEmployeePassword or set BRICK_EMPLOYEE_PASSWORD."
+}
 
 function Invoke-BrickJson {
     param(

@@ -16,6 +16,10 @@ public class EmployeeProfileResponseDto {
     private String viewerRelationship;
     private String operationalRole;
     private String operationalRoleLabel;
+    private Integer accessLevel;
+    private String accessLevelLabel;
+    private String accessRoleCode;
+    private String accessRoleName;
     private OrganizationInfo organizationInfo;
     private List<EmployeeTeamMembershipDto> teams;
     private List<EmployeeProjectSummaryDto> projects;

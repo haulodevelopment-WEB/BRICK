@@ -20,7 +20,7 @@
   <link rel="stylesheet" href="/fragments/theme/reset.css">
   <link rel="stylesheet" href="/fragments/sidebar/sidebar.css?v=17">
   <link rel="stylesheet" href="/fragments/navbar/navbar.css?v=17">
-  <link rel="stylesheet" href="/shared/css/org-management.css?v=9">
+  <link rel="stylesheet" href="/shared/css/org-management.css?v=10">
   <link rel="stylesheet" href="/pages/workspace/organization/organization.css?v=4">
 </head>
 <body class="dashboard-body org-page-body">
@@ -30,6 +30,17 @@
     <div class="dash-main-area">
       <div id="navbar-mount" class="navbar-mount-area"></div>
 
+      <header class="org-header-row org-header-row--top">
+        <div>
+          <div class="org-breadcrumb">WORKSPACE / ORGANIZATION DATA</div>
+          <h1 class="org-title">Organization Data<span class="org-title-dot">.</span></h1>
+          <p class="org-subtitle">Company profile, registered address, and workspace details.</p>
+        </div>
+        <div class="org-header-actions">
+          <button type="button" class="org-btn-secondary" id="btn-org-data-refresh">Refresh</button>
+        </div>
+      </header>
+
       <nav class="org-subnav" aria-label="Workspace sections">
         <a href="/pages/workspace/workspace.html" class="org-subnav-link">Workspace Overview</a>
         <a href="/workspace/organization" class="org-subnav-link active">Organization Data</a>
@@ -38,20 +49,10 @@
         <a href="/workspace/teams" class="org-subnav-link">Teams</a>
         <a href="/pages/workspace/roles-permissions/roles-permissions.html" class="org-subnav-link">Roles &amp; Permissions</a>
         <a href="/pages/workspace/employees/employees.html#structure" class="org-subnav-link">Team Structure</a>
-        <a href="/pages/workspace/employees/tabs/employee-invitations/invitations.html" class="org-subnav-link">Employee Onboarding</a>
+        <a href="/pages/workspace/employees/tabs/employee-invitations/onboarding.html" class="org-subnav-link">Employee Onboarding</a>
       </nav>
 
       <main class="org-content org-data-content">
-        <header class="org-header-row">
-          <div>
-            <div class="org-breadcrumb">WORKSPACE / ORGANIZATION DATA</div>
-            <h1 class="org-title">Organization Data<span class="org-title-dot">.</span></h1>
-            <p class="org-subtitle">Company profile, registered address, and workspace details.</p>
-          </div>
-          <div class="org-header-actions">
-            <button type="button" class="org-btn-secondary" id="btn-org-data-refresh">Refresh</button>
-          </div>
-        </header>
 
         <div id="org-data-error" class="org-error-banner org-hidden"></div>
 
@@ -90,8 +91,8 @@
   </div>
 
   <script src="/fragments/company-data/company-data.js?v=2"></script>
-  <script src="/shared/js/api.js?v=8"></script>
-  <script src="/shared/js/auth.js?v=7"></script>
+  <script src="/shared/js/api.js?v=10"></script>
+  <script src="/shared/js/auth.js?v=10"></script>
   <script src="/fragments/sidebar/sidebar.js?v=17"></script>
   <script src="/fragments/navbar/navbar.js?v=17"></script>
   <script src="/shared/js/org-management.js?v=8"></script>

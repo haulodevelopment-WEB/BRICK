@@ -275,7 +275,7 @@ public class ProfileSharingIntegrationTest {
                         .param("email", "partner@client.io"))
                 .andExpect(status().isForbidden());
 
-        // POST download WITHOUT CSRF token is rejected (403) — proving CSRF remains active
+        // POST download WITHOUT CSRF token is rejected (403) â€” proving CSRF remains active
         MockMvc rawMockMvc = MockMvcBuilders.webAppContextSetup(context)
                 .apply(SecurityMockMvcConfigurers.springSecurity())
                 .build();
@@ -415,7 +415,6 @@ public class ProfileSharingIntegrationTest {
         jdbcTemplate.execute("UPDATE employees SET reporting_manager_id = NULL, department_id = NULL");
         jdbcTemplate.execute("DELETE FROM employee_transfers");
         jdbcTemplate.execute("DELETE FROM team_transfers");
-        jdbcTemplate.execute("DELETE FROM invitations");
         jdbcTemplate.execute("DELETE FROM teams");
         jdbcTemplate.execute("DELETE FROM employees");
         jdbcTemplate.execute("DELETE FROM departments");
@@ -427,7 +426,6 @@ public class ProfileSharingIntegrationTest {
         jdbcTemplate.execute("DELETE FROM user_sessions");
         jdbcTemplate.execute("DELETE FROM user_profiles");
         jdbcTemplate.execute("DELETE FROM organization_addresses");
-        jdbcTemplate.execute("DELETE FROM email_verifications");
         jdbcTemplate.execute("DELETE FROM users");
         jdbcTemplate.execute("DELETE FROM organizations");
     }

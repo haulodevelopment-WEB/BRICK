@@ -427,6 +427,7 @@ public class ProjectActivityIntegrationTest {
         jdbcTemplate.execute("DELETE FROM inbox_items");
         jdbcTemplate.execute("DELETE FROM inbox_actions");
         jdbcTemplate.execute("DELETE FROM tasks");
+        jdbcTemplate.execute("DELETE FROM project_document_history");
         jdbcTemplate.execute("DELETE FROM project_documents");
         jdbcTemplate.execute("DELETE FROM project_decisions");
         jdbcTemplate.execute("DELETE FROM project_specifications");

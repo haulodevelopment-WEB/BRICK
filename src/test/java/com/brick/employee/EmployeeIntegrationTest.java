@@ -139,7 +139,6 @@ public class EmployeeIntegrationTest {
                 jdbcTemplate.execute("UPDATE employees SET department_id = NULL");
                 jdbcTemplate.execute("DELETE FROM employee_transfers");
                 jdbcTemplate.execute("DELETE FROM team_transfers");
-                jdbcTemplate.execute("DELETE FROM invitations");
                 jdbcTemplate.execute("DELETE FROM teams");
                 jdbcTemplate.execute("DELETE FROM employees");
                 jdbcTemplate.execute("DELETE FROM departments");
@@ -226,6 +225,7 @@ public class EmployeeIntegrationTest {
                 String newEmpJson = "{" +
                                 "\"fullName\":\"Elena T.\"," +
                                 "\"email\":\"elena.t@acme.co\"," +
+                                "\"password\":\"TempPass123!\"," +
                                 "\"jobTitle\":\"Senior Frontend Engineer\"," +
                                 "\"departmentName\":\"Engineering\"," +
                                 "\"companyName\":\"Workspace\"," +

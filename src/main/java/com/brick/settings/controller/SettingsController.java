@@ -43,11 +43,6 @@ public class SettingsController {
         return ResponseEntity.ok(settingsService.updateOrganization(request));
     }
 
-    @PostMapping("/members/invite")
-    public ResponseEntity<MemberSettingDto> inviteMember(@RequestBody InviteMemberRequestDto request) {
-        return ResponseEntity.status(HttpStatus.CREATED).body(settingsService.inviteMember(request));
-    }
-
     @PutMapping("/members/{id}/role")
     public ResponseEntity<MemberSettingDto> updateMemberRole(
             @PathVariable("id") String memberId,

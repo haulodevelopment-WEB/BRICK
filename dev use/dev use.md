@@ -29,7 +29,7 @@ Comprehensive developer reference document detailing database connection paramet
 | **Port** | `5432` | — |
 | **Database Name** | `brick` | — |
 | **Username** | `postgres` | `DB_USERNAME` |
-| **Password** | `[Configured via DB_PASSWORD]` | `DB_PASSWORD` (Default: `crazy@8`) |
+| **Password** | `[Configured via DB_PASSWORD]` | `DB_PASSWORD` (set in `.env.local` or prompted by `start.bat`) |
 | **JDBC URL** | `jdbc:postgresql://localhost:5432/brick` | `DB_URL` |
 | **Driver Class** | `org.postgresql.Driver` | — |
 | **Connection Pool** | HikariCP (Max: 10, Min Idle: 2) | — |

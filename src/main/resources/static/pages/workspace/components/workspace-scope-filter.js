@@ -551,25 +551,28 @@
 
   function applyTabVisibility() {
     if (!scopeData) return;
+    const isPersonal = String(document.body?.dataset?.accountType || '').toUpperCase() === 'PERSONAL';
     const isTeamSelected = current && current.scopeType === 'TEAM';
     const links = document.querySelectorAll('.ws-workspace-subnav a, .org-subnav a, nav[aria-label="Workspace sections"] a');
     links.forEach(el => {
       const href = (el.getAttribute('href') || '').toLowerCase();
       let allowed = true;
       if (href.includes('roles-permissions')) {
-        allowed = Boolean(scopeData.canManageRoles);
-      } else if (href.includes('invitations')) {
-        allowed = Boolean(scopeData.canManageInvitations);
+        allowed = !isPersonal && Boolean(scopeData.canManageRoles);
+      } else if (href.includes('invitations') || href.includes('onboarding')) {
+        allowed = !isPersonal && Boolean(scopeData.canManageInvitations);
       } else if (href.includes('/departments')) {
-        allowed = Boolean(scopeData.canViewDepartments) && !isTeamSelected;
+        allowed = !isPersonal && Boolean(scopeData.canViewDepartments) && !isTeamSelected;
       } else if (href.includes('/teams')) {
-        allowed = Boolean(scopeData.canViewTeams);
+        allowed = !isPersonal && Boolean(scopeData.canViewTeams);
       } else if (href.includes('#structure')) {
-        allowed = Boolean(scopeData.canViewStructure);
+        allowed = !isPersonal && Boolean(scopeData.canViewStructure);
       } else if (href === '#people' || href.includes('employees.html')) {
-        allowed = Boolean(scopeData.canViewEmployees);
-      } else if (href.includes('/workspace/organization') || href.includes('workspace.html')) {
-        allowed = true;
+        allowed = !isPersonal && Boolean(scopeData.canViewEmployees);
+      } else if (href.includes('/workspace/organization')) {
+        allowed = !isPersonal;
+      } else if (href.includes('workspace.html')) {
+        allowed = !isPersonal;
       }
       el.hidden = !allowed;
       el.style.display = allowed ? '' : 'none';

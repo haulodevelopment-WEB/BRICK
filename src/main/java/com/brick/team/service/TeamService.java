@@ -333,6 +333,7 @@ public class TeamService {
     @Transactional
     public TeamDto createTeam(CreateTeamRequestDto req) {
         AccessContext ctx = accessService.requireAuthenticatedContext();
+        accessService.requireOrganizationAccountType(ctx.organization(), "Creating teams");
         if (req == null) {
             throw new BadRequestException("Team request cannot be null");
         }
@@ -504,6 +505,7 @@ public class TeamService {
     public TeamDto updateTeam(UUID teamId, UpdateTeamRequestDto req) {
         AccessContext ctx = accessService.requireAuthenticatedContext();
         Organization org = ctx.organization();
+        accessService.requireOrganizationAccountType(org, "Updating teams");
         Team team = teamRepository.findByIdAndOrganizationIdWithDetails(teamId, org.getId())
                 .orElseThrow(() -> new ResourceNotFoundException("Team not found: " + teamId));
 
@@ -620,6 +622,7 @@ public class TeamService {
     public TeamDto changeTeamStatus(UUID teamId, String rawStatus, String reason) {
         AccessContext ctx = accessService.requireAuthenticatedContext();
         Organization org = ctx.organization();
+        accessService.requireOrganizationAccountType(org, "Updating team status");
         Team team = teamRepository.findByIdAndOrganizationIdWithDetails(teamId, org.getId())
                 .orElseThrow(() -> new ResourceNotFoundException("Team not found: " + teamId));
         accessService.requireCanArchiveTeam(ctx, team);
@@ -694,6 +697,7 @@ public class TeamService {
     public List<TeamMemberDto> addTeamMembers(UUID teamId, AddTeamMembersRequestDto req) {
         AccessContext ctx = accessService.requireAuthenticatedContext();
         Organization org = ctx.organization();
+        accessService.requireOrganizationAccountType(org, "Adding team members");
         Team team = teamRepository.findByIdAndOrganizationIdWithDetails(teamId, org.getId())
                 .orElseThrow(() -> new ResourceNotFoundException("Team not found: " + teamId));
         accessService.requireCanManageTeamMembers(ctx, team);
@@ -748,6 +752,7 @@ public class TeamService {
     public TeamMemberDto updateMemberRole(UUID teamId, UUID employeeId, String memberRole) {
         AccessContext ctx = accessService.requireAuthenticatedContext();
         Organization org = ctx.organization();
+        accessService.requireOrganizationAccountType(org, "Updating team member roles");
         Team team = teamRepository.findByIdAndOrganizationIdWithDetails(teamId, org.getId())
                 .orElseThrow(() -> new ResourceNotFoundException("Team not found: " + teamId));
         accessService.requireCanManageTeamMembers(ctx, team);
@@ -786,6 +791,7 @@ public class TeamService {
     public void removeTeamMember(UUID teamId, UUID employeeId) {
         AccessContext ctx = accessService.requireAuthenticatedContext();
         Organization org = ctx.organization();
+        accessService.requireOrganizationAccountType(org, "Removing team members");
         Team team = teamRepository.findByIdAndOrganizationIdWithDetails(teamId, org.getId())
                 .orElseThrow(() -> new ResourceNotFoundException("Team not found: " + teamId));
         accessService.requireCanManageTeamMembers(ctx, team);
@@ -842,6 +848,7 @@ public class TeamService {
     public TeamDto changeTeamLead(UUID teamId, ChangeTeamLeadRequestDto req) {
         AccessContext ctx = accessService.requireAuthenticatedContext();
         Organization org = ctx.organization();
+        accessService.requireOrganizationAccountType(org, "Changing team lead");
         Team team = teamRepository.findByIdAndOrganizationIdWithDetails(teamId, org.getId())
                 .orElseThrow(() -> new ResourceNotFoundException("Team not found: " + teamId));
         accessService.requireCanChangeTeamLead(ctx, team);
@@ -1006,6 +1013,7 @@ public class TeamService {
     public TeamDto transferTeamDepartment(UUID teamId, TransferTeamDepartmentRequestDto req) {
         AccessContext ctx = accessService.requireAuthenticatedContext();
         Organization org = ctx.organization();
+        accessService.requireOrganizationAccountType(org, "Transferring teams");
         Team team = teamRepository.findByIdAndOrganizationIdWithDetails(teamId, org.getId())
                 .orElseThrow(() -> new ResourceNotFoundException("Team not found: " + teamId));
         Department oldDept = team.getDepartment();
@@ -1130,6 +1138,7 @@ public class TeamService {
     public List<String> updateTeamPermissions(UUID teamId, UpdateTeamPermissionsRequestDto req) {
         AccessContext ctx = accessService.requireAuthenticatedContext();
         Organization org = ctx.organization();
+        accessService.requireOrganizationAccountType(org, "Updating team permissions");
         Team team = teamRepository.findByIdAndOrganizationIdWithDetails(teamId, org.getId())
                 .orElseThrow(() -> new ResourceNotFoundException("Team not found: " + teamId));
         accessService.requireCanEditTeamPermissions(ctx, team);

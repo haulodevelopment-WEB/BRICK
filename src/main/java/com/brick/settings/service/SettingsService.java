@@ -7,7 +7,6 @@ import com.brick.common.exception.BadRequestException;
 import com.brick.common.exception.ConflictException;
 import com.brick.common.exception.ForbiddenException;
 import com.brick.common.exception.ResourceNotFoundException;
-import com.brick.department.entity.DepartmentMember;
 import com.brick.department.repository.DepartmentHeadAssignmentRepository;
 import com.brick.department.repository.DepartmentMemberRepository;
 import com.brick.department.repository.EmployeeTransferRepository;
@@ -53,7 +52,6 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.time.LocalDate;
 import java.util.*;
 import java.util.stream.Collectors;
 
@@ -234,90 +232,9 @@ public class SettingsService {
     }
 
     @Transactional
-    public MemberSettingDto inviteMember(InviteMemberRequestDto request) {
-        AccessContext ctx = requireAdminContext();
-        if (request.getFullName() == null || request.getFullName().isBlank()) {
-            throw new BadRequestException("Full name is required");
-        }
-        if (request.getEmail() == null || request.getEmail().isBlank()) {
-            throw new BadRequestException("Email is required");
-        }
-
-        Organization org = ctx.organization();
-        String normalizedEmail = request.getEmail().trim().toLowerCase(Locale.ROOT);
-        if (employeeRepository.findByOrganizationIdAndEmailIgnoreCase(org.getId(), normalizedEmail).isPresent()) {
-            throw new ConflictException("An employee with email '" + normalizedEmail + "' already exists in this organization");
-        }
-
-        String initials = Arrays.stream(request.getFullName().trim().split("\\s+"))
-                .map(n -> !n.isEmpty() ? n.substring(0, 1) : "")
-                .collect(Collectors.joining())
-                .toUpperCase(Locale.ROOT);
-        if (initials.length() > 2) initials = initials.substring(0, 2);
-
-        String deptName = request.getDepartment() != null && !request.getDepartment().isBlank()
-                ? request.getDepartment().trim() : "General";
-        Department dept = departmentRepository.findByOrganizationIdAndNameIgnoreCase(org.getId(), deptName)
-                .orElseGet(() -> departmentRepository.save(Department.builder()
-                        .id(UUID.randomUUID())
-                        .organization(org)
-                        .name(deptName)
-                        .subtitle("")
-                        .sortOrder(1)
-                        .build()));
-        if (!"ACTIVE".equalsIgnoreCase(dept.getStatus())) {
-            throw new BadRequestException("Cannot invite member into an archived department");
-        }
-
-        String requestedRole = request.getRole() != null ? request.getRole().trim() : "Member";
-
-        Employee emp = Employee.builder()
-                .id(UUID.randomUUID())
-                .organization(org)
-                .department(dept)
-                .departmentName(dept.getName())
-                .companyName(org.getName())
-                .fullName(request.getFullName().trim())
-                .initials(initials)
-                .email(normalizedEmail)
-                .jobTitle("Product Contributor")
-                .cardTheme("peach")
-                .roleTitle(requestedRole)
-                .shortBio("New team member in " + dept.getName())
-                .detailedBio("Contributing to " + dept.getName() + " workflows and product execution.")
-                .employmentType("Full-time")
-                .workLocation("Remote")
-                .joiningDate(LocalDate.now())
-                .status("ACTIVE")
-                .sortOrder(10)
-                .build();
-
-        Employee saved = employeeRepository.save(emp);
-        departmentMemberRepository.save(DepartmentMember.builder()
-                .id(UUID.randomUUID())
-                .organization(org)
-                .department(dept)
-                .employee(saved)
-                .departmentRole("Member")
-                .membershipStatus("ACTIVE")
-                .primary(true)
-                .build());
-
-        return MemberSettingDto.builder()
-                .id(saved.getId().toString())
-                .fullName(saved.getFullName())
-                .email(saved.getEmail())
-                .jobTitle(saved.getJobTitle())
-                .role(saved.getRoleTitle())
-                .initials(saved.getInitials())
-                .theme(saved.getCardTheme())
-                .isOwner(false)
-                .build();
-    }
-
-    @Transactional
     public MemberSettingDto updateMemberRole(String memberIdStr, UpdateMemberRoleRequestDto request) {
         AccessContext ctx = requirePermissionsEditContext();
+        accessService.requireOrganizationAccountType(ctx.organization(), "Updating member roles");
         UUID memberId;
         try { memberId = UUID.fromString(memberIdStr); } catch (Exception e) {
             throw new BadRequestException("Invalid member UUID: " + memberIdStr);
@@ -388,6 +305,7 @@ public class SettingsService {
     @Transactional
     public void removeMember(String memberIdStr) {
         AccessContext ctx = requireAdminContext();
+        accessService.requireOrganizationAccountType(ctx.organization(), "Removing members");
         UUID memberId;
         try { memberId = UUID.fromString(memberIdStr); } catch (Exception e) {
             throw new BadRequestException("Invalid member UUID: " + memberIdStr);
@@ -823,6 +741,7 @@ public class SettingsService {
     public ManagerScopeDto assignManagerScope(CreateManagerScopeRequestDto request) {
         AccessContext ctx = requirePermissionsEditContext();
         Organization org = ctx.organization();
+        accessService.requireOrganizationAccountType(org, "Assigning manager scopes");
         if (request == null || (request.getUserId() == null && request.getEmployeeId() == null)) {
             throw new BadRequestException("Target Manager userId or employeeId is required");
         }
@@ -899,6 +818,7 @@ public class SettingsService {
     public void revokeManagerScope(UUID scopeId) {
         AccessContext ctx = requirePermissionsEditContext();
         Organization org = ctx.organization();
+        accessService.requireOrganizationAccountType(org, "Revoking manager scopes");
         ManagerScopeAssignment assignment = managerScopeAssignmentRepository.findById(scopeId)
                 .filter(a -> a.getOrganization() != null && Objects.equals(a.getOrganization().getId(), org.getId()))
                 .orElseThrow(() -> new ResourceNotFoundException("Manager scope assignment not found: " + scopeId));
@@ -913,6 +833,7 @@ public class SettingsService {
     public UserPermissionOverrideDto createPermissionOverride(CreatePermissionOverrideRequestDto request) {
         AccessContext ctx = requirePermissionsEditContext();
         Organization org = ctx.organization();
+        accessService.requireOrganizationAccountType(org, "Creating permission overrides");
         if (request == null || (request.getUserId() == null && request.getEmployeeId() == null)) {
             throw new BadRequestException("Target userId or employeeId is required");
         }
@@ -985,6 +906,7 @@ public class SettingsService {
     public void revokePermissionOverrideForUser(UUID targetUserOrEmpId, UUID overrideId) {
         AccessContext ctx = requirePermissionsEditContext();
         Organization org = ctx.organization();
+        accessService.requireOrganizationAccountType(org, "Revoking permission overrides");
         TargetMember resolved = userRepository.findById(targetUserOrEmpId).isPresent()
                 ? resolveActiveTargetMember(org, targetUserOrEmpId, null)
                 : resolveActiveTargetMember(org, null, targetUserOrEmpId);
@@ -999,6 +921,7 @@ public class SettingsService {
     public void revokePermissionOverride(UUID overrideId) {
         AccessContext ctx = requirePermissionsEditContext();
         Organization org = ctx.organization();
+        accessService.requireOrganizationAccountType(org, "Revoking permission overrides");
         UserPermissionOverride override = userPermissionOverrideRepository.findById(overrideId)
                 .filter(o -> o.getOrganization() != null && Objects.equals(o.getOrganization().getId(), org.getId()))
                 .orElseThrow(() -> new ResourceNotFoundException("Permission override not found: " + overrideId));
@@ -1017,6 +940,7 @@ public class SettingsService {
     @Transactional
     public Map<String, Object> transferOwnership(TransferOwnershipRequestDto request) {
         AccessContext ctx = accessService.requireAuthenticatedContext();
+        accessService.requireOrganizationAccountType(ctx.organization(), "Transferring ownership");
         if (ctx.role() != MembershipRole.OWNER) {
             throw new ForbiddenException("Only the active Organization Owner can transfer organization ownership");
         }

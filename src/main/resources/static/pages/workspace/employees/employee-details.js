@@ -404,7 +404,12 @@
     statusPill.textContent = p.status || 'ACTIVE';
     statusPill.className = `ed-status-pill ${renderStatusClass(p.status)}`;
 
-    document.getElementById('ed-op-role-pill').textContent = data.operationalRoleLabel || p.operationalRoleLabel || 'Employee';
+    document.getElementById('ed-op-role-pill').textContent =
+      data.accessRoleName || data.operationalRoleLabel || p.accessRoleName || p.operationalRoleLabel || 'Employee';
+    const accessPill = document.getElementById('ed-access-level-pill');
+    if (accessPill) {
+      accessPill.textContent = data.accessLevelLabel || p.accessLevelLabel || 'LEVEL 01';
+    }
     document.getElementById('ed-org-role-pill').textContent = org.organizationRole || p.organizationRole || 'MEMBER';
     document.getElementById('ed-viewer-pill').textContent = `Viewing as: ${data.viewerRelationship || 'Member'}`;
 
@@ -418,7 +423,12 @@
 
     const suspendBtn = document.getElementById('btn-toggle-suspend');
     const deactivateBtn = document.getElementById('btn-deactivate-emp');
+    const roleBtn = document.getElementById('btn-open-role-modal');
     const stUpper = String(p.status || 'ACTIVE').toUpperCase();
+    const isOwnerRole = String(org.organizationRole || p.organizationRole || '').toUpperCase() === 'ORG_OWNER';
+    if (roleBtn) {
+      roleBtn.classList.toggle('org-hidden', !caps.canManage || isOwnerRole || stUpper === 'DEACTIVATED');
+    }
     if (caps.canChangeStatus) {
       suspendBtn.classList.remove('org-hidden');
       suspendBtn.textContent = stUpper === 'ACTIVE' ? 'Suspend' : 'Reactivate';
@@ -490,7 +500,8 @@
     document.getElementById('ed-profile-dl').innerHTML = `
       <dt>Employee ID</dt><dd>${OrgUI.esc(p.employeeIdNumber || '--')}</dd>
       <dt>Full Name</dt><dd>${OrgUI.esc(p.fullName || '--')}</dd>
-      <dt>Operational Role</dt><dd>${OrgUI.esc(data.operationalRoleLabel || 'Employee')}</dd>
+      <dt>Operational Role</dt><dd>${OrgUI.esc(data.accessRoleName || data.operationalRoleLabel || 'Employee')}</dd>
+      <dt>Access Level</dt><dd>${OrgUI.esc(data.accessLevelLabel || p.accessLevelLabel || 'LEVEL 01')} · ${OrgUI.esc(data.accessRoleName || data.operationalRoleLabel || 'Employee')}</dd>
       <dt>Email</dt><dd>${maskField(vis.emailVisible !== false, p.email)}</dd>
       <dt>Phone</dt><dd>${maskField(vis.phoneVisible !== false, p.phone, 'Not provided')}</dd>
       <dt>Bio</dt><dd>${maskField(vis.bioVisible !== false, p.detailedBio || p.shortBio, 'Not added')}</dd>
@@ -558,6 +569,36 @@
   }
 
   function setupActions() {
+    document.getElementById('btn-open-role-modal')?.addEventListener('click', openRoleModal);
+    document.getElementById('btn-close-role-modal')?.addEventListener('click', closeRoleModal);
+    document.getElementById('btn-cancel-role-modal')?.addEventListener('click', closeRoleModal);
+    document.getElementById('role-form')?.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const roleId = document.getElementById('er-role-select')?.value;
+      if (!roleId) {
+        OrgUI.showToast('Please select a role / access level', true);
+        return;
+      }
+      const btn = document.getElementById('btn-confirm-role');
+      btn.disabled = true;
+      try {
+        await OrgUI.apiFetch(`/api/employees/${employeeId}/role`, {
+          method: 'PUT',
+          body: {
+            roleId,
+            reason: document.getElementById('er-reason')?.value.trim() || null
+          }
+        });
+        OrgUI.showToast('Access level updated successfully');
+        closeRoleModal();
+        await loadProfile();
+      } catch (err) {
+        OrgUI.showToast(err.message || 'Could not update access level', true);
+      } finally {
+        btn.disabled = false;
+      }
+    });
+
     document.getElementById('btn-open-transfer-modal')?.addEventListener('click', openTransferModal);
     document.getElementById('btn-org-change-dept')?.addEventListener('click', openTransferModal);
     document.getElementById('btn-close-transfer')?.addEventListener('click', closeTransferModal);
@@ -644,6 +685,47 @@
         OrgUI.showToast(err.message || 'Could not deactivate employee', true);
       }
     });
+  }
+
+  async function openRoleModal() {
+    const p = profileData?.profile || {};
+    const org = profileData?.organizationInfo || {};
+    const currentRoleName = profileData?.accessRoleName || profileData?.operationalRoleLabel || p.accessRoleName || p.operationalRoleLabel || 'Employee';
+    const currentLevel = profileData?.accessLevelLabel || p.accessLevelLabel || '';
+    const currentRoleLabel = currentLevel ? `${currentRoleName} (${currentLevel})` : currentRoleName;
+    const currentCode = String(profileData?.accessRoleCode || p.accessRoleCode || org.organizationRole || p.organizationRole || '').toUpperCase();
+
+    const currentEl = document.getElementById('er-current-role');
+    if (currentEl) currentEl.textContent = currentRoleLabel;
+    const reasonEl = document.getElementById('er-reason');
+    if (reasonEl) reasonEl.value = '';
+
+    const select = document.getElementById('er-role-select');
+    select.innerHTML = '<option value="">Loading roles...</option>';
+    OrgUI.openModal('role-modal');
+
+    try {
+      const res = await OrgUI.apiFetch('/api/org-roles');
+      const roles = (res?.roles || [])
+        .filter(r => !r.archived)
+        .sort((a, b) => (b.accessLevel || 0) - (a.accessLevel || 0));
+
+      select.innerHTML = '<option value="">Select role / access level...</option>'
+        + roles.map(r => {
+          const levelText = r.accessLevel != null
+            ? `Level ${r.accessLevel}`
+            : (r.referenceLevel || 'Custom');
+          const selected = (currentCode && String(r.code || '').toUpperCase() === currentCode) ? 'selected' : '';
+          return `<option value="${OrgUI.esc(r.id)}" ${selected}>${OrgUI.esc(r.name)} (${OrgUI.esc(levelText)})</option>`;
+        }).join('');
+    } catch (err) {
+      select.innerHTML = '<option value="">Unable to load roles</option>';
+      OrgUI.showToast(err.message || 'Could not load organization roles', true);
+    }
+  }
+
+  function closeRoleModal() {
+    OrgUI.closeModal('role-modal');
   }
 
   async function openTransferModal() {

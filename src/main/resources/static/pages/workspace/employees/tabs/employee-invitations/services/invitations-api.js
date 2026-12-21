@@ -33,18 +33,6 @@
     createEmployeeDirect(payload) {
       return requestJson('/api/employees', { method: 'POST', body: JSON.stringify(payload) });
     },
-    bulkResend(ids) {
-      return requestJson('/api/employee-invitations/bulk-resend', {
-        method: 'POST',
-        body: JSON.stringify({ invitationIds: ids })
-      });
-    },
-    bulkRevoke(ids, reason) {
-      return requestJson('/api/employee-invitations/bulk-revoke', {
-        method: 'POST',
-        body: JSON.stringify({ invitationIds: ids, reason: reason || null })
-      });
-    },
     loadReferenceData() {
       return Promise.all([
         requestJson('/api/departments').catch(() => []),

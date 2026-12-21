@@ -2652,6 +2652,17 @@ public class OrganizationAccessService {
         if (orgRole == MembershipRole.OWNER) {
             return new OperationalRoleInfo("OWNER", "Business Unit Owner");
         }
+        if (emp.getUser() != null) {
+            List<UserRoleAssignment> activeAssignments = userRoleAssignmentRepository
+                    .findActiveByOrganizationIdAndUserId(org.getId(), emp.getUser().getId());
+            if (!activeAssignments.isEmpty() && activeAssignments.get(0).getRole() != null) {
+                OrgRole assigned = activeAssignments.get(0).getRole();
+                return new OperationalRoleInfo(assigned.getCode(), assigned.getName());
+            }
+        }
+        if (orgRole == MembershipRole.ADMIN) {
+            return new OperationalRoleInfo("ADMIN", "Organization Admin");
+        }
         if (!departmentHeadAssignmentRepository.findActiveByOrganizationIdAndEmployeeId(org.getId(), emp.getId()).isEmpty()) {
             return new OperationalRoleInfo("DEPARTMENT_HEAD", "Department Head");
         }
@@ -2667,9 +2678,6 @@ public class OrganizationAccessService {
                 ? emp.getDepartment().getName().toLowerCase(Locale.ROOT) : "";
         if (role.contains("hr") || title.contains("human resources") || dept.contains("human resources")) {
             return new OperationalRoleInfo("HR", "HR / Operations");
-        }
-        if (orgRole == MembershipRole.ADMIN) {
-            return new OperationalRoleInfo("ADMIN", "Organization Admin");
         }
         return new OperationalRoleInfo("EMPLOYEE", "Employee");
     }
@@ -2742,6 +2750,13 @@ public class OrganizationAccessService {
                 .map(a -> a.getDepartment().getId())
                 .distinct()
                 .toList();
+    }
+
+    public void requireOrganizationAccountType(Organization org, String feature) {
+        if (org != null && "PERSONAL".equalsIgnoreCase(org.getAccountType())) {
+            throw new ForbiddenException(
+                    feature + " is not available for personal workspaces. Create an organization workspace to use this feature.");
+        }
     }
 
     public void requireCanCreateEmployee(AccessContext ctx, UUID departmentId) {

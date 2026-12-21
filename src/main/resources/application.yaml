@@ -31,6 +31,10 @@ spring:
     baseline-on-migrate: true
     validate-on-migrate: true
 
+  jackson:
+    deserialization:
+      accept-empty-string-as-null-object: true
+
   servlet:
     multipart:
       max-file-size: 10MB
@@ -38,16 +42,21 @@ spring:
 
 server:
   port: ${SERVER_PORT:8080}
+  forward-headers-strategy: native
   error:
     whitelabel:
       enabled: false
+  jackson:
+    deserialization:
+      accept-empty-string-as-null-object: true
+
   servlet:
     session:
-      timeout: -1
+      timeout: ${SESSION_TIMEOUT:12h}
       persistent: true
       cookie:
         http-only: true
-        secure: ${COOKIE_SECURE:false} # set to true in production over HTTPS
+        secure: ${COOKIE_SECURE:true}
         same-site: lax
         name: BRICK_SESSION
 
@@ -62,6 +71,17 @@ brick:
       webhook-url: ${GOOGLE_CALENDAR_WEBHOOK_URL:}
       encryption-secret: ${BRICK_TOKEN_ENCRYPTION_KEY:}
       app-base-url: ${APP_BASE_URL:http://localhost:8080}
+  rate-limit:
+    enabled: ${BRICK_RATE_LIMIT_ENABLED:false}
+    max-requests: ${BRICK_RATE_LIMIT_MAX_REQUESTS:5}
+    window-seconds: ${BRICK_RATE_LIMIT_WINDOW_SECONDS:3600}
+    email-check-max-requests: ${BRICK_RATE_LIMIT_EMAIL_CHECK_MAX_REQUESTS:30}
+    email-check-window-seconds: ${BRICK_RATE_LIMIT_EMAIL_CHECK_WINDOW_SECONDS:3600}
+  turnstile:
+    enabled: ${BRICK_TURNSTILE_ENABLED:false}
+    site-key: ${BRICK_TURNSTILE_SITE_KEY:}
+    secret-key: ${BRICK_TURNSTILE_SECRET_KEY:}
+    verify-url: ${BRICK_TURNSTILE_VERIFY_URL:https://challenges.cloudflare.com/turnstile/v0/siteverify}
 
 management:
   endpoints:

@@ -1,5 +1,6 @@
 package com.brick.security;
 
+import com.brick.BrickApplication;
 import com.brick.calendar.config.GoogleCalendarProperties;
 import com.brick.calendar.security.TokenEncryptionService;
 import com.brick.dev.controller.DevPortalController;
@@ -8,8 +9,11 @@ import com.brick.dev.service.WorkspaceDemoSeederService;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.WebApplicationType;
+import org.springframework.boot.builder.SpringApplicationBuilder;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.context.ApplicationContext;
+import org.springframework.core.env.Environment;
 import org.springframework.mock.env.MockEnvironment;
 import org.springframework.security.test.web.servlet.setup.SecurityMockMvcConfigurers;
 import org.springframework.test.web.servlet.MockMvc;
@@ -79,5 +83,33 @@ class DefaultProfileDevPortalBlockedTest {
         assertThatThrownBy(() -> new TokenEncryptionService(props, prodEnv))
                 .isInstanceOf(IllegalStateException.class)
                 .hasMessageContaining("BRICK_TOKEN_ENCRYPTION_KEY");
+    }
+
+    @Test
+    @DisplayName("Default/prod profile refuses to start when BRICK_TOKEN_ENCRYPTION_KEY is missing")
+    void defaultProfileRefusesToStartWithoutEncryptionKey() {
+        assertThatThrownBy(() -> new SpringApplicationBuilder(BrickApplication.class)
+                .web(WebApplicationType.NONE)
+                .run(
+                        "--spring.datasource.url=jdbc:h2:mem:brickfailfast;MODE=PostgreSQL;DATABASE_TO_LOWER=TRUE",
+                        "--spring.datasource.username=sa",
+                        "--spring.datasource.password=",
+                        "--spring.datasource.driver-class-name=org.h2.Driver",
+                        "--spring.jpa.database-platform=org.hibernate.dialect.H2Dialect",
+                        "--spring.jpa.hibernate.ddl-auto=create-drop",
+                        "--spring.flyway.enabled=false",
+                        "--brick.calendar.google.encryption-secret="
+                ))
+                .hasRootCauseMessage("BRICK_TOKEN_ENCRYPTION_KEY must be configured outside local/dev/test profiles");
+    }
+
+    @Test
+    @DisplayName("Session timeout defaults to 12h with HttpOnly, Secure (in default/prod), and SameSite=Lax cookies")
+    void sessionTimeoutAndCookieSecurityConfigured() {
+        Environment env = applicationContext.getEnvironment();
+        assertThat(env.getProperty("server.servlet.session.timeout")).isEqualTo("12h");
+        assertThat(env.getProperty("server.servlet.session.cookie.http-only", Boolean.class)).isTrue();
+        assertThat(env.getProperty("server.servlet.session.cookie.secure", Boolean.class)).isTrue();
+        assertThat(env.getProperty("server.servlet.session.cookie.same-site")).isEqualTo("lax");
     }
 }

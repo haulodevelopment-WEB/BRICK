@@ -79,17 +79,17 @@ public class TokenEncryptionService {
 
     private SecretKey deriveAes256Key(String secret, boolean devOrTest) {
         try {
-            String effective;
             if (secret != null && !secret.isBlank()) {
-                effective = secret;
-            } else if (devOrTest) {
-                effective = "brick-dev-token-encryption-key-change-in-prod";
-            } else {
-                throw new IllegalStateException("BRICK_TOKEN_ENCRYPTION_KEY must be configured outside local/dev/test profiles");
+                MessageDigest sha256 = MessageDigest.getInstance("SHA-256");
+                byte[] keyBytes = sha256.digest(secret.getBytes(StandardCharsets.UTF_8));
+                return new SecretKeySpec(keyBytes, "AES");
             }
-            MessageDigest sha256 = MessageDigest.getInstance("SHA-256");
-            byte[] keyBytes = sha256.digest(effective.getBytes(StandardCharsets.UTF_8));
-            return new SecretKeySpec(keyBytes, "AES");
+            if (devOrTest) {
+                byte[] ephemeral = new byte[32];
+                secureRandom.nextBytes(ephemeral);
+                return new SecretKeySpec(ephemeral, "AES");
+            }
+            throw new IllegalStateException("BRICK_TOKEN_ENCRYPTION_KEY must be configured outside local/dev/test profiles");
         } catch (IllegalStateException e) {
             throw e;
         } catch (Exception e) {

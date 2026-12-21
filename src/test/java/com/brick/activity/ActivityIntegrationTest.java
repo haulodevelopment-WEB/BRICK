@@ -140,7 +140,6 @@ public class ActivityIntegrationTest {
                 jdbcTemplate.execute("UPDATE employees SET department_id = NULL");
                 jdbcTemplate.execute("DELETE FROM employee_transfers");
                 jdbcTemplate.execute("DELETE FROM team_transfers");
-                jdbcTemplate.execute("DELETE FROM invitations");
                 jdbcTemplate.execute("DELETE FROM teams");
                 jdbcTemplate.execute("DELETE FROM employees");
                 jdbcTemplate.execute("DELETE FROM departments");
@@ -243,11 +242,11 @@ public class ActivityIntegrationTest {
                                 .eventType(ActivityEventType.PROJECT_UPDATED)
                                 .entityType("PROJECT")
                                 .title("Product brief")
-                                .description("Version 1.2 Â· 3 pages")
+                                .description("Version 1.2 Ã‚Â· 3 pages")
                                 .actionText("was updated")
                                 .targetTitle("Product brief")
                                 .subMeta("Product / Workspace")
-                                .infoText("Version 1.2 Â· 3 pages")
+                                .infoText("Version 1.2 Ã‚Â· 3 pages")
                                 .badgeType("DOCUMENT")
                                 .dotColor("silver")
                                 .eventTimestamp(todayZoned.plusHours(12).plusMinutes(4).toInstant())
@@ -260,7 +259,7 @@ public class ActivityIntegrationTest {
                                 .eventType(ActivityEventType.TASK_ASSIGNED)
                                 .entityType("TASK")
                                 .title("assigned a task to")
-                                .description("Client feedback session Â· Tomorrow, 2:00 PM")
+                                .description("Client feedback session Ã‚Â· Tomorrow, 2:00 PM")
                                 .actionText("assigned a task to")
                                 .targetTitle("Priya")
                                 .subMeta("Website Redesign / Design Team")
@@ -312,11 +311,11 @@ public class ActivityIntegrationTest {
                                 .eventType(ActivityEventType.PROJECT_UPDATED)
                                 .entityType("PROJECT")
                                 .title("Design guidelines")
-                                .description("Version 1.0 released Â· 12 core UI components approved")
+                                .description("Version 1.0 released Ã‚Â· 12 core UI components approved")
                                 .actionText("published release")
                                 .targetTitle("Design guidelines")
                                 .subMeta("Design System / Workspace")
-                                .infoText("Version 1.0 released Â· 12 core UI components approved")
+                                .infoText("Version 1.0 released Ã‚Â· 12 core UI components approved")
                                 .badgeType("DOCUMENT")
                                 .dotColor("silver")
                                 .eventTimestamp(yestZoned.plusHours(16).plusMinutes(20).toInstant())
@@ -329,11 +328,11 @@ public class ActivityIntegrationTest {
                                 .eventType(ActivityEventType.TASK_ASSIGNED)
                                 .entityType("TASK")
                                 .title("assigned a task to")
-                                .description("Database connection pooling tuning Â· Engineering")
+                                .description("Database connection pooling tuning Ã‚Â· Engineering")
                                 .actionText("assigned a task to")
                                 .targetTitle("Alex")
                                 .subMeta("Infrastructure / Backend")
-                                .infoText("Database connection pooling tuning Â· High priority")
+                                .infoText("Database connection pooling tuning Ã‚Â· High priority")
                                 .badgeType("ASSIGNED")
                                 .dotColor("blue")
                                 .eventTimestamp(yestZoned.plusHours(14).plusMinutes(15).toInstant())

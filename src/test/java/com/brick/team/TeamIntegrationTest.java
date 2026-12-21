@@ -148,7 +148,6 @@ public class TeamIntegrationTest {
     jdbcTemplate.execute("UPDATE employees SET department_id = NULL");
     jdbcTemplate.execute("DELETE FROM employee_transfers");
     jdbcTemplate.execute("DELETE FROM team_transfers");
-    jdbcTemplate.execute("DELETE FROM invitations");
     jdbcTemplate.execute("DELETE FROM teams");
     jdbcTemplate.execute("DELETE FROM employees");
     jdbcTemplate.execute("DELETE FROM departments");
@@ -339,8 +338,8 @@ public class TeamIntegrationTest {
   }
 
   @Test
-  @DisplayName("Should enforce mandatory validation on team creation")
-  void testCreateTeamValidation() throws Exception {
+  @DisplayName("Teams require a name but allow creation without team lead or members")
+  void testCreateTeamWithoutLeadOrMembersAllowed() throws Exception {
     // Missing name
     String missingName = """
         {
@@ -372,7 +371,8 @@ public class TeamIntegrationTest {
         .session(sessionAlpha)
         .contentType(MediaType.APPLICATION_JSON)
         .content(missingLead))
-        .andExpect(status().isBadRequest());
+        .andExpect(status().isCreated())
+        .andExpect(jsonPath("$.name", is("Platform Team")));
   }
 
   @Test

@@ -137,7 +137,6 @@ public class NotificationIntegrationTest {
                 jdbcTemplate.execute("UPDATE employees SET department_id = NULL");
                 jdbcTemplate.execute("DELETE FROM employee_transfers");
                 jdbcTemplate.execute("DELETE FROM team_transfers");
-                jdbcTemplate.execute("DELETE FROM invitations");
                 jdbcTemplate.execute("DELETE FROM teams");
                 jdbcTemplate.execute("DELETE FROM employees");
                 jdbcTemplate.execute("DELETE FROM departments");
@@ -220,7 +219,7 @@ public class NotificationIntegrationTest {
                 String payload = """
                                 {
                                     "title": "New Design Review Required",
-                                    "subtitle": "Website Redesign Â· 10 minutes ago",
+                                    "subtitle": "Website Redesign Ã‚Â· 10 minutes ago",
                                     "description": "Please review the updated homepage design specifications.",
                                     "category": "NEEDS_ACTION",
                                     "section": "ATTENTION_QUEUE",
@@ -440,7 +439,7 @@ public class NotificationIntegrationTest {
                                                 .filterType("ALL")
                                                 .itemType("APPROVAL")
                                                 .title("Brand identity approval")
-                                                .subtitle("Brand Development Â· Your decision required")
+                                                .subtitle("Brand Development Ã‚Â· Your decision required")
                                                 .description("Your approval is required before the client presentation.")
                                                 .projectTitle("Brand Development")
                                                 .requesterName("Peter K.")
@@ -465,7 +464,7 @@ public class NotificationIntegrationTest {
                                                 .filterType("ALL")
                                                 .itemType("FEEDBACK")
                                                 .title("Review mobile navigation")
-                                                .subtitle("Website Redesign Â· Feedback requested")
+                                                .subtitle("Website Redesign Ã‚Â· Feedback requested")
                                                 .description("Please review the proposed mobile navigation transitions.")
                                                 .projectTitle("Website Redesign")
                                                 .requesterName("Alex R.")
@@ -490,7 +489,7 @@ public class NotificationIntegrationTest {
                                                 .filterType("ALL")
                                                 .itemType("HANDOFF")
                                                 .title("Design handoff acknowledgement")
-                                                .subtitle("Design â†’ Engineering Â· Response required")
+                                                .subtitle("Design Ã¢â€ â€™ Engineering Ã‚Â· Response required")
                                                 .description("Sprint 44 design deliverables exported to Zeplin.")
                                                 .projectTitle("Client Application")
                                                 .requesterName("Marcus V.")
@@ -515,7 +514,7 @@ public class NotificationIntegrationTest {
                                                 .filterType("MENTIONS")
                                                 .itemType("MENTION")
                                                 .title("Alex R. mentioned you")
-                                                .subtitle("Design Review Notes Â· 12 minutes ago")
+                                                .subtitle("Design Review Notes Ã‚Â· 12 minutes ago")
                                                 .quote("\"Can we finalise the navigation direction?\"")
                                                 .description("Alex R. commented on Design Review Notes.")
                                                 .projectTitle("Website Redesign")
@@ -541,7 +540,7 @@ public class NotificationIntegrationTest {
                                                 .filterType("FOLLOWING")
                                                 .itemType("ASSIGNMENT")
                                                 .title("You were assigned a new task")
-                                                .subtitle("Update design components Â· Client Application")
+                                                .subtitle("Update design components Ã‚Â· Client Application")
                                                 .description("You have been assigned to task T-018.")
                                                 .projectTitle("Client Application")
                                                 .requesterName("Marcus V.")
@@ -566,7 +565,7 @@ public class NotificationIntegrationTest {
                                                 .filterType("ALL")
                                                 .itemType("DECISION")
                                                 .title("Design specifications approved")
-                                                .subtitle("Website Redesign Â· Engineering handoff")
+                                                .subtitle("Website Redesign Ã‚Â· Engineering handoff")
                                                 .description("Elena T. has approved the design specifications.")
                                                 .projectTitle("Website Redesign")
                                                 .requesterName("Elena T.")
@@ -591,7 +590,7 @@ public class NotificationIntegrationTest {
                                                 .filterType("ALL")
                                                 .itemType("CALENDAR")
                                                 .title("Client review rescheduled")
-                                                .subtitle("Brand Development Â· Calendar update")
+                                                .subtitle("Brand Development Ã‚Â· Calendar update")
                                                 .description("The quarterly client review has been moved.")
                                                 .projectTitle("Brand Development")
                                                 .requesterName("Peter K.")

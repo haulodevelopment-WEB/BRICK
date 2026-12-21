@@ -47,13 +47,26 @@
 .ws-workspace-subnav {
   display: flex;
   align-items: center;
-  gap: 0.35rem;
-  padding: 0.6rem 2rem;
+  gap: 0.25rem;
+  padding: 0.48rem 1.5rem;
+  border-top: 1px solid var(--dash-border, #EAE5DB);
   border-bottom: 1px solid var(--dash-border, #EAE5DB);
   background: var(--dash-bg-card, #FAF7F1);
   overflow-x: auto;
   scrollbar-width: none;
   white-space: nowrap;
+}
+
+.roles-header-row--top {
+  width: 100%;
+  max-width: 1320px;
+  margin: 0 auto;
+  padding: 1.5rem 2rem 1.15rem;
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 1.25rem;
+  flex-wrap: wrap;
 }
 
 .ws-workspace-subnav::-webkit-scrollbar {
@@ -63,10 +76,10 @@
 .ws-subnav-tab {
   display: inline-flex;
   align-items: center;
-  gap: 0.4rem;
-  padding: 0.42rem 0.9rem;
+  gap: 0.35rem;
+  padding: 0.32rem 0.68rem;
   border-radius: 9999px;
-  font-size: 0.8125rem;
+  font-size: 0.75rem;
   font-weight: 600;
   color: var(--dash-text-muted, #77736C);
   text-decoration: none;

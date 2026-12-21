@@ -351,4 +351,72 @@ public class MyProfileIntegrationTest {
         mockMvc.perform(get("/api/me/profile").session(secondSession))
                 .andExpect(status().isForbidden());
     }
+
+    @Test
+    @DisplayName("PUT /api/me/profile handles blank optionals and returns field-level errors on invalid inputs")
+    void testProfileUpdateEdgeCasesAndFieldErrors() throws Exception {
+        // 1. dateOfBirth as "" -> accepted as null
+        mockMvc.perform(put("/api/me/profile")
+                        .session(memberSession)
+                        .with(csrf())
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"dateOfBirth\":\"\"}"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.success").value(true));
+
+        // 2. dateOfBirth in wrong format -> 400 with errors.dateOfBirth
+        mockMvc.perform(put("/api/me/profile")
+                        .session(memberSession)
+                        .with(csrf())
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"dateOfBirth\":\"19-12-2000\"}"))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.success").value(false))
+                .andExpect(jsonPath("$.errors.dateOfBirth").exists());
+
+        // 3. address and emergencyContact as null -> 200
+        mockMvc.perform(put("/api/me/profile")
+                        .session(memberSession)
+                        .with(csrf())
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"address\":null,\"emergencyContact\":null}"))
+                .andExpect(status().isOk());
+
+        // 4. address and emergencyContact as empty strings -> 200 (treated as null via Jackson config)
+        mockMvc.perform(put("/api/me/profile")
+                        .session(memberSession)
+                        .with(csrf())
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"address\":\"\",\"emergencyContact\":\"\"}"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.success").value(true));
+
+        // 5. address and emergencyContact as wrong JSON type -> 400 naming the field
+        mockMvc.perform(put("/api/me/profile")
+                        .session(memberSession)
+                        .with(csrf())
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"address\":123,\"emergencyContact\":\"bad\"}"))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.errors.address").exists());
+
+        // 6. unknown properties -> ignored (200)
+        mockMvc.perform(put("/api/me/profile")
+                        .session(memberSession)
+                        .with(csrf())
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"unknownField\":\"abc\"}"))
+                .andExpect(status().isOk());
+
+        // 7. Service-layer field validation returns { success:false, errors:{ field: msg } }
+        mockMvc.perform(put("/api/me/profile")
+                        .session(memberSession)
+                        .with(csrf())
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"gender\":\"Invalid\",\"phoneNumber\":\"abc\"}"))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.success").value(false))
+                .andExpect(jsonPath("$.errors.gender").exists())
+                .andExpect(jsonPath("$.errors.phoneNumber").exists());
+    }
 }

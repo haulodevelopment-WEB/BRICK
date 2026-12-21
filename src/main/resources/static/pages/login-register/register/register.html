@@ -20,7 +20,7 @@
   <link rel="stylesheet" href="/fragments/theme/reset.css">
   <link rel="stylesheet" href="/fragments/components/components.css">
   <link rel="stylesheet" href="/fragments/utilities/utilities.css">
-  <link rel="stylesheet" href="/pages/login-register/register/register.css?v=5">
+  <link rel="stylesheet" href="/pages/login-register/register/register.css?v=8">
   <script src="/fragments/company-data/company-data.js"></script>
 </head>
 <body class="brick-register-body">
@@ -168,11 +168,12 @@
           <p class="step-description" id="step-desc">Select an account type to tailor your setup.</p>
         </div>
 
-        <div id="register-alert" class="alert alert-danger d-none" role="alert">
+        <div id="register-alert" class="alert alert-danger d-none" role="alert" aria-live="polite">
           <span id="register-alert-text"></span>
         </div>
 
         <form id="register-flow-form" novalidate>
+          <input type="text" id="register-honeypot" name="website_hp" autocomplete="one-time-code" data-lpignore="true" data-1p-ignore="true" data-bwignore="true" data-form-type="other" readonly hidden tabindex="-1" aria-hidden="true">
           <!-- STEP 1: Account Type Selection -->
           <div class="form-step-section active" id="step-account-type">
             <div class="account-type-grid">
@@ -215,10 +216,13 @@
                 </ul>
               </button>
             </div>
+            <p class="auth-login-hint" style="margin-top:1.25rem;text-align:center;font-size:0.875rem;color:var(--text-secondary,#6b7280);">
+              Already have an account? <a href="/pages/login-register/login/login.html" style="font-weight:600;color:var(--text-primary,#111827);text-decoration:underline;">Log in</a>
+            </p>
           </div>
 
           <!-- ORGANIZATION STEP 2: Organization Details -->
-          <div class="form-step-section" id="step-org-details">
+          <div class="form-step-section" id="step-org-details" hidden>
             <div class="bordered-form-card">
               <div class="card-inner-header">
                 <div class="card-header-copy">
@@ -230,29 +234,21 @@
                 <div class="field-cell">
                   <label for="org-name" class="input-label">Organization Name <span class="required-asterisk">*</span></label>
                   <input type="text" id="org-name" class="brick-control" placeholder="e.g. HAULO Technologies">
-                  <div class="field-error-msg d-none" id="err-org-name">Please enter your organization name.</div>
+                  <div class="field-error-msg d-none" id="err-org-name" aria-live="polite">Please enter your organization name.</div>
+                </div>
+                <div class="field-cell">
+                  <label for="org-legal-name" class="input-label">Legal Name <span class="optional-hint">(optional)</span></label>
+                  <input type="text" id="org-legal-name" class="brick-control" placeholder="e.g. HAULO Technologies Pvt. Ltd.">
+                  <div class="field-error-msg d-none" id="err-org-legal-name" aria-live="polite"></div>
                 </div>
                 <div class="field-cell">
                   <label for="org-email" class="input-label">Organization Email <span class="required-asterisk">*</span></label>
                   <input type="email" id="org-email" class="brick-control" placeholder="e.g. admin@haulo.com">
-                  <div class="field-error-msg d-none" id="err-org-email">Please enter a valid organization email.</div>
+                  <div class="field-error-msg d-none" id="err-org-email" aria-live="polite">Please enter a valid organization email.</div>
                 </div>
                 <div class="field-cell">
                   <label for="org-phone" class="input-label">Contact Number <span class="optional-hint">(optional)</span></label>
                   <input type="tel" id="org-phone" class="brick-control" placeholder="e.g. +91 98765 43210">
-                </div>
-                <div class="field-cell">
-                  <label for="org-type" class="input-label">Organization Type <span class="required-asterisk">*</span></label>
-                  <select id="org-type" class="brick-control">
-                    <option value="">Select type...</option>
-                    <option value="Private Limited">Private Limited</option>
-                    <option value="Public Limited">Public Limited</option>
-                    <option value="LLP / Partnership">LLP / Partnership</option>
-                    <option value="Startup">Startup</option>
-                    <option value="Agency / Studio">Agency / Studio</option>
-                    <option value="Nonprofit / Education">Nonprofit / Education</option>
-                  </select>
-                  <div class="field-error-msg d-none" id="err-org-type">Please select an organization type.</div>
                 </div>
                 <div class="field-cell">
                   <label for="org-industry" class="input-label">Industry <span class="required-asterisk">*</span></label>
@@ -272,39 +268,16 @@
                   <div class="field-error-msg d-none" id="err-org-industry">Please select an industry.</div>
                 </div>
                 <div class="field-cell">
-                  <label for="org-size" class="input-label">Organization Size <span class="required-asterisk">*</span></label>
-                  <select id="org-size" class="brick-control">
-                    <option value="">Select size...</option>
-                    <option value="1-10 Employees">1–10 Employees</option>
-                    <option value="11-50 Employees">11–50 Employees</option>
-                    <option value="51-200 Employees">51–200 Employees</option>
-                    <option value="201-500 Employees">201–500 Employees</option>
-                    <option value="500+ Employees">500+ Employees</option>
-                  </select>
-                  <div class="field-error-msg d-none" id="err-org-size">Please select organization size.</div>
-                </div>
-                <div class="field-cell span-2">
-                  <label class="input-label">Organization Logo <span class="optional-hint">(optional)</span></label>
-                  <div class="logo-upload-dropzone" id="org-logo-dropzone" tabindex="0">
-                    <input type="file" id="org-logo-input" accept="image/png,image/jpeg,image/webp,image/gif" hidden>
-                    <div class="upload-idle-state" id="org-logo-idle">
-                      <div class="upload-copy"><span class="upload-link-text">Upload Company Logo</span> <span class="upload-hint">PNG, JPG, WEBP up to 2MB</span></div>
-                    </div>
-                    <div class="upload-preview-state d-none" id="org-logo-preview-wrap">
-                      <img id="org-logo-preview" class="logo-preview-thumb" alt="Organization logo preview">
-                      <div class="preview-meta">
-                        <span class="file-name-label" id="org-logo-filename">logo.png</span>
-                        <button type="button" class="btn-remove-logo" id="btn-remove-org-logo">Remove</button>
-                      </div>
-                    </div>
-                  </div>
+                  <label for="org-year-established" class="input-label">Year Established <span class="optional-hint">(optional)</span></label>
+                  <input type="number" id="org-year-established" class="brick-control" min="1800" max="2100" placeholder="e.g. 2021">
+                  <div class="field-error-msg d-none" id="err-org-year" aria-live="polite">Please enter a valid year.</div>
                 </div>
               </div>
             </div>
           </div>
 
           <!-- ACCOUNT CREDENTIALS (Personal Step 2 / Organization Step 3) -->
-          <div class="form-step-section" id="step-credentials">
+          <div class="form-step-section" id="step-credentials" hidden>
             <div class="bordered-form-card">
               <div class="card-inner-header">
                 <div class="card-header-copy">
@@ -321,7 +294,8 @@
                 <div class="field-cell">
                   <label for="user-email" class="input-label" id="lbl-email">Email Address <span class="required-asterisk">*</span></label>
                   <input type="email" id="user-email" class="brick-control" placeholder="e.g. siva@gmail.com">
-                  <div class="field-error-msg d-none" id="err-email">Please enter a valid email address.</div>
+                  <div class="email-status-hint d-none" id="email-availability-hint" aria-live="polite"></div>
+                  <div class="field-error-msg d-none" id="err-email" aria-live="polite">Please enter a valid email address.</div>
                 </div>
                 <div class="field-cell">
                   <label for="user-password" class="input-label">Password <span class="required-asterisk">*</span></label>
@@ -331,7 +305,8 @@
                       <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path><circle cx="12" cy="12" r="3"></circle></svg>
                     </button>
                   </div>
-                  <div class="field-error-msg d-none" id="err-password">Password must be at least 8 characters.</div>
+                  <ul class="pw-checklist" id="pw-checklist" aria-live="polite"></ul>
+                  <div class="field-error-msg d-none" id="err-password" aria-live="polite">Password must be at least 8 characters.</div>
                 </div>
                 <div class="field-cell">
                   <label for="user-confirm-password" class="input-label">Confirm Password <span class="required-asterisk">*</span></label>
@@ -342,6 +317,16 @@
                     </button>
                   </div>
                   <div class="field-error-msg d-none" id="err-confirm-password">Passwords do not match.</div>
+                </div>
+                <div class="field-cell org-admin-extra d-none" id="admin-job-title-cell">
+                  <label for="user-job-title" class="input-label">Job Title <span class="optional-hint">(optional)</span></label>
+                  <input type="text" id="user-job-title" class="brick-control" placeholder="e.g. Founder & CEO">
+                  <div class="field-error-msg d-none" id="err-job-title" aria-live="polite"></div>
+                </div>
+                <div class="field-cell org-admin-extra d-none" id="admin-phone-cell">
+                  <label for="user-phone" class="input-label">Phone <span class="optional-hint">(optional)</span></label>
+                  <input type="tel" id="user-phone" class="brick-control" placeholder="e.g. +91 98765 43210">
+                  <div class="field-error-msg d-none" id="err-phone" aria-live="polite"></div>
                 </div>
                 <div class="field-cell span-2">
                   <label class="input-label" id="lbl-avatar">Profile Picture <span class="optional-hint">(optional)</span></label>
@@ -360,14 +345,14 @@
                   </div>
                 </div>
               </div>
-              <div class="auto-meta-pills" id="timezone-pill-wrap">
+              <div class="auto-meta-pills d-none" id="timezone-pill-wrap" hidden>
                 <span class="auto-meta-pill">Time Zone: <strong id="detected-timezone-label">Asia/Kolkata</strong> (Automatic)</span>
               </div>
             </div>
           </div>
 
           <!-- WORKSPACE SETUP (Personal Step 3 / Organization Step 4) -->
-          <div class="form-step-section" id="step-workspace-setup">
+          <div class="form-step-section" id="step-workspace-setup" hidden>
             <div class="bordered-form-card">
               <div class="card-inner-header">
                 <div class="card-header-copy">
@@ -406,25 +391,84 @@
                 <span class="auto-meta-pill">Workspace Type: <strong id="auto-ws-type">Personal</strong></span>
                 <span class="auto-meta-pill">Visibility: <strong>Private</strong></span>
               </div>
+            </div>
+          </div>
 
-              <div class="review-confirm-block" style="margin-top:1.1rem;display:flex;flex-direction:column;gap:0.55rem;">
+          <!-- PREFERENCES (Personal Optional Step 4) -->
+          <div class="form-step-section" id="step-preferences" hidden>
+            <div class="bordered-form-card">
+              <div class="card-inner-header">
+                <div class="card-header-copy">
+                  <h3 class="card-heading">Preferences <span class="optional-hint">(optional)</span></h3>
+                  <p class="card-subheading">Customize how your workspace looks and starts your week, or skip.</p>
+                </div>
+              </div>
+              <div class="form-two-column-grid">
+                <div class="field-cell">
+                  <label for="pref-theme" class="input-label">Theme</label>
+                  <select id="pref-theme" class="brick-control">
+                    <option value="LIGHT">Light</option>
+                    <option value="DARK">Dark</option>
+                  </select>
+                </div>
+                <div class="field-cell">
+                  <label for="pref-date-format" class="input-label">Date Format</label>
+                  <select id="pref-date-format" class="brick-control">
+                    <option value="YYYY-MM-DD">YYYY-MM-DD</option>
+                    <option value="DD/MM/YYYY">DD/MM/YYYY</option>
+                    <option value="MM/DD/YYYY">MM/DD/YYYY</option>
+                  </select>
+                </div>
+                <div class="field-cell">
+                  <label for="pref-week-start" class="input-label">Week Starts On</label>
+                  <select id="pref-week-start" class="brick-control">
+                    <option value="MONDAY">Monday</option>
+                    <option value="SUNDAY">Sunday</option>
+                  </select>
+                </div>
+                <div class="field-cell">
+                  <label for="pref-default-view" class="input-label">Default Landing View</label>
+                  <select id="pref-default-view" class="brick-control">
+                    <option value="TODAY">Today Dashboard</option>
+                    <option value="PROJECTS">Projects</option>
+                    <option value="CALENDAR">Calendar</option>
+                  </select>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- REVIEW & CREATE -->
+          <div class="form-step-section" id="step-review" hidden>
+            <div class="bordered-form-card">
+              <div class="card-inner-header">
+                <div class="card-header-copy">
+                  <h3 class="card-heading">Review &amp; Create</h3>
+                  <p class="card-subheading">Confirm your details and accept the terms to create your workspace.</p>
+                </div>
+              </div>
+              <div id="review-summary-grid" style="margin-bottom:1rem;font-size:0.875rem;"></div>
+
+              <div class="review-confirm-block" style="margin-top:0.75rem;display:flex;flex-direction:column;gap:0.55rem;">
                 <label class="consent-checkbox-row">
                   <input type="checkbox" id="accept-terms">
                   <span class="consent-label">I accept the <a href="/terms" target="_blank" rel="noopener" class="inline-legal-link">Terms &amp; Conditions</a> <span class="required-asterisk">*</span></span>
                 </label>
-                <div class="field-error-msg d-none" id="err-terms">Please accept the Terms &amp; Conditions.</div>
+                <div class="field-error-msg d-none" id="err-terms" aria-live="polite">Please accept the Terms &amp; Conditions.</div>
 
                 <label class="consent-checkbox-row">
                   <input type="checkbox" id="accept-privacy">
                   <span class="consent-label">I accept the <a href="/privacy" target="_blank" rel="noopener" class="inline-legal-link">Privacy Policy</a> <span class="required-asterisk">*</span></span>
                 </label>
-                <div class="field-error-msg d-none" id="err-privacy">Please accept the Privacy Policy.</div>
+                <div class="field-error-msg d-none" id="err-privacy" aria-live="polite">Please accept the Privacy Policy.</div>
               </div>
+
+              <div id="turnstile-container" class="turnstile-widget-wrap d-none"></div>
             </div>
           </div>
 
           <!-- POST-REGISTRATION (Organization Step 5: Invite Team Members or Go to Dashboard) -->
-          <div class="form-step-section" id="step-org-next">
+          <div class="form-step-section" id="step-org-next" hidden>
             <div class="bordered-form-card">
               <div class="card-inner-header">
                 <div class="card-header-copy">
@@ -433,7 +477,7 @@
                 </div>
               </div>
               <div class="post-register-actions">
-                <a href="/pages/workspace/employees/tabs/employee-invitations/invitations.html" class="btn-brick-primary" style="text-decoration:none;">
+                <a href="/pages/workspace/employees/tabs/employee-invitations/onboarding.html" class="btn-brick-primary" style="text-decoration:none;">
                   <span>Invite Team Members</span>
                   <span aria-hidden="true">&rarr;</span>
                 </a>
@@ -448,6 +492,7 @@
             <div class="nav-actions-right">
               <a href="/pages/login-register/login/login.html" class="btn-brick-secondary" id="btn-cancel-link" style="text-decoration:none;display:inline-flex;align-items:center;">Cancel</a>
               <button type="button" id="btn-back" class="btn-brick-secondary d-none">Back</button>
+              <button type="button" id="btn-skip-step" class="btn-brick-secondary d-none">Skip</button>
               <button type="button" id="btn-continue" class="btn-brick-primary">
                 <span>Continue</span>
                 <svg class="btn-right-arrow" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
@@ -456,6 +501,7 @@
                 </svg>
               </button>
               <button type="submit" id="btn-submit" class="btn-brick-primary d-none">
+                <span class="btn-spinner d-none" id="btn-submit-spinner" aria-hidden="true"></span>
                 <span id="btn-submit-text">Create Workspace</span>
                 <svg class="btn-right-arrow" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
                   <line x1="5" y1="12" x2="19" y2="12"></line>
@@ -469,8 +515,9 @@
     </section>
   </main>
 
-  <script src="/shared/js/api.js"></script>
-  <script src="/shared/js/auth.js"></script>
-  <script src="/pages/login-register/register/register.js?v=5"></script>
+  <script src="/shared/js/api.js?v=10"></script>
+  <script src="/shared/js/auth.js?v=10"></script>
+  <script src="/pages/login-register/register/register-helpers.js?v=4"></script>
+  <script src="/pages/login-register/register/register.js?v=12"></script>
 </body>
 </html>

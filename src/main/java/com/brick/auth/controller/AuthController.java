@@ -4,6 +4,8 @@ import com.brick.auth.dto.AuthResponse;
 import com.brick.auth.dto.CsrfResponse;
 import com.brick.auth.dto.FirstLoginPasswordRequest;
 import com.brick.auth.dto.LoginRequest;
+import com.brick.auth.dto.OrganizationMembershipDto;
+import com.brick.auth.dto.SwitchOrganizationRequest;
 import com.brick.auth.dto.UserProfileDto;
 import com.brick.auth.service.AuthService;
 import com.brick.common.response.ApiResponse;
@@ -44,6 +46,21 @@ public class AuthController {
     ) {
         UserProfileDto profile = authService.updateFirstLoginPassword(request);
         return ResponseEntity.ok(ApiResponse.success("Password updated successfully", profile));
+    }
+
+    @GetMapping("/organizations")
+    public ResponseEntity<ApiResponse<java.util.List<OrganizationMembershipDto>>> listOrganizations() {
+        return ResponseEntity.ok(ApiResponse.success(authService.listActiveOrganizations()));
+    }
+
+    @PostMapping("/switch-organization")
+    public ResponseEntity<ApiResponse<OrganizationMembershipDto>> switchOrganization(
+            @Valid @RequestBody SwitchOrganizationRequest request,
+            HttpServletRequest httpRequest,
+            HttpServletResponse httpResponse
+    ) {
+        OrganizationMembershipDto switched = authService.switchOrganization(request.getOrganizationId(), httpRequest, httpResponse);
+        return ResponseEntity.ok(ApiResponse.success("Active organization switched", switched));
     }
 
     @GetMapping("/csrf")

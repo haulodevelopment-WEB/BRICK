@@ -28,7 +28,7 @@
   <link rel="stylesheet" href="/fragments/navbar/navbar.css?v=17">
 
   <!-- Workspace & Roles Styles -->
-  <link rel="stylesheet" href="/pages/workspace/employees/employees.css?v=12">
+  <link rel="stylesheet" href="/pages/workspace/employees/employees.css?v=15">
   <link rel="stylesheet" href="/pages/workspace/roles-permissions/roles-permissions.css?v=1">
 </head>
 
@@ -43,6 +43,18 @@
       <!-- Modular Topbar Mount -->
       <div id="navbar-mount" class="navbar-mount-area"></div>
 
+      <div class="roles-header-row roles-header-row--top">
+        <div class="roles-title-wrap">
+          <h1 class="roles-view-title">roles &amp; permissions.</h1>
+          <p class="roles-view-subtitle">Manage access, responsibilities and permission boundaries. <span
+              class="roles-meta-pill" id="roles-default-count-pill">5 default roles</span></p>
+        </div>
+        <button class="add-member-btn" id="btn-create-role" type="button" style="display:none;">
+          <span class="plus-sign">+</span>
+          <span>Create Role</span>
+        </button>
+      </div>
+
       <!-- Workspace Sub-navigation Strip -->
       <nav class="ws-workspace-subnav" aria-label="Workspace sections">
         <a href="/pages/workspace/workspace.html" class="ws-subnav-tab" id="ws-tab-overview">Workspace Overview</a>
@@ -54,22 +66,11 @@
           id="ws-tab-roles-nav">Roles &amp; Permissions</a>
         <a href="/pages/workspace/employees/employees.html#structure" class="ws-subnav-tab"
           id="ws-tab-structure-nav">Team Structure</a>
-        <a href="/pages/workspace/employees/tabs/employee-invitations/invitations.html" class="ws-subnav-tab"
+        <a href="/pages/workspace/employees/tabs/employee-invitations/onboarding.html" class="ws-subnav-tab"
           id="ws-tab-invitations">Employee Onboarding</a>
       </nav>
 
       <main class="employees-main-canvas roles-page-canvas">
-        <div class="roles-header-row">
-          <div class="roles-title-wrap">
-            <h1 class="roles-view-title">roles &amp; permissions.</h1>
-            <p class="roles-view-subtitle">Manage access, responsibilities and permission boundaries. <span
-                class="roles-meta-pill" id="roles-default-count-pill">5 default roles</span></p>
-          </div>
-          <button class="add-member-btn" id="btn-create-role" type="button" style="display:none;">
-            <span class="plus-sign">+</span>
-            <span>Create Role</span>
-          </button>
-        </div>
 
         <div class="roles-filter-bar">
           <div class="roles-filter-pills">
@@ -199,8 +200,8 @@
   <div class="emp-toast" id="emp-toast" role="alert" aria-live="polite"></div>
 
   <!-- Scripts -->
-  <script src="/shared/js/api.js?v=6"></script>
-  <script src="/shared/js/auth.js?v=4"></script>
+  <script src="/shared/js/api.js?v=10"></script>
+  <script src="/shared/js/auth.js?v=10"></script>
   <script src="/fragments/sidebar/sidebar.js?v=17"></script>
   <script src="/fragments/navbar/navbar.js?v=17"></script>
   <script src="/pages/workspace/components/workspace-scope-filter.js?v=7"></script>

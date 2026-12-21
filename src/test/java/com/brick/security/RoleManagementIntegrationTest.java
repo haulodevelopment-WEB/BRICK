@@ -485,7 +485,6 @@ public class RoleManagementIntegrationTest {
         jdbcTemplate.execute("DELETE FROM department_members");
         jdbcTemplate.execute("DELETE FROM employee_transfers");
         jdbcTemplate.execute("DELETE FROM team_transfers");
-        jdbcTemplate.execute("DELETE FROM invitations");
         jdbcTemplate.execute("DELETE FROM daily_updates");
         jdbcTemplate.execute("DELETE FROM notifications");
         jdbcTemplate.execute("DELETE FROM attendance_records");

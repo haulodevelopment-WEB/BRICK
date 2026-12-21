@@ -74,14 +74,32 @@ Organizational Hierarchy:
 
 3. AUTHENTICATION, REGISTRATION & DIRECT EMPLOYEE ONBOARDING WORKFLOW
 --------------------------------------------------------------------------------
-A. Company Workspace Registration (No OTP):
-   1. User opens /pages/login-register/register/register.html.
-   2. Submits 4-step registration (Company Details -> Address & Legal -> Admin
-      Account -> Review & Create) to POST /api/setup/register.
-   3. SetupService creates Organization, OrganizationAddress, WorkspaceSetting,
-      default OrgRoles (Owner, Admin, Dept Head, Team Lead, Employee), Owner User,
-      OrganizationMembership, Employee record, and LegalAcceptance.
-   4. Email OTP verification is disabled; registration completes immediately.
+A. Self-Service Registration (Personal & Organization, No OTP):
+   1. User opens /pages/login-register/register/register.html and selects an
+      account type on Step 0:
+      - PERSONAL (5 steps): Account Type -> Account & Credentials -> Personal
+        Workspace Setup -> Preferences (optional) -> Review & Create.
+      - ORGANIZATION (4 steps): Account Type -> Company Details -> Admin
+        Account -> Review & Create (workspace name defaults to org name).
+   2. Frontend loads GET /api/setup/config (Turnstile enabled/siteKey) and
+      GET /api/setup/password-rules, checks email availability via debounced
+      GET /api/setup/email-available?email=..., fetches /api/auth/csrf, and
+      submits nested JSON to POST /api/setup/register.
+   3. SetupService validates per accountType, enforces Turnstile (when enabled)
+      and honeypot, and atomically creates Organization (account_type = PERSONAL
+      or ORGANIZATION), optional OrganizationAddress, WorkspaceSetting, 5 default
+      OrgRoles, Owner User (mustChangePassword = false,
+      onboardingProfileRequired = false), UserProfile, OrganizationMembership,
+      UserRoleAssignment (ORG_OWNER), Employee record, UserPreference, and
+      LegalAcceptance.
+   4. Controller signs the user in immediately (session fixation protection +
+      CSRF token rotation) and returns 201 { user, redirectUrl }.
+   5. Account-type restrictions: PERSONAL workspaces block (HTTP 403 in service
+      layer) employee creation/onboarding, departments, teams, roles &
+      permissions, permission overrides, ownership transfer, and organization
+      directory/hierarchy; sidebar and workspace sub-tabs hide those modules.
+   6. Deprecated items for Stage 2 cleanup (after live QA):
+      POST /api/setup/register-company (RegisterRequestDto / SetupRegisterMapper).
 
 B. Direct Employee Creation (Replaces Legacy Invitations):
    1. Authorized actors (Owner, Admin with Employees create/edit, or Department

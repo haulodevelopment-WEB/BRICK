@@ -310,6 +310,7 @@ public class AccessScopeService {
     @Transactional
     public UserAccessSummaryDto updateUserAccess(UUID targetUserOrEmployeeId, UpdateUserAccessRequestDto req) {
         AccessContext ctx = accessService.requireAuthenticatedContext();
+        accessService.requireOrganizationAccountType(ctx.organization(), "Updating user access");
         if (!accessService.canManagePermissions(ctx)) {
             throw new ForbiddenException("You do not have permission to assign user access levels");
         }

@@ -206,6 +206,7 @@ public class DepartmentService {
     @Transactional
     public DepartmentDto createDepartment(CreateDepartmentRequestDto req) {
         AccessContext ctx = accessService.requireAuthenticatedContext();
+        accessService.requireOrganizationAccountType(ctx.organization(), "Creating departments");
         accessService.requireCanCreateDepartment(ctx);
 
         if (req == null || req.getName() == null || req.getName().isBlank()) {
@@ -357,6 +358,7 @@ public class DepartmentService {
     public DepartmentDto updateDepartment(UUID deptId, UpdateDepartmentRequestDto req) {
         AccessContext ctx = accessService.requireAuthenticatedContext();
         Organization org = ctx.organization();
+        accessService.requireOrganizationAccountType(org, "Updating departments");
         Department dept = departmentRepository.findByIdAndOrganizationIdWithDetails(deptId, org.getId())
                 .orElseThrow(() -> new ResourceNotFoundException("Department not found: " + deptId));
 
@@ -526,6 +528,7 @@ public class DepartmentService {
     public DepartmentDto changeDepartmentStatus(UUID deptId, UpdateStatusRequestDto req) {
         AccessContext ctx = accessService.requireAuthenticatedContext();
         Organization org = ctx.organization();
+        accessService.requireOrganizationAccountType(org, "Updating department status");
         Department dept = departmentRepository.findByIdAndOrganizationIdWithDetails(deptId, org.getId())
                 .orElseThrow(() -> new ResourceNotFoundException("Department not found: " + deptId));
 
@@ -696,6 +699,7 @@ public class DepartmentService {
     public List<DepartmentMemberDto> assignMembers(UUID deptId, AssignDepartmentMembersRequestDto req) {
         AccessContext ctx = accessService.requireAuthenticatedContext();
         Organization org = ctx.organization();
+        accessService.requireOrganizationAccountType(org, "Assigning department members");
         Department dept = departmentRepository.findByIdAndOrganizationId(deptId, org.getId())
                 .orElseThrow(() -> new ResourceNotFoundException("Department not found: " + deptId));
 
@@ -975,6 +979,7 @@ public class DepartmentService {
     public DepartmentTransferPreviewDto executeEmployeeDepartmentTransfer(
             UUID employeeId, ChangeEmployeeDepartmentRequestDto req) {
         AccessContext ctx = accessService.requireAuthenticatedContext();
+        accessService.requireOrganizationAccountType(ctx.organization(), "Transferring employees");
         accessService.requireCanManageOrganizationEmployees(ctx);
         Organization org = ctx.organization();
 

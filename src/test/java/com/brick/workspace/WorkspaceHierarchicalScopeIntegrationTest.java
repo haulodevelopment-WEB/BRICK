@@ -37,6 +37,7 @@ import static org.hamcrest.Matchers.*;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
@@ -265,5 +266,59 @@ public class WorkspaceHierarchicalScopeIntegrationTest {
                 .andExpect(jsonPath("$", hasSize(greaterThanOrEqualTo(1))))
                 .andExpect(jsonPath("$[0].fullName").isNotEmpty())
                 .andExpect(jsonPath("$[0].email").isNotEmpty());
+    }
+
+    @Test
+    void roleChangeUpdatesWorkspaceScopesEvenWithoutTeamOrDepartmentAssignment() throws Exception {
+        MockHttpSession ownerSession = loginAs(ownerEmail);
+        MockHttpSession empSession = loginAs(empB1Email);
+
+        String rolesJson = mockMvc.perform(get("/api/org-roles").session(ownerSession))
+                .andExpect(status().isOk())
+                .andReturn().getResponse().getContentAsString();
+        com.fasterxml.jackson.databind.JsonNode rolesNode =
+                new com.fasterxml.jackson.databind.ObjectMapper().readTree(rolesJson).path("roles");
+
+        String teamLeadRoleId = null;
+        String orgAdminRoleId = null;
+        for (com.fasterxml.jackson.databind.JsonNode r : rolesNode) {
+            if ("TEAM_LEAD".equals(r.path("code").asText())) {
+                teamLeadRoleId = r.path("id").asText();
+            } else if ("ORG_ADMIN".equals(r.path("code").asText())) {
+                orgAdminRoleId = r.path("id").asText();
+            }
+        }
+        assert teamLeadRoleId != null && orgAdminRoleId != null;
+
+        Employee empB1 = employeeRepository.findByOrganizationIdAndEmailIgnoreCase(org.getId(), empB1Email).orElseThrow();
+
+        // Promote to Team Lead (no led teams yet) -> effectiveRoleLabel = Team Lead, canViewStructure = true
+        mockMvc.perform(put("/api/employees/" + empB1.getId() + "/role")
+                        .with(csrf())
+                        .session(ownerSession)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"roleId\":\"" + teamLeadRoleId + "\"}"))
+                .andExpect(status().isOk());
+
+        mockMvc.perform(get("/api/workspace/scopes").session(empSession))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.effectiveRoleLabel").value("Team Lead"))
+                .andExpect(jsonPath("$.canViewStructure").value(true));
+
+        // Promote to Organization Admin -> effectiveRoleLabel = Organization Admin, ORGANIZATION scope, full tabs
+        mockMvc.perform(put("/api/employees/" + empB1.getId() + "/role")
+                        .with(csrf())
+                        .session(ownerSession)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"roleId\":\"" + orgAdminRoleId + "\"}"))
+                .andExpect(status().isOk());
+
+        mockMvc.perform(get("/api/workspace/scopes").session(empSession))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.effectiveRoleLabel").value("Organization Admin"))
+                .andExpect(jsonPath("$.accessLevel").value("ORGANIZATION"))
+                .andExpect(jsonPath("$.canViewDepartments").value(true))
+                .andExpect(jsonPath("$.canManageRoles").value(true))
+                .andExpect(jsonPath("$.canManageInvitations").value(true));
     }
 }

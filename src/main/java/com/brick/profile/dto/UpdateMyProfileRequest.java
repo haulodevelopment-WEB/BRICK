@@ -1,5 +1,6 @@
 package com.brick.profile.dto;
 
+import jakarta.validation.Valid;
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.Size;
 import lombok.AllArgsConstructor;
@@ -45,7 +46,10 @@ public class UpdateMyProfileRequest {
     @Size(max = 2000, message = "About me bio cannot exceed 2000 characters")
     private String bio;
 
+    @Valid
     private AddressInput address;
+
+    @Valid
     private EmergencyContactInput emergencyContact;
 
     @Data

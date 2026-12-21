@@ -141,16 +141,12 @@ public class SettingsIntegrationTest {
                 jdbcTemplate.execute("UPDATE employees SET department_id = NULL");
                 jdbcTemplate.execute("DELETE FROM employee_transfers");
                 jdbcTemplate.execute("DELETE FROM team_transfers");
-                jdbcTemplate.execute("DELETE FROM employee_invitation_deliveries");
-                jdbcTemplate.execute("DELETE FROM employee_invitation_events");
-                jdbcTemplate.execute("DELETE FROM invitations");
                 jdbcTemplate.execute("DELETE FROM teams");
                 jdbcTemplate.execute("DELETE FROM employees");
                 jdbcTemplate.execute("DELETE FROM departments");
                 jdbcTemplate.execute("DELETE FROM legal_acceptances");
                 jdbcTemplate.execute("DELETE FROM user_profiles");
                 jdbcTemplate.execute("DELETE FROM organization_addresses");
-                jdbcTemplate.execute("DELETE FROM email_verifications");
                 jdbcTemplate.execute("DELETE FROM organization_memberships");
                 jdbcTemplate.execute("DELETE FROM users");
                 jdbcTemplate.execute("DELETE FROM organizations");
@@ -274,45 +270,19 @@ public class SettingsIntegrationTest {
         }
 
         @Test
-        @DisplayName("Invite member creates an employee record and returns member DTO")
-        void testInviteMember_createsEmployeeRecord() throws Exception {
-                String inviteJson = "{" +
-                                "\"fullName\":\"Elena Rostova\"," +
-                                "\"email\":\"elena@acme.co\"," +
-                                "\"department\":\"Design Team\"," +
-                                "\"role\":\"Member\"" +
-                                "}";
-
-                mockMvc.perform(post("/api/settings/members/invite")
-                                .session(sessionAlpha)
-                                .contentType(MediaType.APPLICATION_JSON)
-                                .content(inviteJson))
-                                .andExpect(status().isCreated())
-                                .andExpect(jsonPath("$.fullName", is("Elena Rostova")))
-                                .andExpect(jsonPath("$.email", is("elena@acme.co")))
-                                .andExpect(jsonPath("$.role", is("Member")))
-                                .andExpect(jsonPath("$.initials", is("ER")));
-
-                // Verify in database
-                assertTrue(employeeRepository.findAll().stream()
-                                .anyMatch(e -> "elena@acme.co".equalsIgnoreCase(e.getEmail())));
-        }
-
-        @Test
         @DisplayName("Update member role changes role assignment")
         void testUpdateMemberRole_changesRole() throws Exception {
-                // Invite a member first
-                String inviteJson = "{" +
+                String createJson = "{" +
                                 "\"fullName\":\"Samir Khan\"," +
                                 "\"email\":\"samir@acme.co\"," +
-                                "\"department\":\"Design Team\"," +
-                                "\"role\":\"Member\"" +
+                                "\"jobTitle\":\"Designer\"," +
+                                "\"password\":\"StrongPass99!\"" +
                                 "}";
 
-                MvcResult res = mockMvc.perform(post("/api/settings/members/invite")
+                MvcResult res = mockMvc.perform(post("/api/employees")
                                 .session(sessionAlpha)
                                 .contentType(MediaType.APPLICATION_JSON)
-                                .content(inviteJson))
+                                .content(createJson))
                                 .andExpect(status().isCreated())
                                 .andReturn();
 
@@ -332,30 +302,25 @@ public class SettingsIntegrationTest {
         @Test
         @DisplayName("Remove member deletes employee from organization")
         void testRemoveMember_deletesEmployee() throws Exception {
-                // Invite member
-                String inviteJson = "{" +
-                                "\"fullName\":\"Lucas Scott\"," +
-                                "\"email\":\"lucas@acme.co\"," +
-                                "\"department\":\"Design Team\"," +
-                                "\"role\":\"Member\"" +
-                                "}";
-
-                MvcResult res = mockMvc.perform(post("/api/settings/members/invite")
-                                .session(sessionAlpha)
-                                .contentType(MediaType.APPLICATION_JSON)
-                                .content(inviteJson))
-                                .andExpect(status().isCreated())
-                                .andReturn();
-
-                String memberId = JsonPath.read(res.getResponse().getContentAsString(), "$.id");
+                Employee emp = employeeRepository.save(Employee.builder()
+                                .id(UUID.randomUUID())
+                                .organization(orgAlpha)
+                                .companyName(orgAlpha.getName())
+                                .fullName("Lucas Scott")
+                                .initials("LS")
+                                .email("lucas." + UUID.randomUUID().toString().substring(0, 6) + "@acme.co")
+                                .jobTitle("Engineer")
+                                .roleTitle("Member")
+                                .status("ACTIVE")
+                                .build());
 
                 // Remove member
-                mockMvc.perform(delete("/api/settings/members/" + memberId)
+                mockMvc.perform(delete("/api/settings/members/" + emp.getId())
                                 .session(sessionAlpha))
                                 .andExpect(status().isNoContent());
 
                 // Verify removed
-                assertFalse(employeeRepository.findById(UUID.fromString(memberId)).isPresent());
+                assertFalse(employeeRepository.findById(emp.getId()).isPresent());
         }
 
         @Test

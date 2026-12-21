@@ -991,12 +991,8 @@ public class ProjectDataSeparationIntegrationTest {
         jdbcTemplate.execute("DELETE FROM employees");
         jdbcTemplate.execute("DELETE FROM departments");
         jdbcTemplate.execute("DELETE FROM notifications");
-        jdbcTemplate.execute("DELETE FROM employee_invitation_deliveries");
-        jdbcTemplate.execute("DELETE FROM employee_invitation_events");
-        jdbcTemplate.execute("DELETE FROM invitations");
         jdbcTemplate.execute("DELETE FROM legal_acceptances");
         jdbcTemplate.execute("DELETE FROM user_profiles");
-        jdbcTemplate.execute("DELETE FROM email_verifications");
         jdbcTemplate.execute("DELETE FROM organization_memberships");
         jdbcTemplate.execute("DELETE FROM users");
         jdbcTemplate.execute("DELETE FROM organizations");

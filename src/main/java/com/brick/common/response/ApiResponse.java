@@ -7,6 +7,7 @@ import lombok.NoArgsConstructor;
 
 import java.time.Instant;
 import java.util.List;
+import java.util.Map;
 
 @Data
 @Builder
@@ -19,7 +20,7 @@ public class ApiResponse<T> {
     private T data;
     @Builder.Default
     private Instant timestamp = Instant.now();
-    private List<String> errors;
+    private Object errors;
 
     public static <T> ApiResponse<T> success(T data) {
         return ApiResponse.<T>builder()
@@ -52,6 +53,15 @@ public class ApiResponse<T> {
                 .success(false)
                 .message(message)
                 .errors(errors)
+                .timestamp(Instant.now())
+                .build();
+    }
+
+    public static <T> ApiResponse<T> failure(String message, Map<String, String> fieldErrors) {
+        return ApiResponse.<T>builder()
+                .success(false)
+                .message(message)
+                .errors(fieldErrors)
                 .timestamp(Instant.now())
                 .build();
     }

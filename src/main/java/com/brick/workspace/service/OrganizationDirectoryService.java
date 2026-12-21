@@ -30,6 +30,7 @@ public class OrganizationDirectoryService {
     public OrganizationDirectoryDto getOrganizationDirectory() {
         AccessContext ctx = accessService.requireAuthenticatedContext();
         Organization org = ctx.organization();
+        accessService.requireOrganizationAccountType(org, "Organization directory");
         UUID orgId = org.getId();
 
         OrganizationAddress addr = organizationAddressRepository.findByOrganizationId(orgId).orElse(null);

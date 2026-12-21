@@ -2,6 +2,7 @@ package com.brick.security;
 
 import com.brick.profile.security.ProfileSessionFilter;
 import com.brick.profile.service.ProfileSecurityService;
+import com.fasterxml.jackson.databind.ObjectMapper;
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;
@@ -95,8 +96,16 @@ public class SecurityConfig {
         boolean devProfileActive = environment.acceptsProfiles(Profiles.of("dev", "local", "test"))
                 && Boolean.parseBoolean(environment.getProperty("brick.dev-portal.enabled", "false"));
         String[] csrfIgnoredPaths = devProfileActive
-                ? new String[]{"/api/auth/login", "/api/setup/**", "/api/shared/profile/*/verify", "/api/calendar/google/webhook", "/api/dev/**"}
-                : new String[]{"/api/auth/login", "/api/setup/**", "/api/shared/profile/*/verify", "/api/calendar/google/webhook"};
+                ? new String[]{"/api/auth/login", "/api/shared/profile/*/verify", "/api/calendar/google/webhook", "/api/dev/**"}
+                : new String[]{"/api/auth/login", "/api/shared/profile/*/verify", "/api/calendar/google/webhook"};
+
+        boolean rateLimitEnabled = Boolean.parseBoolean(environment.getProperty("brick.rate-limit.enabled", "false"));
+        int rateLimitMax = Integer.parseInt(environment.getProperty("brick.rate-limit.max-requests", "5"));
+        long rateLimitWindowSeconds = Long.parseLong(environment.getProperty("brick.rate-limit.window-seconds", "3600"));
+        int emailCheckMax = Integer.parseInt(environment.getProperty("brick.rate-limit.email-check-max-requests", "30"));
+        long emailCheckWindow = Long.parseLong(environment.getProperty("brick.rate-limit.email-check-window-seconds", "3600"));
+        SetupRateLimitFilter setupRateLimitFilter = new SetupRateLimitFilter(
+                new ObjectMapper(), rateLimitEnabled, rateLimitMax, rateLimitWindowSeconds, emailCheckMax, emailCheckWindow);
 
         http
             .cors(Customizer.withDefaults())
@@ -168,6 +177,8 @@ public class SecurityConfig {
                     "/api/calendar/google/callback",
                     "/api/calendar/google/webhook"
                 ).permitAll()
+                // Authenticated setup endpoint for logged-in users creating an additional organization
+                .requestMatchers("/api/setup/organizations").authenticated()
                 // Public Auth, Provisioning & Health Endpoints
                 .requestMatchers(
                     "/api/auth/login",
@@ -187,6 +198,7 @@ public class SecurityConfig {
                 .authenticationEntryPoint(apiAuthenticationEntryPoint())
                 .accessDeniedHandler(apiAccessDeniedHandler())
             )
+            .addFilterBefore(setupRateLimitFilter, UsernamePasswordAuthenticationFilter.class)
             .addFilterAfter(profileSessionFilter, UsernamePasswordAuthenticationFilter.class)
             .addFilterAfter(csrfCookieFilter(), CsrfFilter.class)
             .logout(logout -> logout

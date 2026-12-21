@@ -20,8 +20,8 @@
   <link rel="stylesheet" href="/fragments/theme/reset.css">
   <link rel="stylesheet" href="/fragments/sidebar/sidebar.css?v=17">
   <link rel="stylesheet" href="/fragments/navbar/navbar.css?v=17">
-  <link rel="stylesheet" href="/shared/css/org-management.css?v=8">
-  <link rel="stylesheet" href="/pages/workspace/employees/employee-details.css?v=1">
+  <link rel="stylesheet" href="/shared/css/org-management.css?v=10">
+  <link rel="stylesheet" href="/pages/workspace/employees/employee-details.css?v=2">
 </head>
 <body class="dashboard-body org-page-body">
   <div class="org-master-wrapper">
@@ -37,7 +37,7 @@
         <a href="/workspace/teams" class="org-subnav-link">Teams</a>
         <a href="/pages/workspace/roles-permissions/roles-permissions.html" class="org-subnav-link">Roles &amp; Permissions</a>
         <a href="/pages/workspace/employees/employees.html#structure" class="org-subnav-link">Team Structure</a>
-        <a href="/pages/workspace/employees/tabs/employee-invitations/invitations.html" class="org-subnav-link">Employee Onboarding</a>
+        <a href="/pages/workspace/employees/tabs/employee-invitations/onboarding.html" class="org-subnav-link">Employee Onboarding</a>
       </nav>
 
       <main class="org-content">
@@ -55,6 +55,7 @@
                 <span class="org-code-pill" id="ed-emp-code">EMP-0000</span>
                 <span class="ed-status-pill" id="ed-status-pill">ACTIVE</span>
                 <span class="ed-role-pill" id="ed-op-role-pill">Employee</span>
+                <span class="ed-role-pill" id="ed-access-level-pill">LEVEL 01</span>
                 <span class="ed-role-pill" id="ed-org-role-pill">MEMBER</span>
                 <span class="ed-role-pill ed-viewer-pill" id="ed-viewer-pill">Viewing as: Member</span>
               </div>
@@ -64,6 +65,7 @@
           </div>
           <div class="ed-hero-actions">
             <a href="/pages/workspace/employees/employees.html" class="org-btn-secondary">Back to Employees</a>
+            <button type="button" id="btn-open-role-modal" class="org-btn-secondary org-hidden">Change Access Level</button>
             <button type="button" id="btn-open-transfer-modal" class="org-btn-primary org-hidden">Change Department</button>
             <button type="button" id="btn-toggle-suspend" class="org-btn-secondary org-hidden">Suspend</button>
             <button type="button" id="btn-deactivate-emp" class="org-btn-danger org-hidden">Deactivate</button>
@@ -418,13 +420,49 @@
     </div>
   </div>
 
+  <!-- Change Access Level Modal -->
+  <div class="org-modal-backdrop" id="role-modal" role="dialog" aria-modal="true" aria-labelledby="role-modal-title">
+    <div class="org-modal-card" style="max-width:480px;width:95%;">
+      <div class="org-modal-header">
+        <div>
+          <div class="org-modal-eyebrow">EMPLOYEE / ACCESS LEVEL</div>
+          <h2 class="org-modal-title" id="role-modal-title">Change Access Level</h2>
+        </div>
+        <button type="button" class="org-modal-close" id="btn-close-role-modal" aria-label="Close modal">&times;</button>
+      </div>
+      <form id="role-form" class="org-modal-form" novalidate>
+        <div class="org-modal-body">
+          <div class="ed-role-modal-summary">
+            Current role: <strong id="er-current-role">Employee</strong>
+          </div>
+          <div class="org-field">
+            <label class="org-label" for="er-role-select">New Role / Access Level</label>
+            <select id="er-role-select" class="org-select" required>
+              <option value="">Loading roles...</option>
+            </select>
+          </div>
+          <div class="org-field" style="margin-top:0.85rem;">
+            <label class="org-label" for="er-reason">Reason (Optional)</label>
+            <input type="text" id="er-reason" class="org-input" maxlength="255" placeholder="e.g. Promoted to Team Lead">
+          </div>
+        </div>
+        <div class="org-modal-footer">
+          <div class="org-modal-footer-actions">
+            <button type="button" class="org-btn-secondary" id="btn-cancel-role-modal">Cancel</button>
+            <button type="submit" class="org-btn-primary" id="btn-confirm-role">Save Access Level</button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+
   <script src="/fragments/company-data/company-data.js?v=2"></script>
-  <script src="/shared/js/api.js?v=2"></script>
-  <script src="/shared/js/auth.js?v=3"></script>
+  <script src="/shared/js/api.js?v=10"></script>
+  <script src="/shared/js/auth.js?v=10"></script>
   <script src="/fragments/sidebar/sidebar.js?v=17"></script>
   <script src="/fragments/navbar/navbar.js?v=17"></script>
   <script src="/shared/js/org-management.js?v=7"></script>
   <script src="/pages/workspace/components/workspace-scope-filter.js?v=7"></script>
-  <script src="/pages/workspace/employees/employee-details.js?v=3"></script>
+  <script src="/pages/workspace/employees/employee-details.js?v=5"></script>
 </body>
 </html>

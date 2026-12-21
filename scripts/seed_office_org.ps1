@@ -14,25 +14,29 @@
 #>
 [CmdletBinding()]
 param(
-    [string]$BaseUrl = "http://localhost:8080",
+    [string]$BaseUrl = $env:BRICK_BASE_URL,
     [string]$OfficeName = "Brick HQ",
     [string]$OwnerName = "Olivia Owner",
-    [string]$OwnerEmail = "owner@brickhq.app",
+    [string]$OwnerEmail = $env:BRICK_ADMIN_EMAIL,
+    [string]$OwnerPassword = $env:BRICK_ADMIN_PASSWORD,
+    [string]$DefaultEmployeePassword = $env:BRICK_EMPLOYEE_PASSWORD,
     [ValidateSet(1, 2)]
     [int]$TeamsPerDepartment = 1
 )
 
 $ErrorActionPreference = "Stop"
+if ([string]::IsNullOrWhiteSpace($BaseUrl)) { $BaseUrl = "http://localhost:8080" }
+if ([string]::IsNullOrWhiteSpace($OwnerEmail) -or [string]::IsNullOrWhiteSpace($OwnerPassword)) {
+    throw "Admin credentials required. Pass -OwnerEmail and -OwnerPassword or set BRICK_ADMIN_EMAIL and BRICK_ADMIN_PASSWORD."
+}
+if ([string]::IsNullOrWhiteSpace($DefaultEmployeePassword)) {
+    $DefaultEmployeePassword = $OwnerPassword
+}
 
 function Get-UserPassword {
     param([string]$FirstName)
-    $clean = ($FirstName -replace '[^A-Za-z0-9]', '')
-    if ([string]::IsNullOrWhiteSpace($clean)) { return "BrickUser@26!" }
-    $cap = $clean.Substring(0, 1).ToUpperInvariant() + $clean.Substring(1).ToLowerInvariant()
-    return "${cap}@Brick26!"
+    return $DefaultEmployeePassword
 }
-
-$OwnerPassword = Get-UserPassword -FirstName (($OwnerName -split '\s+')[0])
 
 function Invoke-BrickJson {
     param(

@@ -142,19 +142,27 @@ public class WorkspaceScopeService {
                 || SCOPE_DEPARTMENT.equals(auth.accessLevel())
                 || auth.authorizedTeams().size() > 1;
 
+        OrgRole assignedRole = resolveAssignedOrgRole(ctx);
+        int assignedLevel = assignedRole != null && assignedRole.getAccessLevel() != null
+                ? assignedRole.getAccessLevel() : 1;
+
         boolean canViewEmployees = !SCOPE_SELF.equals(auth.accessLevel())
                 || accessService.hasModulePermission(ctx, OrganizationAccessService.MODULE_EMPLOYEES, OrganizationAccessService.ACTION_VIEW);
-        boolean canViewDepartments = auth.orgWideAllowed() || SCOPE_DEPARTMENT.equals(auth.accessLevel());
+        boolean canViewDepartments = auth.orgWideAllowed()
+                || SCOPE_DEPARTMENT.equals(auth.accessLevel())
+                || assignedLevel >= 3;
         boolean canViewTeams = !SCOPE_SELF.equals(auth.accessLevel())
                 || accessService.hasModulePermission(ctx, OrganizationAccessService.MODULE_TEAMS, OrganizationAccessService.ACTION_VIEW);
         boolean canManageRoles = ctx.role() == MembershipRole.OWNER
-                || (ctx.role() == MembershipRole.ADMIN && accessService.hasModulePermission(
-                        ctx, OrganizationAccessService.MODULE_PERMISSIONS, OrganizationAccessService.ACTION_EDIT));
-        boolean canViewStructure = !SCOPE_SELF.equals(auth.accessLevel());
+                || accessService.hasModulePermission(ctx, OrganizationAccessService.MODULE_PERMISSIONS, OrganizationAccessService.ACTION_EDIT);
+        boolean canViewStructure = !SCOPE_SELF.equals(auth.accessLevel())
+                || assignedLevel >= 2
+                || ctx.role() == MembershipRole.MANAGER
+                || ctx.role() == MembershipRole.ADMIN
+                || ctx.role() == MembershipRole.OWNER;
         boolean canManageInvitations = ctx.role() == MembershipRole.OWNER
                 || ctx.role() == MembershipRole.ADMIN
-                || (SCOPE_DEPARTMENT.equals(auth.accessLevel()) && accessService.hasModulePermission(
-                        ctx, OrganizationAccessService.MODULE_EMPLOYEES, OrganizationAccessService.ACTION_CREATE));
+                || accessService.hasModulePermission(ctx, OrganizationAccessService.MODULE_EMPLOYEES, OrganizationAccessService.ACTION_CREATE);
 
         return WorkspaceScopeResponseDto.builder()
                 .organizationId(ctx.organization().getId())
@@ -275,6 +283,14 @@ public class WorkspaceScopeService {
                 .filter(t -> STATUS_ACTIVE.equalsIgnoreCase(t.getStatus()))
                 .toList();
 
+        OrgRole assignedRole = resolveAssignedOrgRole(ctx);
+        String assignedCode = assignedRole != null && assignedRole.getCode() != null
+                ? assignedRole.getCode().toUpperCase(Locale.ROOT) : "";
+        String assignedScope = assignedRole != null && assignedRole.getAccessScope() != null
+                ? assignedRole.getAccessScope().toUpperCase(Locale.ROOT) : "";
+        String assignedName = assignedRole != null && assignedRole.getName() != null && !assignedRole.getName().isBlank()
+                ? assignedRole.getName() : null;
+
         // 1. Organization Owner -> full org-wide scope
         if (ctx.role() == MembershipRole.OWNER) {
             Set<UUID> deptIds = collectIds(allActiveDepts.stream().map(Department::getId).toList());
@@ -291,20 +307,21 @@ public class WorkspaceScopeService {
             );
         }
 
-        // 2. Organization Admin -> check V38 role scope assignments + department view permission
-        if (ctx.role() == MembershipRole.ADMIN) {
+        // 2. Organization Admin or custom role with ORGANIZATION access scope -> check V38 role scope assignments
+        if (ctx.role() == MembershipRole.ADMIN || SCOPE_ORGANIZATION.equals(assignedScope)) {
             boolean canViewDepts = accessService.hasModulePermission(
                     ctx, OrganizationAccessService.MODULE_DEPARTMENTS, OrganizationAccessService.ACTION_VIEW);
             Set<UUID> v38DeptIds = new LinkedHashSet<>();
             Set<UUID> v38TeamIds = new LinkedHashSet<>();
             boolean hasUnrestrictedOrgRole = resolveV38AdminScope(ctx, v38DeptIds, v38TeamIds);
+            String adminLabel = assignedName != null ? assignedName : "Organization Admin";
 
             if (canViewDepts && hasUnrestrictedOrgRole && v38DeptIds.isEmpty() && v38TeamIds.isEmpty()) {
                 Set<UUID> deptIds = collectIds(allActiveDepts.stream().map(Department::getId).toList());
                 Set<UUID> teamIds = collectIds(allActiveTeams.stream().map(Team::getId).toList());
                 return new ScopeAuthority(
                         SCOPE_ORGANIZATION,
-                        "Organization Admin",
+                        adminLabel,
                         true,
                         deptIds,
                         teamIds,
@@ -338,7 +355,7 @@ public class WorkspaceScopeService {
                                         .build()
                                 : ScopeSelectionDto.builder().scopeType(SCOPE_SELF).label("My Workspace").build());
                 String lvl = !scopedDepts.isEmpty() ? SCOPE_DEPARTMENT : (!scopedTeams.isEmpty() ? SCOPE_TEAM : SCOPE_SELF);
-                return new ScopeAuthority(lvl, "Organization Admin", false, deptIdSet, teamIdSet, scopedDepts, scopedTeams, def);
+                return new ScopeAuthority(lvl, adminLabel, false, deptIdSet, teamIdSet, scopedDepts, scopedTeams, def);
             }
         }
 
@@ -368,6 +385,18 @@ public class WorkspaceScopeService {
                             .build()
             );
         }
+        if ("DEPARTMENT_HEAD".equals(assignedCode) || SCOPE_DEPARTMENT.equals(assignedScope)) {
+            return new ScopeAuthority(
+                    SCOPE_SELF,
+                    assignedName != null ? assignedName : "Department Head",
+                    false,
+                    Set.of(),
+                    Set.of(),
+                    List.of(),
+                    List.of(),
+                    ScopeSelectionDto.builder().scopeType(SCOPE_SELF).label("My Workspace").build()
+            );
+        }
 
         // 4. Team Lead (led teams only)
         List<Team> ledTeams = allActiveTeams.stream()
@@ -393,11 +422,23 @@ public class WorkspaceScopeService {
                             .build()
             );
         }
+        if ("TEAM_LEAD".equals(assignedCode) || "ASSIGNED_TEAM".equals(assignedScope)) {
+            return new ScopeAuthority(
+                    SCOPE_SELF,
+                    assignedName != null ? assignedName : "Team Lead",
+                    false,
+                    Set.of(),
+                    Set.of(),
+                    List.of(),
+                    List.of(),
+                    ScopeSelectionDto.builder().scopeType(SCOPE_SELF).label("My Workspace").build()
+            );
+        }
 
         // 5. Employee / Member (SELF scope)
         return new ScopeAuthority(
                 SCOPE_SELF,
-                "Employee",
+                assignedName != null ? assignedName : "Employee",
                 false,
                 Set.of(),
                 Set.of(),
@@ -405,6 +446,19 @@ public class WorkspaceScopeService {
                 List.of(),
                 ScopeSelectionDto.builder().scopeType(SCOPE_SELF).label("My Workspace").build()
         );
+    }
+
+    private OrgRole resolveAssignedOrgRole(AccessContext ctx) {
+        List<UserRoleAssignment> assignments = userRoleAssignmentRepository
+                .findActiveByOrganizationIdAndUserId(ctx.organization().getId(), ctx.user().getId());
+        if (assignments.isEmpty()) {
+            return null;
+        }
+        OrgRole role = assignments.get(0).getRole();
+        if (role != null && STATUS_ACTIVE.equalsIgnoreCase(role.getStatus())) {
+            return role;
+        }
+        return null;
     }
 
     private boolean resolveV38AdminScope(AccessContext ctx, Set<UUID> deptIds, Set<UUID> teamIds) {

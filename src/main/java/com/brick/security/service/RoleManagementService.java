@@ -442,6 +442,7 @@ public class RoleManagementService {
     @Transactional
     public RoleSummaryDto createCustomRole(CreateOrUpdateRoleRequestDto req) {
         OrganizationAccessService.AccessContext ctx = accessService.requireAuthenticatedContext();
+        accessService.requireOrganizationAccountType(ctx.organization(), "Creating custom roles");
         requireCanManageRoles(ctx, "CREATE_ROLE");
         Organization org = ctx.organization();
         ensureStandardRolesSeeded(org, ctx.user());
@@ -560,6 +561,7 @@ public class RoleManagementService {
     @Transactional
     public RoleSummaryDto updateCustomRole(UUID roleId, CreateOrUpdateRoleRequestDto req) {
         OrganizationAccessService.AccessContext ctx = accessService.requireAuthenticatedContext();
+        accessService.requireOrganizationAccountType(ctx.organization(), "Updating custom roles");
         requireCanManageRoles(ctx, "UPDATE_ROLE");
         Organization org = ctx.organization();
 
@@ -648,6 +650,7 @@ public class RoleManagementService {
     @Transactional
     public RoleSummaryDto duplicateRole(UUID sourceRoleId, DuplicateRoleRequestDto req) {
         OrganizationAccessService.AccessContext ctx = accessService.requireAuthenticatedContext();
+        accessService.requireOrganizationAccountType(ctx.organization(), "Duplicating roles");
         requireCanManageRoles(ctx, "DUPLICATE_ROLE");
         Organization org = ctx.organization();
 
@@ -734,6 +737,7 @@ public class RoleManagementService {
     @Transactional
     public RoleSummaryDto archiveRole(UUID roleId, ArchiveRoleRequestDto req) {
         OrganizationAccessService.AccessContext ctx = accessService.requireAuthenticatedContext();
+        accessService.requireOrganizationAccountType(ctx.organization(), "Archiving roles");
         requireCanManageRoles(ctx, "ARCHIVE_ROLE");
         Organization org = ctx.organization();
 
@@ -779,6 +783,7 @@ public class RoleManagementService {
     @Transactional
     public RoleSummaryDto restoreRole(UUID roleId) {
         OrganizationAccessService.AccessContext ctx = accessService.requireAuthenticatedContext();
+        accessService.requireOrganizationAccountType(ctx.organization(), "Restoring roles");
         requireCanManageRoles(ctx, "RESTORE_ROLE");
         Organization org = ctx.organization();
 
@@ -815,6 +820,7 @@ public class RoleManagementService {
     @Transactional
     public EffectivePermissionsDto assignUserRole(UUID targetUserId, AssignUserRoleRequestDto req) {
         OrganizationAccessService.AccessContext ctx = accessService.requireAuthenticatedContext();
+        accessService.requireOrganizationAccountType(ctx.organization(), "Assigning user roles");
         requireCanManageRoles(ctx, "ASSIGN_USER_ROLE");
         Organization org = ctx.organization();
         ensureStandardRolesSeeded(org, ctx.user());
@@ -1399,6 +1405,7 @@ public class RoleManagementService {
     @Transactional
     public CustomOperationalTierDto updateCustomOperationalTier(UUID tierId, UpdateCustomOperationalTierRequestDto req) {
         OrganizationAccessService.AccessContext ctx = accessService.requireAuthenticatedContext();
+        accessService.requireOrganizationAccountType(ctx.organization(), "Updating custom operational tiers");
         requireCanManageRoles(ctx, "UPDATE_CUSTOM_TIER");
         Organization org = ctx.organization();
 

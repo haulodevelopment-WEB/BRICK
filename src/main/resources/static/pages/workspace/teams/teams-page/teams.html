@@ -22,7 +22,7 @@
   <link rel="stylesheet" href="/fragments/theme/reset.css">
   <link rel="stylesheet" href="/fragments/sidebar/sidebar.css?v=17">
   <link rel="stylesheet" href="/fragments/navbar/navbar.css?v=17">
-  <link rel="stylesheet" href="/shared/css/org-management.css?v=9">
+  <link rel="stylesheet" href="/shared/css/org-management.css?v=10">
   <link rel="stylesheet" href="/pages/workspace/teams/teams-page/teams.css?v=3">
 </head>
 
@@ -31,6 +31,20 @@
     <div id="sidebar-mount" class="sidebar-mount-area"></div>
     <div class="org-main-area">
       <div id="navbar-mount"></div>
+
+      <header class="org-header-row org-header-row--top">
+        <div>
+          <div class="org-breadcrumb">YOUR WORKSPACE / ORGANIZATION / TEAMS <span id="tm-role-pill"
+              class="tm-role-context-pill org-hidden"></span></div>
+          <h1 class="org-title">Your teams<span class="org-title-dot">.</span></h1>
+          <p class="org-subtitle">People, collaboration and delivery in one place.</p>
+        </div>
+        <div class="org-header-actions">
+          <a href="/workspace/departments" id="btn-manage-depts" class="org-btn-secondary org-hidden">Manage
+            Departments</a>
+          <button type="button" id="btn-create-team" class="org-btn-primary org-hidden">+ Create Team</button>
+        </div>
+      </header>
 
       <nav class="org-subnav" aria-label="Organization Structure">
         <a href="/pages/workspace/workspace.html" class="org-subnav-link">Workspace Overview</a>
@@ -41,24 +55,11 @@
         <a href="/pages/workspace/roles-permissions/roles-permissions.html" class="org-subnav-link">Roles &amp;
           Permissions</a>
         <a href="/pages/workspace/employees/employees.html#structure" class="org-subnav-link">Team Structure</a>
-        <a href="/pages/workspace/employees/tabs/employee-invitations/invitations.html" class="org-subnav-link">Employee
+        <a href="/pages/workspace/employees/tabs/employee-invitations/onboarding.html" class="org-subnav-link">Employee
           Onboarding</a>
       </nav>
 
       <main class="org-content">
-        <header class="org-header-row">
-          <div>
-            <div class="org-breadcrumb">YOUR WORKSPACE / ORGANIZATION / TEAMS <span id="tm-role-pill"
-                class="tm-role-context-pill org-hidden"></span></div>
-            <h1 class="org-title">Your teams<span class="org-title-dot">.</span></h1>
-            <p class="org-subtitle">People, collaboration and delivery in one place.</p>
-          </div>
-          <div class="org-header-actions">
-            <a href="/workspace/departments" id="btn-manage-depts" class="org-btn-secondary org-hidden">Manage
-              Departments</a>
-            <button type="button" id="btn-create-team" class="org-btn-primary org-hidden">+ Create Team</button>
-          </div>
-        </header>
 
         <!-- Dynamic Role-Scoped Tabs -->
         <div class="tm-tabs-wrap" id="tm-tabs-wrap">
@@ -378,8 +379,8 @@
   </div>
 
   <script src="/fragments/company-data/company-data.js?v=2"></script>
-  <script src="/shared/js/api.js?v=8"></script>
-  <script src="/shared/js/auth.js?v=6"></script>
+  <script src="/shared/js/api.js?v=10"></script>
+  <script src="/shared/js/auth.js?v=10"></script>
   <script src="/fragments/sidebar/sidebar.js?v=17"></script>
   <script src="/fragments/navbar/navbar.js?v=17"></script>
   <script src="/shared/js/org-management.js?v=8"></script>

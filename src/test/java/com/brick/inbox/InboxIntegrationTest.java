@@ -134,7 +134,6 @@ public class InboxIntegrationTest {
                 jdbcTemplate.execute("UPDATE employees SET department_id = NULL");
                 jdbcTemplate.execute("DELETE FROM employee_transfers");
                 jdbcTemplate.execute("DELETE FROM team_transfers");
-                jdbcTemplate.execute("DELETE FROM invitations");
                 jdbcTemplate.execute("DELETE FROM teams");
                 jdbcTemplate.execute("DELETE FROM employees");
                 jdbcTemplate.execute("DELETE FROM departments");
@@ -231,7 +230,7 @@ public class InboxIntegrationTest {
                 String payload = """
                                 {
                                     "title": "Design review required",
-                                    "subtitle": "Sprint 45 Â· Action requested",
+                                    "subtitle": "Sprint 45 Ã‚Â· Action requested",
                                     "description": "Please review mobile transitions before deployment.",
                                     "category": "NEEDS_ACTION",
                                     "section": "ATTENTION_QUEUE",

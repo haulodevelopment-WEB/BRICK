@@ -135,7 +135,7 @@ public class WorkspaceDemoSeederIntegrationTest {
                 "activity_events", "audit_logs", "daily_updates", "attendance_records",
                 "tasks", "project_milestones", "project_specifications", "project_decisions",
                 "project_documents", "project_members", "project_team_assignments", "user_pinned_projects", "projects",
-                "employee_collaborations", "employee_responsibilities", "invitations",
+                "employee_collaborations", "employee_responsibilities",
                 "team_activity", "team_permissions", "team_lead_assignments", "team_members",
                 "department_activity", "department_head_assignments", "department_members",
                 "teams", "employees", "departments", "organization_memberships"

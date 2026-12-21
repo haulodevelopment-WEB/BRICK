@@ -134,6 +134,14 @@ const Sidebar = (() => {
     document.documentElement.dataset.accountType = accountType;
     const isPersonal = accountType === 'PERSONAL';
 
+    if (isPersonal) {
+      const path = (window.location.pathname || '').toLowerCase();
+      if (path.includes('/pages/workspace/') || path.startsWith('/workspace/')) {
+        window.location.replace('/pages/dashboard/dashboard.html');
+        return;
+      }
+    }
+
     const eyebrowEl = document.querySelector('.sidebar-workspace-select .workspace-eyebrow');
     if (eyebrowEl) {
       eyebrowEl.textContent = isPersonal ? 'PERSONAL WORKSPACE' : 'WORKSPACE';
@@ -215,11 +223,81 @@ const Sidebar = (() => {
         .catch(() => {});
     }
 
-    // Workspace dropdown trigger
+    // Workspace dropdown trigger & switcher
     const wsTrigger = document.getElementById('workspace-dropdown-trigger');
-    if (wsTrigger) {
-      wsTrigger.addEventListener('click', () => {
-        console.log('Workspace switcher clicked');
+    const wsMenu = document.getElementById('workspace-switcher-menu');
+    if (wsTrigger && wsMenu) {
+      function getCookieVal(name) {
+        const parts = (`; ${document.cookie}`).split(`; ${name}=`);
+        if (parts.length === 2) return decodeURIComponent(parts.pop().split(';').shift());
+        return '';
+      }
+
+      async function loadOrgSwitcherMenu() {
+        wsMenu.innerHTML = '<div style="padding:0.45rem 0.6rem;font-size:0.74rem;color:var(--dash-text-muted);">Loading...</div>';
+        try {
+          const res = await fetch('/api/auth/organizations', { credentials: 'same-origin' });
+          const payload = res.ok ? await res.json() : null;
+          const orgs = (payload && (payload.data || payload)) || [];
+          const rows = Array.isArray(orgs) ? orgs.map(org => {
+            const isPersonal = String(org.accountType || '').toUpperCase() === 'PERSONAL';
+            const badge = isPersonal ? '<span class="ws-switcher-badge">Personal</span>' : '';
+            return `<button type="button" class="ws-switcher-item ${org.active ? 'active' : ''}" data-org-id="${escapeHtml(org.organizationId)}">
+              <span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${escapeHtml(org.name)}</span>
+              ${badge}
+            </button>`;
+          }).join('') : '';
+
+          wsMenu.innerHTML = `
+            ${rows}
+            <div class="ws-switcher-divider"></div>
+            <a href="/pages/login-register/register/register.html?createOrg=1" class="ws-switcher-item ws-switcher-create">+ Create organization</a>
+          `;
+
+          wsMenu.querySelectorAll('button[data-org-id]').forEach(btn => {
+            btn.addEventListener('click', async () => {
+              const orgId = btn.dataset.orgId;
+              if (!orgId || btn.classList.contains('active')) {
+                wsMenu.hidden = true;
+                wsTrigger.setAttribute('aria-expanded', 'false');
+                return;
+              }
+              btn.disabled = true;
+              const xsrf = getCookieVal('XSRF-TOKEN');
+              const headers = { 'Content-Type': 'application/json' };
+              if (xsrf) headers['X-XSRF-TOKEN'] = xsrf;
+              const swRes = await fetch('/api/auth/switch-organization', {
+                method: 'POST',
+                credentials: 'same-origin',
+                headers,
+                body: JSON.stringify({ organizationId: orgId })
+              });
+              if (swRes.ok) {
+                window.location.reload();
+              } else {
+                btn.disabled = false;
+              }
+            });
+          });
+        } catch (_) {
+          wsMenu.innerHTML = '<a href="/pages/login-register/register/register.html?createOrg=1" class="ws-switcher-item ws-switcher-create">+ Create organization</a>';
+        }
+      }
+
+      wsTrigger.addEventListener('click', (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        const opening = wsMenu.hidden;
+        wsMenu.hidden = !opening;
+        wsTrigger.setAttribute('aria-expanded', opening ? 'true' : 'false');
+        if (opening) loadOrgSwitcherMenu();
+      });
+
+      document.addEventListener('click', (e) => {
+        if (!wsMenu.hidden && !wsMenu.contains(e.target) && !wsTrigger.contains(e.target)) {
+          wsMenu.hidden = true;
+          wsTrigger.setAttribute('aria-expanded', 'false');
+        }
       });
     }
 

@@ -306,6 +306,14 @@ public class EmployeePlacementAndHierarchyIntegrationTest {
                 .andExpect(jsonPath("$.accessLevel", is(2)))
                 .andExpect(jsonPath("$.accessLevelLabel", is("LEVEL 02")))
                 .andExpect(jsonPath("$.jobTitle", is("Senior UI/UX Designer")));
+
+        mockMvc.perform(get("/api/employees/" + emmaEmp.getId() + "/profile").session(ownerSession))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.accessLevel", is(2)))
+                .andExpect(jsonPath("$.accessLevelLabel", is("LEVEL 02")))
+                .andExpect(jsonPath("$.accessRoleCode", is("TEAM_LEAD")))
+                .andExpect(jsonPath("$.accessRoleName", is("Team Lead")))
+                .andExpect(jsonPath("$.operationalRoleLabel", is("Team Lead")));
     }
 
     private void cleanDatabase() {

@@ -167,7 +167,6 @@ public class ProjectIntegrationTest {
                 jdbcTemplate.execute("UPDATE employees SET department_id = NULL");
                 jdbcTemplate.execute("DELETE FROM employee_transfers");
                 jdbcTemplate.execute("DELETE FROM team_transfers");
-                jdbcTemplate.execute("DELETE FROM invitations");
                 jdbcTemplate.execute("DELETE FROM teams");
                 jdbcTemplate.execute("DELETE FROM employees");
                 jdbcTemplate.execute("DELETE FROM departments");
@@ -401,8 +400,8 @@ public class ProjectIntegrationTest {
         }
 
         @Test
-        @DisplayName("POST /api/projects enforces mandatory assigned team under team-restricted policy")
-        void testCreateUnassignedProjectRejectedWithoutTeam() throws Exception {
+        @DisplayName("POST /api/projects allows creating a project without assigning a team")
+        void testCreateProjectAllowedWithoutTeam() throws Exception {
                 String payload = """
                                 {
                                     "name": "Unassigned Infrastructure Project",
@@ -417,7 +416,8 @@ public class ProjectIntegrationTest {
                                 .with(csrf())
                                 .contentType(MediaType.APPLICATION_JSON)
                                 .content(payload))
-                                .andExpect(status().isBadRequest());
+                                .andExpect(status().isCreated())
+                                .andExpect(jsonPath("$.name", is("Unassigned Infrastructure Project")));
         }
 
         @Test

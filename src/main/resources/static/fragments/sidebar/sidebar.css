@@ -191,6 +191,79 @@ html.sidebar-collapsed .tl-main-area {
   color: #C4B5FD;
 }
 
+.sidebar-workspace-select {
+  position: relative;
+}
+
+.workspace-switcher-menu {
+  position: absolute;
+  left: 0.75rem;
+  right: 0.75rem;
+  top: calc(100% + 4px);
+  background: var(--dash-bg-white, #FFFFFF);
+  border: 1px solid var(--dash-border, #EAE5DB);
+  border-radius: 12px;
+  box-shadow: 0 12px 28px rgba(17, 17, 15, 0.14);
+  padding: 0.35rem;
+  z-index: 1200;
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+}
+
+.workspace-switcher-menu[hidden] {
+  display: none;
+}
+
+.ws-switcher-item {
+  width: 100%;
+  border: none;
+  background: transparent;
+  padding: 0.48rem 0.6rem;
+  border-radius: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.4rem;
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--dash-text-primary, #171717);
+  cursor: pointer;
+  text-align: left;
+  text-decoration: none;
+}
+
+.ws-switcher-item:hover {
+  background: var(--dash-bg-search, #F3EFE7);
+}
+
+.ws-switcher-item.active {
+  background: var(--dash-bg-card, #FAF7F1);
+  font-weight: 700;
+}
+
+.ws-switcher-badge {
+  font-size: 0.62rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  padding: 0.12rem 0.42rem;
+  border-radius: 9999px;
+  background: rgba(124, 58, 237, 0.12);
+  color: #6D28D9;
+  flex-shrink: 0;
+}
+
+.ws-switcher-divider {
+  height: 1px;
+  background: var(--dash-border, #EAE5DB);
+  margin: 0.2rem 0;
+}
+
+.ws-switcher-create {
+  color: var(--dash-text-primary, #171717);
+  font-weight: 700;
+}
+
 .workspace-dropdown-trigger {
   width: 100%;
   display: flex;

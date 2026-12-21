@@ -95,12 +95,27 @@
     toggleItem('ws-qc-transfer', perms.canTransferEmployee);
     toggleItem('ws-qc-project', perms.canCreateProject);
 
-    // First-time empty organization guide
+    // First-time empty organization guide (for ORGANIZATION owners only)
     const onboard = document.getElementById('ws-empty-onboarding');
     if (onboard) {
-      const showOnboarding = (summary.totalEmployees === 0 && summary.totalDepartments === 0)
+      const dismissKey = `brick-get-started-dismissed-${org.id || 'default'}`;
+      const isDismissed = localStorage.getItem(dismissKey) === 'true';
+      const isOrgOwner = String(org.accountType || 'ORGANIZATION').toUpperCase() !== 'PERSONAL'
         && (perms.canCreateDepartment || perms.canInviteEmployee);
+      const isEmptyOrg = (summary.totalEmployees || 0) <= 1
+        && (summary.totalDepartments || 0) === 0
+        && (summary.totalTeams || 0) === 0;
+      const showOnboarding = !isDismissed && isOrgOwner && isEmptyOrg;
       onboard.classList.toggle('org-hidden', !showOnboarding);
+
+      const dismissBtn = document.getElementById('ws-dismiss-get-started');
+      if (dismissBtn && !dismissBtn.dataset.bound) {
+        dismissBtn.dataset.bound = 'true';
+        dismissBtn.addEventListener('click', () => {
+          localStorage.setItem(dismissKey, 'true');
+          onboard.classList.add('org-hidden');
+        });
+      }
     }
 
     // Recent activity & scope-dependent sections visibility

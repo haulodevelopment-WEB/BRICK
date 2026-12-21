@@ -30,16 +30,16 @@ public class OrganizationAddress {
     @JoinColumn(name = "organization_id", nullable = false)
     private Organization organization;
 
-    @Column(name = "country", nullable = false, length = 100)
+    @Column(name = "country", length = 100)
     private String country;
 
-    @Column(name = "registered_address", nullable = false, length = 255)
+    @Column(name = "registered_address", length = 255)
     private String registeredAddress;
 
     @Column(name = "address_line2", length = 255)
     private String addressLine2;
 
-    @Column(name = "city", nullable = false, length = 100)
+    @Column(name = "city", length = 100)
     private String city;
 
     @Column(name = "state", length = 100)

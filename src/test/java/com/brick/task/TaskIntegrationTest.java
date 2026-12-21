@@ -152,14 +152,12 @@ public class TaskIntegrationTest {
                 jdbcTemplate.execute("UPDATE employees SET department_id = NULL");
                 jdbcTemplate.execute("DELETE FROM employee_transfers");
                 jdbcTemplate.execute("DELETE FROM team_transfers");
-                jdbcTemplate.execute("DELETE FROM invitations");
                 jdbcTemplate.execute("DELETE FROM teams");
                 jdbcTemplate.execute("DELETE FROM employees");
                 jdbcTemplate.execute("DELETE FROM departments");
                 jdbcTemplate.execute("DELETE FROM legal_acceptances");
                 jdbcTemplate.execute("DELETE FROM user_profiles");
                 jdbcTemplate.execute("DELETE FROM organization_addresses");
-                jdbcTemplate.execute("DELETE FROM email_verifications");
                 jdbcTemplate.execute("DELETE FROM organization_memberships");
                 jdbcTemplate.execute("DELETE FROM daily_updates");
                 jdbcTemplate.execute("DELETE FROM notifications");

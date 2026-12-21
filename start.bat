@@ -73,8 +73,14 @@ if not defined JAVA_HOME (
     )
 )
 
+if exist "%~dp0.env.local" (
+    for /f "usebackq eol=# tokens=1,* delims==" %%A in ("%~dp0.env.local") do (
+        if not "%%A"=="" if not defined %%A set "%%A=%%B"
+    )
+)
+
 if not defined DB_PASSWORD (
-    set "DB_PASSWORD=crazy@8"
+    set /p "DB_PASSWORD=Enter PostgreSQL password (DB_PASSWORD): "
 )
 if not defined DB_USERNAME (
     set "DB_USERNAME=postgres"

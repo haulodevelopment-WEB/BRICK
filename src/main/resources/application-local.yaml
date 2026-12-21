@@ -19,14 +19,18 @@ spring:
     restart:
       additional-exclude: static/**,public/**,resources/**,META-INF/resources/**,templates/**
 
+server:
+  servlet:
+    session:
+      cookie:
+        secure: false
+
 brick:
-  setup:
-    require-otp: false
   dev-portal:
     enabled: true
   calendar:
     google:
-      encryption-secret: ${BRICK_TOKEN_ENCRYPTION_KEY:brick-dev-token-encryption-key-change-in-prod}
+      encryption-secret: ${BRICK_TOKEN_ENCRYPTION_KEY:}
 
 logging:
   level:

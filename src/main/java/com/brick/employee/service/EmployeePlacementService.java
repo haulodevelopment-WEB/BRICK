@@ -291,6 +291,7 @@ public class EmployeePlacementService {
     public EmployeeReportingHierarchyDto getReportingHierarchy(UUID employeeId) {
         AccessContext ctx = accessService.requireAuthenticatedContext();
         Organization org = ctx.organization();
+        accessService.requireOrganizationAccountType(org, "Organization hierarchy");
         Employee emp = findEmployeeOrThrow(employeeId, org.getId());
         accessService.requireCanViewEmployee(ctx, emp);
         return buildReportingHierarchy(ctx, emp);
@@ -415,6 +416,7 @@ public class EmployeePlacementService {
     @Transactional
     public DepartmentTransferPreviewDto changeEmployeeDepartment(UUID employeeId, ChangePrimaryDepartmentRequestDto req) {
         AccessContext ctx = accessService.requireAuthenticatedContext();
+        accessService.requireOrganizationAccountType(ctx.organization(), "Changing employee department");
         Employee emp = findEmployeeOrThrow(employeeId, ctx.organization().getId());
         ChangeEmployeeDepartmentRequestDto transferReq = new ChangeEmployeeDepartmentRequestDto();
         transferReq.setTargetDepartmentId(req != null ? req.getDepartmentId() : null);
@@ -429,6 +431,8 @@ public class EmployeePlacementService {
     public OrganizationPlacementResponseDto updateReportingManager(UUID employeeId, ChangeReportingManagerRequestDto req) {
         AccessContext ctx = accessService.requireAuthenticatedContext();
         Organization org = ctx.organization();
+        accessService.requireOrganizationAccountType(org, "Organization hierarchy");
+        accessService.requireOrganizationAccountType(org, "Updating reporting manager");
         Employee emp = findEmployeeOrThrow(employeeId, org.getId());
 
         if (!canActorManagePlacement(ctx, emp)) {
@@ -516,6 +520,7 @@ public class EmployeePlacementService {
     public OrganizationHierarchyResponseDto getAuthorizedOrganizationHierarchy() {
         AccessContext ctx = accessService.requireAuthenticatedContext();
         Organization org = ctx.organization();
+        accessService.requireOrganizationAccountType(org, "Organization hierarchy");
         UUID orgId = org.getId();
 
         List<Employee> allOrgEmployees = employeeRepository.findByOrganizationIdOrderBySortOrderAscCreatedAtAsc(orgId);

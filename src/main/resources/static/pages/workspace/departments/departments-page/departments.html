@@ -22,7 +22,7 @@
   <link rel="stylesheet" href="/fragments/theme/reset.css">
   <link rel="stylesheet" href="/fragments/sidebar/sidebar.css?v=17">
   <link rel="stylesheet" href="/fragments/navbar/navbar.css?v=17">
-  <link rel="stylesheet" href="/shared/css/org-management.css?v=8">
+  <link rel="stylesheet" href="/shared/css/org-management.css?v=10">
   <link rel="stylesheet" href="/pages/workspace/departments/departments-page/departments.css?v=3">
 </head>
 
@@ -31,6 +31,18 @@
     <div id="sidebar-mount" class="sidebar-mount-area"></div>
     <div class="org-main-area">
       <div id="navbar-mount"></div>
+
+      <header class="org-header-row org-header-row--top">
+        <div>
+          <div class="org-breadcrumb">WORKSPACE / DEPARTMENTS</div>
+          <h1 class="org-title">Departments<span class="org-title-dot">.</span></h1>
+          <p class="org-subtitle">Manage departments, teams, and organizational structure.</p>
+        </div>
+        <div class="org-header-actions">
+          <a href="/workspace/teams" class="org-btn-secondary">View All Teams</a>
+          <button type="button" id="btn-create-dept" class="org-btn-primary org-hidden">+ Create Department</button>
+        </div>
+      </header>
 
       <nav class="org-subnav" aria-label="Organization Structure">
         <a href="/pages/workspace/workspace.html" class="org-subnav-link">Workspace Overview</a>
@@ -41,22 +53,11 @@
         <a href="/pages/workspace/roles-permissions/roles-permissions.html" class="org-subnav-link">Roles &amp;
           Permissions</a>
         <a href="/pages/workspace/employees/employees.html#structure" class="org-subnav-link">Team Structure</a>
-        <a href="/pages/workspace/employees/tabs/employee-invitations/invitations.html" class="org-subnav-link">Employee
+        <a href="/pages/workspace/employees/tabs/employee-invitations/onboarding.html" class="org-subnav-link">Employee
           Onboarding</a>
       </nav>
 
       <main class="org-content">
-        <header class="org-header-row">
-          <div>
-            <div class="org-breadcrumb">WORKSPACE / DEPARTMENTS</div>
-            <h1 class="org-title">Departments<span class="org-title-dot">.</span></h1>
-            <p class="org-subtitle">Manage departments, teams, and organizational structure.</p>
-          </div>
-          <div class="org-header-actions">
-            <a href="/workspace/teams" class="org-btn-secondary">View All Teams</a>
-            <button type="button" id="btn-create-dept" class="org-btn-primary org-hidden">+ Create Department</button>
-          </div>
-        </header>
 
         <!-- Summary Cards -->
         <section class="org-kpi-grid" aria-label="Department Summary">
@@ -402,8 +403,8 @@
   </div>
 
   <script src="/fragments/company-data/company-data.js?v=2"></script>
-  <script src="/shared/js/api.js?v=2"></script>
-  <script src="/shared/js/auth.js?v=3"></script>
+  <script src="/shared/js/api.js?v=10"></script>
+  <script src="/shared/js/auth.js?v=10"></script>
   <script src="/fragments/sidebar/sidebar.js?v=17"></script>
   <script src="/fragments/navbar/navbar.js?v=17"></script>
   <script src="/shared/js/org-management.js?v=7"></script>
