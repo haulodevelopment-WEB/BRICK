@@ -291,6 +291,11 @@
                   <input type="text" id="user-full-name" class="brick-control" placeholder="e.g. Siva Surya">
                   <div class="field-error-msg d-none" id="err-full-name">Please enter your full name.</div>
                 </div>
+                <div class="field-cell personal-only-field" id="personal-workspace-name-cell">
+                  <label for="ws-name" class="input-label">Workspace Name <span class="required-asterisk">*</span></label>
+                  <input type="text" id="ws-name" class="brick-control" placeholder="e.g. Siva's Workspace">
+                  <div class="field-error-msg d-none" id="err-ws-name" aria-live="polite">Please enter a workspace name.</div>
+                </div>
                 <div class="field-cell">
                   <label for="user-email" class="input-label" id="lbl-email">Email Address <span class="required-asterisk">*</span></label>
                   <input type="email" id="user-email" class="brick-control" placeholder="e.g. siva@gmail.com">
@@ -351,93 +356,6 @@
             </div>
           </div>
 
-          <!-- WORKSPACE SETUP (Personal Step 3 / Organization Step 4) -->
-          <div class="form-step-section" id="step-workspace-setup" hidden>
-            <div class="bordered-form-card">
-              <div class="card-inner-header">
-                <div class="card-header-copy">
-                  <h3 class="card-heading" id="ws-card-title">Personal Workspace Setup</h3>
-                  <p class="card-subheading">Configure your workspace name, appearance, and description.</p>
-                </div>
-              </div>
-              <div class="form-two-column-grid">
-                <div class="field-cell">
-                  <label for="ws-name" class="input-label">Workspace Name <span class="required-asterisk">*</span></label>
-                  <input type="text" id="ws-name" class="brick-control" placeholder="e.g. Siva's Workspace">
-                  <div class="field-error-msg d-none" id="err-ws-name">Please enter a workspace name.</div>
-                </div>
-                <div class="field-cell">
-                  <label for="ws-icon-text" class="input-label">Workspace Icon <span class="optional-hint">(optional initials / label)</span></label>
-                  <input type="text" id="ws-icon-text" class="brick-control" maxlength="16" placeholder="e.g. SS or leave blank for auto">
-                </div>
-                <div class="field-cell span-2" id="ws-color-field">
-                  <label class="input-label">Workspace Color <span class="required-asterisk">*</span></label>
-                  <div class="color-swatch-row" id="ws-color-swatches">
-                    <button type="button" class="color-swatch selected" data-color="Purple" style="background:#7C3AED;" title="Purple"></button>
-                    <button type="button" class="color-swatch" data-color="Blue" style="background:#2563EB;" title="Blue"></button>
-                    <button type="button" class="color-swatch" data-color="Emerald" style="background:#059669;" title="Emerald"></button>
-                    <button type="button" class="color-swatch" data-color="Amber" style="background:#D97706;" title="Amber"></button>
-                    <button type="button" class="color-swatch" data-color="Rose" style="background:#E11D48;" title="Rose"></button>
-                    <button type="button" class="color-swatch" data-color="Obsidian" style="background:#171717;" title="Obsidian"></button>
-                  </div>
-                </div>
-                <div class="field-cell span-2">
-                  <label for="ws-desc" class="input-label">Workspace Description <span class="optional-hint">(optional)</span></label>
-                  <input type="text" id="ws-desc" class="brick-control" placeholder="e.g. My personal workspace">
-                </div>
-              </div>
-
-              <div class="auto-meta-pills">
-                <span class="auto-meta-pill">Workspace Type: <strong id="auto-ws-type">Personal</strong></span>
-                <span class="auto-meta-pill">Visibility: <strong>Private</strong></span>
-              </div>
-            </div>
-          </div>
-
-          <!-- PREFERENCES (Personal Optional Step 4) -->
-          <div class="form-step-section" id="step-preferences" hidden>
-            <div class="bordered-form-card">
-              <div class="card-inner-header">
-                <div class="card-header-copy">
-                  <h3 class="card-heading">Preferences <span class="optional-hint">(optional)</span></h3>
-                  <p class="card-subheading">Customize how your workspace looks and starts your week, or skip.</p>
-                </div>
-              </div>
-              <div class="form-two-column-grid">
-                <div class="field-cell">
-                  <label for="pref-theme" class="input-label">Theme</label>
-                  <select id="pref-theme" class="brick-control">
-                    <option value="LIGHT">Light</option>
-                    <option value="DARK">Dark</option>
-                  </select>
-                </div>
-                <div class="field-cell">
-                  <label for="pref-date-format" class="input-label">Date Format</label>
-                  <select id="pref-date-format" class="brick-control">
-                    <option value="YYYY-MM-DD">YYYY-MM-DD</option>
-                    <option value="DD/MM/YYYY">DD/MM/YYYY</option>
-                    <option value="MM/DD/YYYY">MM/DD/YYYY</option>
-                  </select>
-                </div>
-                <div class="field-cell">
-                  <label for="pref-week-start" class="input-label">Week Starts On</label>
-                  <select id="pref-week-start" class="brick-control">
-                    <option value="MONDAY">Monday</option>
-                    <option value="SUNDAY">Sunday</option>
-                  </select>
-                </div>
-                <div class="field-cell">
-                  <label for="pref-default-view" class="input-label">Default Landing View</label>
-                  <select id="pref-default-view" class="brick-control">
-                    <option value="TODAY">Today Dashboard</option>
-                    <option value="PROJECTS">Projects</option>
-                    <option value="CALENDAR">Calendar</option>
-                  </select>
-                </div>
-              </div>
-            </div>
-          </div>
-
           <!-- REVIEW & CREATE -->
           <div class="form-step-section" id="step-review" hidden>
             <div class="bordered-form-card">
@@ -492,7 +410,6 @@
             <div class="nav-actions-right">
               <a href="/pages/login-register/login/login.html" class="btn-brick-secondary" id="btn-cancel-link" style="text-decoration:none;display:inline-flex;align-items:center;">Cancel</a>
               <button type="button" id="btn-back" class="btn-brick-secondary d-none">Back</button>
-              <button type="button" id="btn-skip-step" class="btn-brick-secondary d-none">Skip</button>
               <button type="button" id="btn-continue" class="btn-brick-primary">
                 <span>Continue</span>
                 <svg class="btn-right-arrow" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
@@ -517,7 +434,7 @@
 
   <script src="/shared/js/api.js?v=10"></script>
   <script src="/shared/js/auth.js?v=10"></script>
-  <script src="/pages/login-register/register/register-helpers.js?v=4"></script>
-  <script src="/pages/login-register/register/register.js?v=12"></script>
+  <script src="/pages/login-register/register/register-helpers.js?v=5"></script>
+  <script src="/pages/login-register/register/register.js?v=14"></script>
 </body>
 </html>

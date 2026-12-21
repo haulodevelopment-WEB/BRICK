@@ -362,7 +362,7 @@ const Navbar = (() => {
     if (!document.getElementById('universal-create-js')) {
       const script = document.createElement('script');
       script.id = 'universal-create-js';
-      script.src = '/fragments/create/universal-create.js?v=6';
+      script.src = '/fragments/create/universal-create.js?v=7';
       document.body.appendChild(script);
     }
   }

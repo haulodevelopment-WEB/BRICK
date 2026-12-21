@@ -619,6 +619,15 @@
       }
       if (modal) {
         modal.classList.remove('d-none');
+        const isPersonal = String(document.documentElement.dataset.accountType || '').toUpperCase() === 'PERSONAL';
+        const deptTeamRow = document.getElementById('projects-modal-dept-team-row');
+        if (deptTeamRow) deptTeamRow.style.display = isPersonal ? 'none' : '';
+        if (isPersonal) {
+          const deptEl = document.getElementById('select-project-dept');
+          const teamEl = document.getElementById('select-project-team');
+          if (deptEl) deptEl.value = '';
+          if (teamEl) teamEl.value = '';
+        }
         loadProjectOptions();
         const nameInput = document.getElementById('input-project-name');
         if (nameInput) nameInput.focus();

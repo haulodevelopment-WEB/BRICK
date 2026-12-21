@@ -10,7 +10,27 @@
     initSharedFragments();
     loadProjectOptions();
     initDates();
+    applyPersonalProjectFieldVisibility();
   });
+
+  async function applyPersonalProjectFieldVisibility() {
+    let accountType = String(document.documentElement.dataset.accountType || '').toUpperCase();
+    if (!accountType && window.Auth && typeof window.Auth.checkSession === 'function') {
+      const user = await window.Auth.checkSession();
+      accountType = String(user?.accountType || '').toUpperCase();
+    }
+    const isPersonal = accountType === 'PERSONAL';
+    const deptTeamRow = document.getElementById('create-project-dept-team-row');
+    const visBanner = document.getElementById('visibility-preview-banner');
+    if (deptTeamRow) deptTeamRow.style.display = isPersonal ? 'none' : '';
+    if (visBanner) visBanner.style.display = isPersonal ? 'none' : '';
+    if (isPersonal) {
+      const deptSelect = document.getElementById('project-department');
+      const teamSelect = document.getElementById('project-team');
+      if (deptSelect) deptSelect.value = '';
+      if (teamSelect) teamSelect.value = '';
+    }
+  }
 
   /**
    * Set default start date to today
@@ -99,6 +119,7 @@
       }
 
       populateTeamsForDept(deptSelect ? deptSelect.value : '');
+      applyPersonalProjectFieldVisibility();
     } catch (err) {
       console.warn('Error fetching project options:', err);
     }

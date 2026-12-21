@@ -71,7 +71,7 @@
 
     _loadPromise = (async () => {
       try {
-        const res = await fetch('/fragments/create/universal-create.html?v=6');
+        const res = await fetch('/fragments/create/universal-create.html?v=7');
         if (res.ok) {
           const html = await res.text();
           const wrapper = document.createElement('div');
@@ -133,8 +133,35 @@
     return _optionsPromise;
   }
 
+  function _isPersonalWorkspace() {
+    if (String(document.documentElement.dataset.accountType || '').toUpperCase() === 'PERSONAL') {
+      return true;
+    }
+    const user = window.Auth && typeof window.Auth.getCurrentUser === 'function' ? window.Auth.getCurrentUser() : null;
+    return String(user?.accountType || '').toUpperCase() === 'PERSONAL';
+  }
+
+  function _applyPersonalProjectFieldVisibility() {
+    const isPersonal = _isPersonalWorkspace();
+    const deptTeamRow = document.getElementById('project-dept-team-row');
+    const visPolicyGroup = document.getElementById('project-visibility-policy-group');
+    const visSummary = document.getElementById('project-visibility-summary');
+
+    if (deptTeamRow) deptTeamRow.style.display = isPersonal ? 'none' : '';
+    if (visPolicyGroup) visPolicyGroup.style.display = isPersonal ? 'none' : '';
+    if (visSummary) visSummary.style.display = isPersonal ? 'none' : '';
+
+    if (isPersonal) {
+      const deptSelect = document.getElementById('project-department-select');
+      const teamSelect = document.getElementById('project-team-select');
+      if (deptSelect) deptSelect.value = '';
+      if (teamSelect) teamSelect.value = '';
+    }
+  }
+
   // ── Populate Project Form Options ─────────────────────────────────────
   function _populateProjectFormOptions() {
+    _applyPersonalProjectFieldVisibility();
     if (!_projectOptions) return;
 
     const deptSelect = document.getElementById('project-department-select');
@@ -506,6 +533,9 @@
 
     // 4. Restore draft if available
     _restoreDraft(targetType);
+    if (targetType === 'PROJECT') {
+      _applyPersonalProjectFieldVisibility();
+    }
 
     // 5. Auto focus relevant input
     setTimeout(() => {

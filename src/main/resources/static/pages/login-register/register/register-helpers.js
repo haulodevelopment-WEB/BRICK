@@ -97,8 +97,8 @@
     'account.phoneNumber': ['user-phone', 'err-phone', 'step-credentials'],
     'phoneNumber': ['user-phone', 'err-phone', 'step-credentials'],
 
-    'workspace.name': ['ws-name', 'err-ws-name', 'step-workspace-setup'],
-    'workspaceName': ['ws-name', 'err-ws-name', 'step-workspace-setup'],
+    'workspace.name': ['ws-name', 'err-ws-name', 'step-credentials'],
+    'workspaceName': ['ws-name', 'err-ws-name', 'step-credentials'],
 
     'company.name': ['org-name', 'err-org-name', 'step-org-details'],
     'organizationName': ['org-name', 'err-org-name', 'step-org-details'],
@@ -162,9 +162,9 @@
       workspace: {
         name: accountType === 'ORGANIZATION' ? (trimOrNull(values.orgName) || '') : (trimOrNull(values.workspaceName) || ''),
         timezone: tz,
-        icon: accountType === 'PERSONAL' ? trimOrNull(values.workspaceIcon) : null,
-        color: accountType === 'PERSONAL' ? (trimOrNull(state.workspaceColor) || 'Purple') : 'Purple',
-        description: accountType === 'PERSONAL' ? trimOrNull(values.workspaceDescription) : null
+        icon: null,
+        color: 'Purple',
+        description: null
       },
       preferences: {
         theme: trimOrNull(values.theme) || 'LIGHT',
@@ -235,10 +235,7 @@
       if (!values.password || values.password !== (values.confirmPassword || '')) {
         errors['account.confirmPassword'] = { fieldId: 'user-confirm-password', errId: 'err-confirm-password', message: 'Passwords do not match.' };
       }
-    }
-
-    if (stepId === 'step-workspace-setup') {
-      if ((trimOrNull(values.workspaceName) || '').length < 2) {
+      if (context?.accountType === 'PERSONAL' && (trimOrNull(values.workspaceName) || '').length < 2) {
         errors['workspace.name'] = { fieldId: 'ws-name', errId: 'err-ws-name', message: 'Please enter a workspace name (at least 2 characters).' };
       }
     }

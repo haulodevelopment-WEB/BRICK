@@ -8,8 +8,7 @@
     'org-name', 'org-legal-name', 'org-email', 'org-phone',
     'org-industry', 'org-year-established',
     'user-full-name', 'user-email', 'user-job-title', 'user-phone',
-    'ws-name', 'ws-icon-text', 'ws-desc',
-    'pref-theme', 'pref-date-format', 'pref-week-start', 'pref-default-view'
+    'ws-name'
   ];
 
   const ORG_ONLY_FIELD_IDS = [
@@ -19,7 +18,7 @@
   ];
 
   const PERSONAL_ONLY_FIELD_IDS = [
-    'pref-theme', 'pref-date-format', 'pref-week-start', 'pref-default-view'
+    'ws-name'
   ];
 
   document.addEventListener('DOMContentLoaded', async () => {
@@ -57,7 +56,6 @@
       maxReachedStep: 0,
       returnToReview: false,
       isSubmitting: false,
-      workspaceColor: 'Purple',
       profilePictureData: null,
       passwordRules: H.DEFAULT_PASSWORD_RULES,
       turnstileEnabled: false,
@@ -75,7 +73,6 @@
 
     const btnCancel = document.getElementById('btn-cancel-link');
     const btnBack = document.getElementById('btn-back');
-    const btnSkip = document.getElementById('btn-skip-step');
     const btnContinue = document.getElementById('btn-continue');
     const btnSubmit = document.getElementById('btn-submit');
     const btnSubmitText = document.getElementById('btn-submit-text');
@@ -84,11 +81,9 @@
 
     const FLOWS = {
       PERSONAL: [
-        { id: 'step-account-type', label: 'Account Type', eyebrow: 'STEP 1 OF 5', title: 'How would you like to use the platform?', desc: 'Select an account type to tailor your setup.' },
-        { id: 'step-credentials', label: 'Account', eyebrow: 'STEP 2 OF 5', title: 'Personal Details & Credentials', desc: 'Create your private personal account.' },
-        { id: 'step-workspace-setup', label: 'Workspace', eyebrow: 'STEP 3 OF 5', title: 'Personal Workspace Setup', desc: 'Configure your private personal workspace.' },
-        { id: 'step-preferences', label: 'Preferences', eyebrow: 'STEP 4 OF 5', title: 'Preferences', desc: 'Customize your workspace defaults or skip.' },
-        { id: 'step-review', label: 'Review', eyebrow: 'STEP 5 OF 5', title: 'Review & Create', desc: 'Confirm your details and create your personal workspace.' }
+        { id: 'step-account-type', label: 'Account Type', eyebrow: 'STEP 1 OF 3', title: 'How would you like to use the platform?', desc: 'Select an account type to tailor your setup.' },
+        { id: 'step-credentials', label: 'Account', eyebrow: 'STEP 2 OF 3', title: 'Personal Details & Credentials', desc: 'Create your private personal account and workspace.' },
+        { id: 'step-review', label: 'Review', eyebrow: 'STEP 3 OF 3', title: 'Review & Create', desc: 'Confirm your details and create your personal workspace.' }
       ],
       ORGANIZATION: [
         { id: 'step-account-type', label: 'Account Type', eyebrow: 'STEP 1 OF 4', title: 'How would you like to use the platform?', desc: 'Select an account type to tailor your setup.' },
@@ -137,12 +132,6 @@
         jobTitle: document.getElementById('user-job-title')?.value || '',
         phoneNumber: document.getElementById('user-phone')?.value || '',
         workspaceName: document.getElementById('ws-name')?.value || '',
-        workspaceIcon: document.getElementById('ws-icon-text')?.value || '',
-        workspaceDescription: document.getElementById('ws-desc')?.value || '',
-        theme: document.getElementById('pref-theme')?.value || 'LIGHT',
-        dateFormat: document.getElementById('pref-date-format')?.value || 'YYYY-MM-DD',
-        weekStartDay: document.getElementById('pref-week-start')?.value || 'MONDAY',
-        defaultView: document.getElementById('pref-default-view')?.value || 'TODAY',
         acceptTerms: Boolean(document.getElementById('accept-terms')?.checked),
         acceptPrivacy: Boolean(document.getElementById('accept-privacy')?.checked),
         honeypot: document.getElementById('register-honeypot')?.value || '',
@@ -162,7 +151,6 @@
           accountType: state.accountType,
           typeChosen: state.typeChosen,
           maxReachedStep: state.maxReachedStep,
-          workspaceColor: state.workspaceColor,
           acceptTerms: Boolean(document.getElementById('accept-terms')?.checked),
           acceptPrivacy: Boolean(document.getElementById('accept-privacy')?.checked),
           fields
@@ -190,9 +178,6 @@
         if (Number.isInteger(draft.maxReachedStep) && draft.maxReachedStep >= 0) {
           state.maxReachedStep = draft.maxReachedStep;
         }
-        if (draft.workspaceColor) {
-          state.workspaceColor = draft.workspaceColor;
-        }
         if (draft.fields && typeof draft.fields === 'object') {
           PERSISTED_FIELD_IDS.forEach((id) => {
             if (id === 'user-password' || id === 'user-confirm-password') return;
@@ -209,9 +194,6 @@
 
         document.querySelectorAll('.account-type-card').forEach((card) => {
           card.classList.toggle('selected', card.dataset.accountType === state.accountType);
-        });
-        document.querySelectorAll('#ws-color-swatches .color-swatch').forEach((s) => {
-          s.classList.toggle('selected', s.dataset.color === state.workspaceColor);
         });
       } catch (_) {}
     }
@@ -404,13 +386,15 @@
       });
     });
 
-    document.querySelectorAll('#ws-color-swatches .color-swatch').forEach((swatch) => {
-      swatch.addEventListener('click', () => {
-        document.querySelectorAll('#ws-color-swatches .color-swatch').forEach((s) => s.classList.remove('selected'));
-        swatch.classList.add('selected');
-        state.workspaceColor = swatch.dataset.color || 'Purple';
+    document.getElementById('user-full-name')?.addEventListener('blur', () => {
+      if (state.accountType !== 'PERSONAL') return;
+      const wsNameInput = document.getElementById('ws-name');
+      const fullNameInput = document.getElementById('user-full-name');
+      if (wsNameInput && !wsNameInput.value.trim() && fullNameInput?.value.trim()) {
+        const first = fullNameInput.value.trim().split(/\s+/)[0];
+        wsNameInput.value = `${first}'s Workspace`;
         saveDraftToSession();
-      });
+      }
     });
 
     function syncContextualLabels() {
@@ -420,22 +404,17 @@
       const lblName = document.getElementById('lbl-full-name');
       const lblEmail = document.getElementById('lbl-email');
       const lblAvatar = document.getElementById('lbl-avatar');
-      const wsTitle = document.getElementById('ws-card-title');
-      const autoWsType = document.getElementById('auto-ws-type');
-      const wsColorField = document.getElementById('ws-color-field');
+      const personalWsCell = document.getElementById('personal-workspace-name-cell');
       const wsNameInput = document.getElementById('ws-name');
       const fullNameInput = document.getElementById('user-full-name');
-      const orgNameInput = document.getElementById('org-name');
 
       if (isPersonal) {
         if (credsTitle) credsTitle.textContent = 'Personal Details & Credentials';
-        if (credsSub) credsSub.textContent = 'Your personal account credentials.';
+        if (credsSub) credsSub.textContent = 'Your personal account credentials and workspace name.';
         if (lblName) lblName.innerHTML = 'Full Name <span class="required-asterisk">*</span>';
         if (lblEmail) lblEmail.innerHTML = 'Email Address <span class="required-asterisk">*</span>';
         if (lblAvatar) lblAvatar.innerHTML = 'Profile Picture <span class="optional-hint">(optional)</span>';
-        if (wsTitle) wsTitle.textContent = 'Personal Workspace Setup';
-        if (autoWsType) autoWsType.textContent = 'Personal';
-        wsColorField?.classList.remove('d-none');
+        personalWsCell?.classList.remove('d-none');
         if (wsNameInput && !wsNameInput.value.trim() && fullNameInput?.value.trim()) {
           const first = fullNameInput.value.trim().split(/\s+/)[0];
           wsNameInput.value = `${first}'s Workspace`;
@@ -447,9 +426,7 @@
         if (lblName) lblName.innerHTML = 'Admin Full Name <span class="required-asterisk">*</span>';
         if (lblEmail) lblEmail.innerHTML = 'Admin Email <span class="required-asterisk">*</span>';
         if (lblAvatar) lblAvatar.innerHTML = 'Admin Profile Picture <span class="optional-hint">(optional)</span>';
-        if (wsTitle) wsTitle.textContent = 'Organization Workspace Setup';
-        if (autoWsType) autoWsType.textContent = 'Organization';
-        wsColorField?.classList.add('d-none');
+        personalWsCell?.classList.add('d-none');
         document.querySelectorAll('.org-admin-extra').forEach((el) => el.classList.remove('d-none'));
       }
     }
@@ -474,25 +451,17 @@
       }
 
       if (!state.createOrgForExistingUser) {
+        const accountItems = [
+          ['Full Name', H.trimOrNull(v.fullName) || '—'],
+          ['Email', H.trimOrNull(v.email) || '—']
+        ];
+        if (state.accountType === 'PERSONAL') {
+          accountItems.push(['Workspace Name', H.trimOrNull(v.workspaceName) || '—']);
+        }
         sections.push({
           title: state.accountType === 'PERSONAL' ? 'Account' : 'Admin Account',
           stepId: 'step-credentials',
-          items: [
-            ['Full Name', H.trimOrNull(v.fullName) || '—'],
-            ['Email', H.trimOrNull(v.email) || '—']
-          ]
-        });
-      }
-
-      if (state.accountType === 'PERSONAL') {
-        sections.push({
-          title: 'Workspace',
-          stepId: 'step-workspace-setup',
-          items: [
-            ['Workspace Name', H.trimOrNull(v.workspaceName) || '—'],
-            ['Type', 'Personal (Private)'],
-            ['Color', state.workspaceColor || 'Purple']
-          ]
+          items: accountItems
         });
       }
 
@@ -544,7 +513,6 @@
       const currentStep = steps[state.stepIndex] || steps[0];
       const isPostComplete = currentStep.id === 'step-org-next';
       const isFormLastStep = currentStep.id === 'step-review';
-      const isOptionalStep = currentStep.id === 'step-preferences';
 
       if (stepperTrack) {
         const visibleSteps = steps.filter((s) => s.id !== 'step-org-next');
@@ -611,7 +579,6 @@
       if (formNavBar) formNavBar.classList.toggle('d-none', isPostComplete);
       btnCancel?.classList.toggle('d-none', state.stepIndex > 0);
       btnBack?.classList.toggle('d-none', state.stepIndex === 0 || isPostComplete);
-      btnSkip?.classList.toggle('d-none', !isOptionalStep);
       btnContinue?.classList.toggle('d-none', isFormLastStep || isPostComplete);
       btnSubmit?.classList.toggle('d-none', !isFormLastStep);
 
@@ -682,11 +649,6 @@
         updateUrlHash(state.stepIndex, false);
         renderUI(true);
       }
-    });
-
-    btnSkip?.addEventListener('click', () => {
-      hideAlert();
-      advanceFromStep();
     });
 
     // Save draft on input changes (never passwords)
