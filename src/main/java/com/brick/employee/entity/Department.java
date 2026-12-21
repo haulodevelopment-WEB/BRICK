@@ -45,19 +45,6 @@ public class Department {
     @Column(name = "description", columnDefinition = "TEXT")
     private String description;
 
-    @Column(name = "category", length = 50)
-    private String category;
-
-    @Column(name = "icon", length = 80)
-    private String icon;
-
-    @Column(name = "cover_image_url", columnDefinition = "TEXT")
-    private String coverImageUrl;
-
-    @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "parent_department_id")
-    private Department parentDepartment;
-
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "department_head_id")
     private User departmentHead;
@@ -69,10 +56,6 @@ public class Department {
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "assistant_department_head_id")
     private Employee assistantDepartmentHead;
-
-    @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "reporting_manager_id")
-    private Employee reportingManager;
 
     @Column(name = "visibility", nullable = false, length = 50)
     @Builder.Default

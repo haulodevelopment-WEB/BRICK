@@ -350,7 +350,6 @@ public class SettingsService {
         }
 
         departmentRepository.clearAssistantHeadByEmployeeId(org.getId(), emp.getId());
-        departmentRepository.clearReportingManagerByEmployeeId(org.getId(), emp.getId());
         teamRepository.clearAssistantLeadByEmployeeId(org.getId(), emp.getId());
         teamRepository.clearReportingManagerByEmployeeId(org.getId(), emp.getId());
         departmentHeadAssignmentRepository.deleteByOrganizationIdAndEmployeeId(org.getId(), emp.getId());

@@ -24,19 +24,9 @@ public class CreateDepartmentRequestDto {
 
     private String description;
 
-    private String category;
-
-    private String icon;
-
-    private String coverImageUrl;
-
-    private UUID parentDepartmentId;
-
     private UUID departmentHeadId;
 
     private UUID assistantDepartmentHeadId;
-
-    private UUID reportingManagerId;
 
     private String visibility;
 

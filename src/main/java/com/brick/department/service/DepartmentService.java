@@ -75,12 +75,6 @@ public class DepartmentService {
     public static final String ROLE_TYPE_HEAD = "DEPARTMENT_HEAD";
     public static final String ROLE_TYPE_ASSISTANT = "ASSISTANT_HEAD";
 
-    private static final List<String> CATEGORIES = List.of(
-            "Technical", "Creative", "Business", "Administrative", "Operations", "Support", "Other"
-    );
-    private static final List<String> ICONS = List.of(
-            "building", "code", "palette", "megaphone", "trending-up", "users", "wallet", "cog", "headphones", "layers"
-    );
     private static final List<String> VISIBILITY_OPTIONS = List.of("Organization-wide", "Restricted");
 
     private final DepartmentRepository departmentRepository;
@@ -146,7 +140,6 @@ public class DepartmentService {
         List<DepartmentDto> filtered = visibleDtos.stream()
                 .filter(d -> matchesSearch(d, search))
                 .filter(d -> matchesStatus(d, status))
-                .filter(d -> matchesCategory(d, category))
                 .sorted(buildComparator(sortBy, sortDir))
                 .toList();
 
@@ -195,8 +188,6 @@ public class DepartmentService {
                 .toList();
 
         return DepartmentOptionsDto.builder()
-                .categories(CATEGORIES)
-                .icons(ICONS)
                 .visibilityOptions(VISIBILITY_OPTIONS)
                 .parentDepartments(parents)
                 .employees(accessService.listSelectableCandidates(ctx))
@@ -223,8 +214,6 @@ public class DepartmentService {
         String code = resolveUniqueDepartmentCode(org, trimmedName, req.getCode());
         String visibility = normalizeVisibility(req.getVisibility());
 
-        Department parentDept = resolveParentDepartment(org, null, req.getParentDepartmentId());
-
         Employee headEmp = req.getDepartmentHeadId() != null
                 ? accessService.resolveOrProvisionEmployee(org, req.getDepartmentHeadId(), "Department Head")
                 : null;
@@ -233,10 +222,6 @@ public class DepartmentService {
                 ? accessService.resolveOrProvisionEmployee(org, req.getAssistantDepartmentHeadId(), "Assistant Department Head")
                 : null;
         if (assistantEmp != null) requireActiveEmployee(assistantEmp, "Assistant Department Head");
-        Employee reportingEmp = req.getReportingManagerId() != null
-                ? accessService.resolveOrProvisionEmployee(org, req.getReportingManagerId(), "Reporting Manager")
-                : null;
-        if (reportingEmp != null) requireActiveEmployee(reportingEmp, "Reporting Manager");
 
         long count = departmentRepository.countByOrganizationId(org.getId());
         Department dept = Department.builder()
@@ -246,14 +231,9 @@ public class DepartmentService {
                 .name(trimmedName)
                 .subtitle(trimOrNull(req.getSubtitle()))
                 .description(description)
-                .category(trimOrNull(req.getCategory()))
-                .icon(trimOrNull(req.getIcon()))
-                .coverImageUrl(trimOrNull(req.getCoverImageUrl()))
-                .parentDepartment(parentDept)
                 .headEmployee(headEmp)
                 .departmentHead(headEmp != null ? headEmp.getUser() : null)
                 .assistantDepartmentHead(assistantEmp)
-                .reportingManager(reportingEmp)
                 .visibility(visibility)
                 .status(STATUS_ACTIVE)
                 .allowTeamCreation(req.getAllowTeamCreation() != null ? req.getAllowTeamCreation() : Boolean.TRUE)
@@ -305,12 +285,7 @@ public class DepartmentService {
         accessService.requireCanViewDepartment(ctx, dept);
 
         OrgMetricsSnapshot snapshot = buildOrgMetricsSnapshot(ctx);
-        List<DepartmentDto> subDepts = departmentRepository
-                .findByOrganizationIdAndParentDepartmentId(ctx.organization().getId(), deptId)
-                .stream()
-                .filter(sub -> accessService.canViewDepartment(ctx, sub))
-                .map(sub -> toDepartmentDto(sub, snapshot))
-                .toList();
+        List<DepartmentDto> subDepts = List.of();
 
         List<DepartmentHeadHistoryDto> headHistory = headAssignmentRepository.findByDepartmentIdWithEmployee(deptId)
                 .stream()
@@ -401,20 +376,11 @@ public class DepartmentService {
                 dept.setSubtitle(trimOrNull(req.getSubtitle()));
             }
         }
-        if (req.getCategory() != null) dept.setCategory(trimOrNull(req.getCategory()));
-        if (req.getIcon() != null) dept.setIcon(trimOrNull(req.getIcon()));
-        if (req.getCoverImageUrl() != null) dept.setCoverImageUrl(trimOrNull(req.getCoverImageUrl()));
         if (req.getVisibility() != null && !req.getVisibility().isBlank()) {
             dept.setVisibility(normalizeVisibility(req.getVisibility()));
         }
         if (req.getAllowTeamCreation() != null && accessService.canManageOrganizationAdmin(ctx)) {
             dept.setAllowTeamCreation(req.getAllowTeamCreation());
-        }
-
-        if (Boolean.TRUE.equals(req.getClearParentDepartment())) {
-            dept.setParentDepartment(null);
-        } else if (req.getParentDepartmentId() != null) {
-            dept.setParentDepartment(resolveParentDepartment(org, deptId, req.getParentDepartmentId()));
         }
 
         boolean headChanged = false;
@@ -465,14 +431,6 @@ public class DepartmentService {
                 dept.setAssistantDepartmentHead(newAssistant);
                 enrollMemberInternal(org, dept, newAssistant, "Assistant Department Head", null, ctx.user(), true, List.of());
             }
-        }
-
-        if (Boolean.TRUE.equals(req.getClearReportingManager())) {
-            dept.setReportingManager(null);
-        } else if (req.getReportingManagerId() != null) {
-            Employee reportingEmp = accessService.resolveOrProvisionEmployee(org, req.getReportingManagerId(), "Reporting Manager");
-            requireActiveEmployee(reportingEmp, "Reporting Manager");
-            dept.setReportingManager(reportingEmp);
         }
 
         dept = departmentRepository.save(dept);
@@ -541,15 +499,6 @@ public class DepartmentService {
             if (activeTeams > 0) {
                 throw new ConflictException(
                         "Cannot archive department while " + activeTeams + " active team(s) depend on it. Archive or reassign active teams first.");
-            }
-            List<Department> activeChildren = departmentRepository
-                    .findByOrganizationIdAndParentDepartmentId(org.getId(), deptId)
-                    .stream()
-                    .filter(c -> STATUS_ACTIVE.equalsIgnoreCase(c.getStatus()))
-                    .toList();
-            if (!activeChildren.isEmpty()) {
-                throw new ConflictException(
-                        "Cannot archive department while active sub-departments report to it.");
             }
             dept.setArchivedAt(Instant.now());
             dept.setArchivedBy(ctx.user());
@@ -1375,33 +1324,6 @@ public class DepartmentService {
         }
     }
 
-    private Department resolveParentDepartment(Organization org, UUID selfDeptId, UUID parentId) {
-        if (parentId == null) {
-            return null;
-        }
-        if (selfDeptId != null && Objects.equals(selfDeptId, parentId)) {
-            throw new BadRequestException("A department cannot be its own parent");
-        }
-        Department parent = departmentRepository.findByIdAndOrganizationId(parentId, org.getId())
-                .orElseThrow(() -> new BadRequestException("Parent department not found in organization"));
-        if (!STATUS_ACTIVE.equalsIgnoreCase(parent.getStatus())) {
-            throw new BadRequestException("Parent department must be active");
-        }
-        // Prevent cycles up the parent chain
-        Department cursor = parent;
-        Set<UUID> visited = new HashSet<>();
-        while (cursor != null) {
-            if (selfDeptId != null && Objects.equals(cursor.getId(), selfDeptId)) {
-                throw new BadRequestException("Circular department hierarchy is not allowed");
-            }
-            if (!visited.add(cursor.getId())) {
-                break;
-            }
-            cursor = cursor.getParentDepartment();
-        }
-        return parent;
-    }
-
     private String resolveDescription(String description, String subtitle, boolean required) {
         String candidate = description != null && !description.isBlank() ? description.trim()
                 : (subtitle != null && !subtitle.isBlank() ? subtitle.trim() : null);
@@ -1571,19 +1493,12 @@ public class DepartmentService {
                 .name(d.getName())
                 .subtitle(d.getSubtitle())
                 .description(d.getDescription() != null ? d.getDescription() : d.getSubtitle())
-                .category(d.getCategory())
-                .icon(d.getIcon())
-                .coverImageUrl(d.getCoverImageUrl())
-                .parentDepartmentId(d.getParentDepartment() != null ? d.getParentDepartment().getId() : null)
-                .parentDepartmentName(d.getParentDepartment() != null ? d.getParentDepartment().getName() : null)
                 .headEmployeeId(headEmpId)
                 .headUserId(headUserId)
                 .headName(headName)
                 .headInitials(headName != null ? OrganizationAccessService.computeInitials(headName) : null)
                 .assistantHeadId(d.getAssistantDepartmentHead() != null ? d.getAssistantDepartmentHead().getId() : null)
                 .assistantHeadName(d.getAssistantDepartmentHead() != null ? d.getAssistantDepartmentHead().getFullName() : null)
-                .reportingManagerId(d.getReportingManager() != null ? d.getReportingManager().getId() : null)
-                .reportingManagerName(d.getReportingManager() != null ? d.getReportingManager().getFullName() : null)
                 .visibility(d.getVisibility())
                 .status(d.getStatus())
                 .allowTeamCreation(!Boolean.FALSE.equals(d.getAllowTeamCreation()))
@@ -1638,11 +1553,6 @@ public class DepartmentService {
     private boolean matchesStatus(DepartmentDto d, String status) {
         if (status == null || status.isBlank() || "ALL".equalsIgnoreCase(status)) return true;
         return status.equalsIgnoreCase(d.getStatus());
-    }
-
-    private boolean matchesCategory(DepartmentDto d, String category) {
-        if (category == null || category.isBlank() || "ALL".equalsIgnoreCase(category)) return true;
-        return category.equalsIgnoreCase(d.getCategory());
     }
 
     private Comparator<DepartmentDto> buildComparator(String sortBy, String sortDir) {

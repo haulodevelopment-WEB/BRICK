@@ -11,8 +11,6 @@ import java.util.UUID;
 @NoArgsConstructor
 @AllArgsConstructor
 public class DepartmentOptionsDto {
-    private List<String> categories;
-    private List<String> icons;
     private List<String> visibilityOptions;
     private List<ParentDepartmentOption> parentDepartments;
     private List<CandidateEmployee> employees;

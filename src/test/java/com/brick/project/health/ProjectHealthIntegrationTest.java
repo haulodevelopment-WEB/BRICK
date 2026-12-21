@@ -106,7 +106,7 @@ class ProjectHealthIntegrationTest {
 
         Department dept = departmentRepository.save(Department.builder()
                 .id(UUID.randomUUID()).organization(org).name("Dept " + suffix).departmentCode("D-" + suffix)
-                .description("Test dept").category("Technical")
+                .description("Test dept")
                 .status("ACTIVE").visibility("ORGANIZATION_WIDE").build());
 
         Employee ownerEmp = employeeRepository.save(Employee.builder()

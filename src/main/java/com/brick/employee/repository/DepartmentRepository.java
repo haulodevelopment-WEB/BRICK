@@ -17,8 +17,6 @@ public interface DepartmentRepository extends JpaRepository<Department, UUID> {
            "LEFT JOIN FETCH d.departmentHead " +
            "LEFT JOIN FETCH d.headEmployee " +
            "LEFT JOIN FETCH d.assistantDepartmentHead " +
-           "LEFT JOIN FETCH d.reportingManager " +
-           "LEFT JOIN FETCH d.parentDepartment " +
            "LEFT JOIN FETCH d.createdBy " +
            "WHERE d.organization.id = :orgId " +
            "ORDER BY d.sortOrder ASC, d.createdAt DESC")
@@ -28,18 +26,14 @@ public interface DepartmentRepository extends JpaRepository<Department, UUID> {
            "LEFT JOIN FETCH d.departmentHead " +
            "LEFT JOIN FETCH d.headEmployee " +
            "LEFT JOIN FETCH d.assistantDepartmentHead " +
-           "LEFT JOIN FETCH d.reportingManager " +
-           "LEFT JOIN FETCH d.parentDepartment " +
            "LEFT JOIN FETCH d.createdBy " +
            "WHERE d.id = :id AND d.organization.id = :orgId")
     Optional<Department> findByIdAndOrganizationIdWithDetails(@Param("id") UUID id, @Param("orgId") UUID orgId);
 
     Optional<Department> findByIdAndOrganizationId(UUID id, UUID organizationId);
     Optional<Department> findByOrganizationIdAndNameIgnoreCase(UUID organizationId, String name);
-    Optional<Department> findFirstByCoverImageUrl(String coverImageUrl);
     boolean existsByOrganizationIdAndNameIgnoreCaseAndIdNot(UUID organizationId, String name, UUID id);
     boolean existsByOrganizationIdAndDepartmentCodeIgnoreCase(UUID organizationId, String departmentCode);
-    List<Department> findByOrganizationIdAndParentDepartmentId(UUID organizationId, UUID parentDepartmentId);
     long countByOrganizationId(UUID organizationId);
     long countByOrganizationIdAndStatus(UUID organizationId, String status);
 
@@ -48,8 +42,4 @@ public interface DepartmentRepository extends JpaRepository<Department, UUID> {
     @Modifying
     @Query("UPDATE Department d SET d.assistantDepartmentHead = NULL WHERE d.organization.id = :orgId AND d.assistantDepartmentHead.id = :empId")
     void clearAssistantHeadByEmployeeId(@Param("orgId") UUID orgId, @Param("empId") UUID empId);
-
-    @Modifying
-    @Query("UPDATE Department d SET d.reportingManager = NULL WHERE d.organization.id = :orgId AND d.reportingManager.id = :empId")
-    void clearReportingManagerByEmployeeId(@Param("orgId") UUID orgId, @Param("empId") UUID empId);
 }

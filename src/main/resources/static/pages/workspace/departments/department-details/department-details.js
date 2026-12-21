@@ -72,18 +72,13 @@
     document.getElementById('dd-status-badge').innerHTML = OrgUI.formatStatusBadge(d.status);
     document.getElementById('dd-vis-badge').innerHTML = OrgUI.formatVisibilityBadge(d.visibility);
     document.getElementById('dd-description').textContent = d.description || '';
-    document.getElementById('dd-hero-icon').innerHTML = OrgUI.renderIconSvg(d.icon, null);
+    document.getElementById('dd-hero-icon').innerHTML = OrgUI.renderIconSvg('building', null);
 
     const coverEl = document.getElementById('dd-cover-banner');
-    coverEl.innerHTML = d.coverImageUrl
-      ? `<img src="${OrgUI.esc(d.coverImageUrl)}" alt="${OrgUI.esc(d.name)} cover">`
-      : '';
+    coverEl.innerHTML = '';
 
     const parentMeta = document.getElementById('dd-parent-meta');
     const parts = [];
-    if (d.parentDepartmentId) {
-      parts.push(`Reports to <a href="/workspace/departments/${OrgUI.esc(d.parentDepartmentId)}">${OrgUI.esc(d.parentDepartmentName)}</a>`);
-    }
     if (d.createdByName) {
       parts.push(`Created by <strong>${OrgUI.esc(d.createdByName)}</strong> on ${OrgUI.formatDate(d.createdAt)}`);
     }

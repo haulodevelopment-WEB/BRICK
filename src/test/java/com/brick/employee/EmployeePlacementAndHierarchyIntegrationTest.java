@@ -332,7 +332,7 @@ public class EmployeePlacementAndHierarchyIntegrationTest {
         jdbcTemplate.execute("DELETE FROM department_members");
         jdbcTemplate.execute("DELETE FROM activity_events");
         jdbcTemplate.execute("DELETE FROM audit_logs");
-        jdbcTemplate.execute("UPDATE departments SET head_employee_id = NULL, assistant_department_head_id = NULL, reporting_manager_id = NULL, parent_department_id = NULL");
+        jdbcTemplate.execute("UPDATE departments SET head_employee_id = NULL, assistant_department_head_id = NULL");
         jdbcTemplate.execute("UPDATE employees SET reporting_manager_id = NULL, department_id = NULL");
         jdbcTemplate.execute("DELETE FROM teams");
         jdbcTemplate.execute("DELETE FROM employees");

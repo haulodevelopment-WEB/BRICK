@@ -135,7 +135,7 @@ public class EmployeeIntegrationTest {
                 jdbcTemplate.execute("DELETE FROM department_members");
                 jdbcTemplate.execute("DELETE FROM audit_logs");
                 jdbcTemplate.execute(
-                                "UPDATE departments SET head_employee_id = NULL, assistant_department_head_id = NULL, reporting_manager_id = NULL, parent_department_id = NULL");
+                                "UPDATE departments SET head_employee_id = NULL, assistant_department_head_id = NULL");
                 jdbcTemplate.execute("UPDATE employees SET department_id = NULL");
                 jdbcTemplate.execute("DELETE FROM employee_transfers");
                 jdbcTemplate.execute("DELETE FROM team_transfers");

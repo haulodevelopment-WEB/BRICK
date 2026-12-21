@@ -436,7 +436,7 @@ public class ProjectActivityIntegrationTest {
         jdbcTemplate.execute("DELETE FROM project_team_assignments");
         jdbcTemplate.execute("DELETE FROM projects");
         jdbcTemplate.execute("DELETE FROM audit_logs");
-        jdbcTemplate.execute("UPDATE departments SET head_employee_id = NULL, assistant_department_head_id = NULL, reporting_manager_id = NULL, parent_department_id = NULL");
+        jdbcTemplate.execute("UPDATE departments SET head_employee_id = NULL, assistant_department_head_id = NULL");
         jdbcTemplate.execute("UPDATE employees SET reporting_manager_id = NULL, department_id = NULL");
         jdbcTemplate.execute("DELETE FROM team_activity");
         jdbcTemplate.execute("DELETE FROM department_activity");

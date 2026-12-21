@@ -157,7 +157,7 @@ public class MeetingWorkflowIntegrationTest {
         jdbcTemplate.execute("DELETE FROM calendar_events");
         jdbcTemplate.execute("DELETE FROM activity_events");
         jdbcTemplate.execute("DELETE FROM tasks");
-        jdbcTemplate.execute("UPDATE departments SET head_employee_id = NULL, assistant_department_head_id = NULL, reporting_manager_id = NULL, parent_department_id = NULL");
+        jdbcTemplate.execute("UPDATE departments SET head_employee_id = NULL, assistant_department_head_id = NULL");
         jdbcTemplate.execute("UPDATE employees SET department_id = NULL");
         jdbcTemplate.execute("DELETE FROM team_members");
         jdbcTemplate.execute("DELETE FROM department_members");

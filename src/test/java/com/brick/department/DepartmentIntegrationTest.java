@@ -140,7 +140,7 @@ public class DepartmentIntegrationTest {
     jdbcTemplate.execute("DELETE FROM department_members");
     jdbcTemplate.execute("DELETE FROM audit_logs");
     jdbcTemplate.execute(
-        "UPDATE departments SET head_employee_id = NULL, assistant_department_head_id = NULL, reporting_manager_id = NULL, parent_department_id = NULL");
+        "UPDATE departments SET head_employee_id = NULL, assistant_department_head_id = NULL");
     jdbcTemplate.execute("UPDATE employees SET department_id = NULL");
     jdbcTemplate.execute("DELETE FROM employee_transfers");
     jdbcTemplate.execute("DELETE FROM team_transfers");
@@ -438,21 +438,12 @@ public class DepartmentIntegrationTest {
             {
               "name": "Operations",
               "description": "Ops division",
-              "category": "Operations",
-              "parentDepartmentId": "%s",
               "visibility": "Organization-wide"
             }
-            """.formatted(engId)))
+            """))
         .andExpect(status().isCreated())
         .andReturn();
     String opsId = JsonPath.read(opsRes.getResponse().getContentAsString(), "$.id");
-
-    // Parent cycle rejected (Engineering -> Operations -> Engineering)
-    mockMvc.perform(put("/api/departments/" + engId)
-        .session(ownerSession)
-        .contentType(MediaType.APPLICATION_JSON)
-        .content("{\"parentDepartmentId\":\"" + opsId + "\"}"))
-        .andExpect(status().isBadRequest());
 
     // Create active team inside Engineering
     MvcResult teamRes = mockMvc.perform(post("/api/teams")
@@ -519,12 +510,6 @@ public class DepartmentIntegrationTest {
         .session(ownerSession)
         .contentType(MediaType.APPLICATION_JSON)
         .content("{\"status\":\"ARCHIVED\"}"))
-        .andExpect(status().isOk());
-
-    mockMvc.perform(put("/api/departments/" + opsId)
-        .session(ownerSession)
-        .contentType(MediaType.APPLICATION_JSON)
-        .content("{\"clearParentDepartment\":true}"))
         .andExpect(status().isOk());
 
     mockMvc.perform(patch("/api/departments/" + engId + "/status")

@@ -353,7 +353,6 @@ public class MeetingPermissionService {
         }
         addActiveEmployeeUser(dept.getHeadEmployee(), activeOrgUserIds, out);
         addActiveEmployeeUser(dept.getAssistantDepartmentHead(), activeOrgUserIds, out);
-        addActiveEmployeeUser(dept.getReportingManager(), activeOrgUserIds, out);
         return out;
     }
 

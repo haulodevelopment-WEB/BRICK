@@ -190,7 +190,7 @@ public class WorkspaceOverviewIntegrationTest {
                 jdbcTemplate.execute("DELETE FROM department_members");
                 jdbcTemplate.execute("DELETE FROM audit_logs");
                 jdbcTemplate.execute(
-                                "UPDATE departments SET head_employee_id = NULL, assistant_department_head_id = NULL, reporting_manager_id = NULL, parent_department_id = NULL");
+                                "UPDATE departments SET head_employee_id = NULL, assistant_department_head_id = NULL");
                 jdbcTemplate.execute("UPDATE employees SET department_id = NULL");
                 jdbcTemplate.execute("DELETE FROM employee_transfers");
                 jdbcTemplate.execute("DELETE FROM team_transfers");
@@ -223,16 +223,16 @@ public class WorkspaceOverviewIntegrationTest {
 
                 deptEng = departmentRepository.save(Department.builder()
                                 .id(UUID.randomUUID()).organization(orgMain).departmentCode("DEPT-ENG-01")
-                                .name("Engineering").description("Core engineering").category("Technical")
+                                .name("Engineering").description("Core engineering")
                                 .visibility("ORGANIZATION_WIDE").status("ACTIVE").createdBy(ownerUser).build());
                 deptDesign = departmentRepository.save(Department.builder()
                                 .id(UUID.randomUUID()).organization(orgMain).departmentCode("DEPT-DES-01")
-                                .name("Design").description("Design systems").category("Creative")
+                                .name("Design").description("Design systems")
                                 .visibility("ORGANIZATION_WIDE").status("ACTIVE").createdBy(ownerUser).build());
                 // Archived dept excluded from active totals
                 departmentRepository.save(Department.builder()
                                 .id(UUID.randomUUID()).organization(orgMain).departmentCode("DEPT-OLD-01")
-                                .name("Legacy Ops").description("Archived dept").category("Operations")
+                                .name("Legacy Ops").description("Archived dept")
                                 .visibility("ORGANIZATION_WIDE").status("ARCHIVED").createdBy(ownerUser).build());
 
                 empHead = saveEmployee(orgMain, deptHeadUser, "EMP-01", "Henry Head", "head@acme.test",

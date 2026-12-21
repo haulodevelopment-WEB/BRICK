@@ -13,14 +13,13 @@
     items: [],
     options: null,
     editingDeptId: null,
-    selectedIcon: 'building',
-    uploadedCoverUrl: null,
     pendingArchive: null,
     debounceTimer: null,
     viewMode: localStorage.getItem('brick-departments-view') === 'table' ? 'table' : 'cards',
     currentPage: 1,
     editTeams: [],
-    editDeptMembers: []
+    editDeptMembers: [],
+    selectedMemberIds: new Set()
   };
 
   const els = {
@@ -277,24 +276,16 @@
       return;
     }
 
-    const catSel = document.getElementById('df-category');
-    catSel.innerHTML = '<option value="">None / Uncategorized</option>'
-      + (state.options.categories || []).map(c => `<option value="${OrgUI.esc(c)}">${OrgUI.esc(c)}</option>`).join('');
-
-    const parentSel = document.getElementById('df-parent');
-    parentSel.innerHTML = '<option value="">Top-level department</option>'
-      + (state.options.parentDepartments || []).map(p => `<option value="${OrgUI.esc(p.id)}">${OrgUI.esc(p.name)} (${OrgUI.esc(p.code)})</option>`).join('');
-
     const empOptionsHtml = (state.options.employees || []).map(e =>
       `<option value="${OrgUI.esc(e.id)}">${OrgUI.esc(e.name)} · ${OrgUI.esc(e.jobTitle || 'Member')}</option>`
     ).join('');
     document.getElementById('df-head').innerHTML = '<option value="">Unassigned (optional)</option>' + empOptionsHtml;
     document.getElementById('df-assistant').innerHTML = '<option value="">None (optional)</option>' + empOptionsHtml;
-    document.getElementById('df-manager').innerHTML = '<option value="">None (optional)</option>' + empOptionsHtml;
 
-    state.selectedIcon = 'building';
-    state.uploadedCoverUrl = null;
-    updateCoverPreview(null);
+    state.selectedMemberIds = new Set();
+    const empSearch = document.getElementById('df-emp-search');
+    if (empSearch) empSearch.value = '';
+    renderEmployeePicker();
 
     const tmSection = document.getElementById('df-teams-members-section');
     const tmSearch = document.getElementById('df-tm-search');
@@ -309,20 +300,12 @@
       document.getElementById('df-name').value = existing.name || '';
       document.getElementById('df-code').value = existing.code || '';
       document.getElementById('df-description').value = existing.description || '';
-      catSel.value = existing.category || '';
-      parentSel.value = existing.parentDepartmentId || '';
       document.getElementById('df-head').value = existing.headEmployeeId || existing.headUserId || '';
       document.getElementById('df-assistant').value = existing.assistantHeadId || '';
-      document.getElementById('df-manager').value = existing.reportingManagerId || '';
       document.getElementById('df-visibility').value = existing.visibility || 'ORGANIZATION_WIDE';
       document.getElementById('df-status-display').value = existing.status || 'ACTIVE';
       document.getElementById('df-created-by').value = existing.createdByName || user.fullName || 'Workspace User';
       document.getElementById('df-created-date').value = OrgUI.formatDate(existing.createdAt);
-      state.selectedIcon = existing.icon || 'building';
-      if (existing.coverImageUrl) {
-        state.uploadedCoverUrl = existing.coverImageUrl;
-        updateCoverPreview(existing.coverImageUrl);
-      }
       if (tmSection) {
         tmSection.classList.remove('org-hidden');
         const link = document.getElementById('df-manage-members-link');
@@ -339,10 +322,6 @@
       document.getElementById('df-created-date').value = OrgUI.formatDate(new Date().toISOString());
     }
 
-    OrgUI.renderIconPicker('df-icon-picker', state.options.icons || ['building', 'code', 'palette'], state.selectedIcon, (ic) => {
-      state.selectedIcon = ic;
-    });
-
     OrgUI.openModal('dept-form-modal');
   }
 
@@ -358,6 +337,7 @@
       state.editTeams = teams || [];
       state.editDeptMembers = members || [];
       renderDepartmentTeamsAndMembersModal();
+      renderEmployeePicker();
     } catch (err) {
       if (summaryEl) summaryEl.textContent = '0 Teams · 0 Members';
       if (listEl) listEl.innerHTML = `<div class="dept-empty-note">${OrgUI.esc(err.message || 'Could not load team members.')}</div>`;
@@ -373,23 +353,6 @@
     });
   }
 
-  function updateCoverPreview(url) {
-    const preview = document.getElementById('df-cover-preview');
-    const clearBtn = document.getElementById('btn-clear-dept-cover');
-    const label = document.getElementById('df-cover-label');
-    if (url) {
-      preview.innerHTML = `<img src="${OrgUI.esc(url)}" alt="Department cover preview">`;
-      preview.classList.remove('org-hidden');
-      clearBtn.classList.remove('org-hidden');
-      label.textContent = 'Cover image uploaded';
-    } else {
-      preview.innerHTML = '';
-      preview.classList.add('org-hidden');
-      clearBtn.classList.add('org-hidden');
-      label.textContent = 'PNG, JPEG, WebP up to 5MB';
-    }
-  }
-
   function openArchiveModal(deptId, name, currentStatus) {
     const isArchived = (currentStatus || '').toUpperCase() === 'ARCHIVED';
     state.pendingArchive = { deptId, nextStatus: isArchived ? 'ACTIVE' : 'ARCHIVED' };
@@ -402,6 +365,61 @@
     OrgUI.openModal('dept-archive-modal');
   }
 
+  function renderEmployeePicker() {
+    const listEl = document.getElementById('df-emp-picker-list');
+    const countEl = document.getElementById('df-emp-selected-count');
+    if (!listEl) return;
+
+    const query = (document.getElementById('df-emp-search')?.value || '').trim().toLowerCase();
+    const existingIds = new Set(
+      (state.editingDeptId ? (state.editDeptMembers || []) : [])
+        .filter(m => String(m.membershipStatus || 'ACTIVE').toUpperCase() === 'ACTIVE')
+        .map(m => String(m.employeeId || ''))
+    );
+
+    const candidates = (state.options?.employees || []).filter(e => !existingIds.has(String(e.id)));
+    const filtered = query
+      ? candidates.filter(e =>
+          (e.name || '').toLowerCase().includes(query)
+          || (e.jobTitle || '').toLowerCase().includes(query))
+      : candidates;
+
+    if (countEl) {
+      countEl.textContent = `${state.selectedMemberIds.size} selected`;
+    }
+
+    if (filtered.length === 0) {
+      listEl.innerHTML = `<div class="dept-empty-note">${candidates.length === 0 ? 'All active employees are already in this department.' : 'No matching employees found.'}</div>`;
+      return;
+    }
+
+    listEl.innerHTML = filtered.map(e => {
+      const idStr = String(e.id);
+      const checked = state.selectedMemberIds.has(idStr) ? 'checked' : '';
+      return `
+        <label class="dept-emp-picker-item">
+          <input type="checkbox" value="${OrgUI.esc(idStr)}" ${checked}>
+          <div class="dept-emp-picker-meta">
+            <span class="dept-emp-picker-name">${OrgUI.esc(e.name || 'Employee')}</span>
+            <span class="dept-emp-picker-sub">${OrgUI.esc(e.jobTitle || 'Member')}</span>
+          </div>
+        </label>
+      `;
+    }).join('');
+
+    listEl.querySelectorAll('input[type="checkbox"]').forEach(cb => {
+      cb.addEventListener('change', () => {
+        if (cb.checked) state.selectedMemberIds.add(cb.value);
+        else state.selectedMemberIds.delete(cb.value);
+        if (countEl) countEl.textContent = `${state.selectedMemberIds.size} selected`;
+      });
+    });
+  }
+
+  document.getElementById('df-emp-search')?.addEventListener('input', () => {
+    renderEmployeePicker();
+  });
+
   document.getElementById('df-tm-search')?.addEventListener('input', () => {
     renderDepartmentTeamsAndMembersModal();
   });
@@ -411,28 +429,6 @@
     if (!state.editingDeptId) {
       document.getElementById('df-code').value = OrgUI.generateCodePreview(e.target.value, 'DEPT');
     }
-  });
-
-  document.getElementById('btn-choose-dept-cover').addEventListener('click', () => {
-    document.getElementById('df-cover-file').click();
-  });
-
-  document.getElementById('df-cover-file').addEventListener('change', async (e) => {
-    const file = e.target.files[0];
-    if (!file) return;
-    try {
-      const uploaded = await OrgUI.uploadImage(file, 'departments');
-      state.uploadedCoverUrl = uploaded.url;
-      updateCoverPreview(uploaded.url);
-      OrgUI.showToast('Cover image uploaded');
-    } catch (err) {
-      OrgUI.showToast(err.message || 'Image upload failed', true);
-    }
-  });
-
-  document.getElementById('btn-clear-dept-cover').addEventListener('click', () => {
-    state.uploadedCoverUrl = null;
-    updateCoverPreview(null);
   });
 
   document.getElementById('dept-modal-form').addEventListener('submit', async (e) => {
@@ -450,33 +446,36 @@
 
     const headVal = document.getElementById('df-head').value || null;
     const assistVal = document.getElementById('df-assistant').value || null;
-    const mgrVal = document.getElementById('df-manager').value || null;
-    const parentVal = document.getElementById('df-parent').value || null;
+    const selectedMembers = Array.from(state.selectedMemberIds || []);
 
+    const existingDept = state.editingDeptId ? state.items.find(d => d.id === state.editingDeptId) : null;
     const payload = {
       name,
       description,
       subtitle: description.substring(0, 120),
-      category: document.getElementById('df-category').value || null,
-      icon: state.selectedIcon,
-      coverImageUrl: state.uploadedCoverUrl,
-      parentDepartmentId: parentVal,
+      category: (existingDept && existingDept.category) ? existingDept.category : null,
+      icon: (existingDept && existingDept.icon) ? existingDept.icon : 'building',
       departmentHeadId: headVal,
       assistantDepartmentHeadId: assistVal,
-      reportingManagerId: mgrVal,
       visibility: document.getElementById('df-visibility').value
     };
 
     if (state.editingDeptId) {
-      payload.clearParentDepartment = !parentVal;
       payload.clearDepartmentHead = !headVal;
       payload.clearAssistantDepartmentHead = !assistVal;
-      payload.clearReportingManager = !mgrVal;
+    } else if (selectedMembers.length > 0) {
+      payload.memberIds = selectedMembers;
     }
 
     try {
       if (state.editingDeptId) {
         await OrgUI.apiFetch(`/api/departments/${state.editingDeptId}`, { method: 'PUT', body: payload });
+        if (selectedMembers.length > 0) {
+          await OrgUI.apiFetch(`/api/departments/${state.editingDeptId}/members`, {
+            method: 'POST',
+            body: { memberIds: selectedMembers, role: 'Member', confirmReassign: true }
+          });
+        }
         OrgUI.showToast('Department updated');
       } else {
         await OrgUI.apiFetch('/api/departments', { method: 'POST', body: payload });

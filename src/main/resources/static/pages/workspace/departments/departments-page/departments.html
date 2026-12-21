@@ -23,7 +23,7 @@
   <link rel="stylesheet" href="/fragments/sidebar/sidebar.css?v=17">
   <link rel="stylesheet" href="/fragments/navbar/navbar.css?v=17">
   <link rel="stylesheet" href="/shared/css/org-management.css?v=10">
-  <link rel="stylesheet" href="/pages/workspace/departments/departments-page/departments.css?v=3">
+  <link rel="stylesheet" href="/pages/workspace/departments/departments-page/departments.css?v=5">
 </head>
 
 <body class="dashboard-body org-page-body">
@@ -39,7 +39,6 @@
           <p class="org-subtitle">Manage departments, teams, and organizational structure.</p>
         </div>
         <div class="org-header-actions">
-          <a href="/workspace/teams" class="org-btn-secondary">View All Teams</a>
           <button type="button" id="btn-create-dept" class="org-btn-primary org-hidden">+ Create Department</button>
         </div>
       </header>
@@ -225,42 +224,6 @@
                 placeholder="Describe the department's mandate, teams, and core responsibilities..."
                 required></textarea>
             </div>
-
-            <div class="org-form-grid-2">
-              <div class="org-field">
-                <label class="org-label" for="df-category">Department Category</label>
-                <select id="df-category" class="org-select">
-                  <option value="">None / Uncategorized</option>
-                </select>
-              </div>
-              <div class="org-field">
-                <label class="org-label" for="df-parent">Parent Department (Optional)</label>
-                <select id="df-parent" class="org-select">
-                  <option value="">Top-level department</option>
-                </select>
-              </div>
-            </div>
-
-            <div class="org-field">
-              <label class="org-label">Department Icon</label>
-              <div class="org-icon-grid" id="df-icon-picker"></div>
-            </div>
-
-            <div class="org-field">
-              <label class="org-label" for="df-cover-file">Department Cover Image (Optional)</label>
-              <div class="org-upload-zone">
-                <span id="df-cover-label">PNG, JPEG, WebP up to 5MB</span>
-                <div class="org-row-actions">
-                  <input type="file" id="df-cover-file" accept="image/png,image/jpeg,image/webp,image/gif"
-                    class="org-hidden">
-                  <button type="button" class="org-btn-secondary org-btn-sm" id="btn-choose-dept-cover">Upload
-                    Image</button>
-                  <button type="button" class="org-btn-secondary org-btn-sm org-hidden"
-                    id="btn-clear-dept-cover">Clear</button>
-                </div>
-              </div>
-              <div id="df-cover-preview" class="dept-cover-preview org-hidden"></div>
-            </div>
           </div>
 
           <!-- Section 2: Department Leadership -->
@@ -274,7 +237,7 @@
               </div>
             </div>
 
-            <div class="org-form-grid-3">
+            <div class="org-form-grid-2">
               <div class="org-field">
                 <label class="org-label" for="df-head">Department Head</label>
                 <select id="df-head" class="org-select">
@@ -287,11 +250,16 @@
                   <option value="">None (optional)</option>
                 </select>
               </div>
-              <div class="org-field">
-                <label class="org-label" for="df-manager">Reporting Manager</label>
-                <select id="df-manager" class="org-select">
-                  <option value="">None (optional)</option>
-                </select>
+            </div>
+
+            <div class="org-field" id="df-add-employees-wrap" style="margin-top:0.75rem;">
+              <div class="dept-emp-picker-head">
+                <label class="org-label" for="df-emp-search" style="margin:0;">Add Employees (Optional)</label>
+                <span class="dept-emp-count-pill" id="df-emp-selected-count">0 selected</span>
+              </div>
+              <div class="dept-emp-picker-box">
+                <input type="text" id="df-emp-search" class="org-input" placeholder="Search employees to add...">
+                <div class="dept-emp-picker-list" id="df-emp-picker-list"></div>
               </div>
             </div>
           </div>
@@ -409,7 +377,7 @@
   <script src="/fragments/navbar/navbar.js?v=17"></script>
   <script src="/shared/js/org-management.js?v=7"></script>
   <script src="/pages/workspace/components/workspace-scope-filter.js?v=7"></script>
-  <script src="/pages/workspace/departments/departments-page/departments.js?v=4"></script>
+  <script src="/pages/workspace/departments/departments-page/departments.js?v=10"></script>
 </body>
 
 </html>

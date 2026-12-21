@@ -319,8 +319,6 @@ public class WorkspaceDemoSeederService {
                     .name(d.name())
                     .subtitle(d.category() + " Division")
                     .description(d.desc())
-                    .category(d.category())
-                    .icon(d.icon())
                     .visibility(d.visibility())
                     .status("ACTIVE")
                     .allowTeamCreation(true)
@@ -388,7 +386,7 @@ public class WorkspaceDemoSeederService {
                     .build());
             userSkillRepository.save(UserSkill.builder()
                     .user(u)
-                    .skillName(departments.get(es.deptIdx()).getCategory() + " Delivery")
+                    .skillName(departments.get(es.deptIdx()).getName() + " Delivery")
                     .proficiencyLevel(es.role() == MembershipRole.MEMBER ? "ADVANCED" : "EXPERT")
                     .yearsOfExperience(3 + (i % 7))
                     .build());
@@ -444,7 +442,6 @@ public class WorkspaceDemoSeederService {
             dept.setHeadEmployee(headEmp);
             dept.setDepartmentHead(headUser);
             dept.setAssistantDepartmentHead(asstEmp);
-            dept.setReportingManager(ownerEmp);
             departmentRepository.save(dept);
 
             departmentHeadAssignmentRepository.save(DepartmentHeadAssignment.builder()
@@ -1373,8 +1370,8 @@ public class WorkspaceDemoSeederService {
         jdbcTemplate.update("UPDATE calendar_events SET meeting_id = NULL WHERE organization_id = ?", orgId);
         jdbcTemplate.update("UPDATE calendar_commitments SET target_event_id = NULL WHERE organization_id = ?", orgId);
         jdbcTemplate.update(
-                "UPDATE departments SET parent_department_id = NULL, head_employee_id = NULL, " +
-                "assistant_department_head_id = NULL, reporting_manager_id = NULL, department_head_id = NULL WHERE organization_id = ?", orgId);
+                "UPDATE departments SET head_employee_id = NULL, " +
+                "assistant_department_head_id = NULL, department_head_id = NULL WHERE organization_id = ?", orgId);
         jdbcTemplate.update("UPDATE employees SET department_id = NULL, reporting_manager_id = NULL WHERE organization_id = ?", orgId);
 
         jdbcTemplate.update(

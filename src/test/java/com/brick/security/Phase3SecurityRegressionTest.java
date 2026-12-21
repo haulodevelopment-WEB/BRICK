@@ -2,6 +2,8 @@ package com.brick.security;
 
 import com.brick.employee.entity.Department;
 import com.brick.employee.repository.DepartmentRepository;
+import com.brick.team.entity.Team;
+import com.brick.team.repository.TeamRepository;
 import com.brick.organization.entity.MembershipRole;
 import com.brick.organization.entity.MembershipStatus;
 import com.brick.organization.entity.Organization;
@@ -49,6 +51,7 @@ class Phase3SecurityRegressionTest {
     @Autowired private UserRepository userRepository;
     @Autowired private OrganizationMembershipRepository membershipRepository;
     @Autowired private DepartmentRepository departmentRepository;
+    @Autowired private TeamRepository teamRepository;
     @Autowired private ProjectRepository projectRepository;
     @Autowired private PasswordEncoder passwordEncoder;
 
@@ -96,27 +99,38 @@ class Phase3SecurityRegressionTest {
                 .filter(o -> ("Phase3 Org " + suffixA).equals(o.getName()))
                 .findFirst().orElseThrow();
 
-        String fileName = "dept_" + suffixA + ".png";
-        Path uploadDir = Paths.get("uploads", "departments").toAbsolutePath().normalize();
+        String fileName = "team_" + suffixA + ".png";
+        Path uploadDir = Paths.get("uploads", "teams").toAbsolutePath().normalize();
         Files.createDirectories(uploadDir);
         Path tempFile = uploadDir.resolve(fileName);
         Files.write(tempFile, new byte[]{(byte) 0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A});
         try {
             Department deptA = departmentRepository.save(Department.builder()
+                    .organization(orgA)
+                    .departmentCode("DP-" + suffixA.substring(0, 6).toUpperCase())
+                    .name("Dept " + suffixA)
+                    .status("ACTIVE")
+                    .visibility("ORGANIZATION")
+                    .allowTeamCreation(true)
+                    .build());
+            Team teamA = teamRepository.save(Team.builder()
                     .id(UUID.randomUUID())
                     .organization(orgA)
-                    .name("Dept " + suffixA)
-                    .coverImageUrl("/uploads/departments/" + fileName)
+                    .department(deptA)
+                    .code("TM-" + suffixA.substring(0, 6).toUpperCase())
+                    .name("Team " + suffixA)
+                    .description("Phase 3 team")
+                    .logoUrl("/uploads/teams/" + fileName)
                     .status("ACTIVE")
                     .build());
-            assertThat(deptA.getId()).isNotNull();
+            assertThat(teamA.getId()).isNotNull();
 
-            // Same-org user can fetch the department asset
-            mockMvc.perform(get("/uploads/departments/" + fileName).session(sessionA))
+            // Same-org user can fetch the team asset
+            mockMvc.perform(get("/uploads/teams/" + fileName).session(sessionA))
                     .andExpect(status().isOk());
 
             // Cross-org user is blocked
-            mockMvc.perform(get("/uploads/departments/" + fileName).session(sessionB))
+            mockMvc.perform(get("/uploads/teams/" + fileName).session(sessionB))
                     .andExpect(status().isForbidden());
 
             // Orphaned/unlinked upload file without DB ownership is denied
@@ -124,14 +138,14 @@ class Phase3SecurityRegressionTest {
             Path orphanFile = uploadDir.resolve(orphanName);
             Files.write(orphanFile, new byte[]{(byte) 0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A});
             try {
-                mockMvc.perform(get("/uploads/departments/" + orphanName).session(sessionA))
+                mockMvc.perform(get("/uploads/teams/" + orphanName).session(sessionA))
                         .andExpect(status().isForbidden());
             } finally {
                 Files.deleteIfExists(orphanFile);
             }
 
             // Path traversal attempt is rejected
-            mockMvc.perform(get("/uploads/departments/..secret.png").session(sessionA))
+            mockMvc.perform(get("/uploads/teams/..secret.png").session(sessionA))
                     .andExpect(status().isBadRequest());
 
             Project projectA = projectRepository.save(Project.builder()

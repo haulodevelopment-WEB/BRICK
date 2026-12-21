@@ -124,8 +124,8 @@ public class WorkspaceDemoSeederIntegrationTest {
         jdbcTemplate.update("UPDATE meetings SET calendar_event_id = NULL WHERE organization_id = ?", orgId);
         jdbcTemplate.update("UPDATE calendar_events SET meeting_id = NULL WHERE organization_id = ?", orgId);
         jdbcTemplate.update("UPDATE calendar_commitments SET target_event_id = NULL WHERE organization_id = ?", orgId);
-        jdbcTemplate.update("UPDATE departments SET parent_department_id = NULL, head_employee_id = NULL, assistant_department_head_id = NULL, reporting_manager_id = NULL, department_head_id = NULL WHERE organization_id = ?", orgId);
-        jdbcTemplate.update("UPDATE employees SET department_id = NULL, reporting_manager_id = NULL WHERE organization_id = ?", orgId);
+        jdbcTemplate.update("UPDATE departments SET head_employee_id = NULL, assistant_department_head_id = NULL, department_head_id = NULL WHERE organization_id = ?", orgId);
+        jdbcTemplate.update("UPDATE employees SET department_id = NULL WHERE organization_id = ?", orgId);
         String[] tables = {
                 "personal_messages", "personal_conversation_members", "personal_conversations",
                 "deadline_reminders", "inbox_items", "inbox_actions", "notifications",

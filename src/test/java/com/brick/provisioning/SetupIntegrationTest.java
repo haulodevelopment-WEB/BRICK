@@ -114,7 +114,7 @@ public class SetupIntegrationTest {
         jdbcTemplate.execute("DELETE FROM department_members");
         jdbcTemplate.execute("DELETE FROM team_lead_assignments");
         jdbcTemplate.execute("DELETE FROM department_head_assignments");
-        jdbcTemplate.execute("UPDATE departments SET head_employee_id = NULL, assistant_department_head_id = NULL, reporting_manager_id = NULL, parent_department_id = NULL");
+        jdbcTemplate.execute("UPDATE departments SET head_employee_id = NULL, assistant_department_head_id = NULL");
         jdbcTemplate.execute("UPDATE teams SET team_lead_id = NULL, assistant_team_lead_id = NULL");
         jdbcTemplate.execute("UPDATE employees SET reporting_manager_id = NULL, department_id = NULL");
         jdbcTemplate.execute("DELETE FROM employees");
@@ -1115,7 +1115,7 @@ public class SetupIntegrationTest {
                         .with(csrf())
                         .session(session)
                         .contentType(MediaType.APPLICATION_JSON)
-                        .content("{\"title\":\"Solo Review\",\"meetingType\":\"GENERAL\",\"meetingDate\":\"2026-12-20\",\"startTime\":\"10:00\",\"endTime\":\"10:30\",\"personal\":true}"))
+                        .content("{\"title\":\"Solo Review\",\"meetingType\":\"GENERAL\",\"meetingDate\":\"" + java.time.LocalDate.now().plusDays(1) + "\",\"startTime\":\"10:00\",\"endTime\":\"10:30\",\"personal\":true}"))
                 .andExpect(status().isCreated());
 
         // 5. Submit daily update

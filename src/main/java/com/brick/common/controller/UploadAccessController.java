@@ -98,11 +98,7 @@ public class UploadAccessController {
     private void authorizeScopeAccess(AccessContext ctx, String scope, String publicUrl) {
         switch (scope) {
             case "departments" -> {
-                Department dept = departmentRepository.findFirstByCoverImageUrl(publicUrl).orElse(null);
-                if (dept == null || dept.getOrganization() == null
-                        || !Objects.equals(dept.getOrganization().getId(), ctx.organization().getId())) {
-                    throw new ForbiddenException("Access denied to department asset");
-                }
+                throw new ForbiddenException("Access denied to department asset");
             }
             case "teams" -> {
                 Team team = teamRepository.findFirstByLogoUrl(publicUrl).orElse(null);
