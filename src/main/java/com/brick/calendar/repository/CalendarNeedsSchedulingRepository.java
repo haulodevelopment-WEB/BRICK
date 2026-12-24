@@ -7,6 +7,6 @@ import java.util.List;
 import java.util.UUID;
 
 public interface CalendarNeedsSchedulingRepository extends JpaRepository<CalendarNeedsScheduling, UUID> {
-    List<CalendarNeedsScheduling> findByOrganizationIdAndIsResolvedFalse(UUID organizationId);
+    List<CalendarNeedsScheduling> findByOrganizationIdOrderByCreatedAtAsc(UUID organizationId);
     long countByOrganizationId(UUID organizationId);
 }

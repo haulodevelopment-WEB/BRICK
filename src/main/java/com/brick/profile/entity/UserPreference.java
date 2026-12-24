@@ -65,6 +65,25 @@ public class UserPreference {
     @Builder.Default
     private Boolean desktopNotifications = true;
 
+    @Column(name = "welcome_checklist_dismissed", nullable = false)
+    @Builder.Default
+    private Boolean welcomeChecklistDismissed = false;
+
+    @Column(name = "review_nudge_days", nullable = false)
+    @Builder.Default
+    private Integer reviewNudgeDays = 3;
+
+    @Column(name = "weekly_review_dismissed_week", length = 10)
+    private String weeklyReviewDismissedWeek;
+
+    @Column(name = "daily_checkin_enabled", nullable = false)
+    @Builder.Default
+    private Boolean dailyCheckinEnabled = false;
+
+    @Column(name = "daily_checkin_reminder_time", nullable = false, length = 5)
+    @Builder.Default
+    private String dailyCheckinReminderTime = "17:00";
+
     @CreationTimestamp
     @Column(name = "created_at", nullable = false, updatable = false)
     private Instant createdAt;
@@ -85,5 +104,9 @@ public class UserPreference {
         if (this.calendarView == null) this.calendarView = "week";
         if (this.defaultCalendar == null) this.defaultCalendar = "brick";
         if (this.desktopNotifications == null) this.desktopNotifications = true;
+        if (this.welcomeChecklistDismissed == null) this.welcomeChecklistDismissed = false;
+        if (this.reviewNudgeDays == null) this.reviewNudgeDays = 3;
+        if (this.dailyCheckinEnabled == null) this.dailyCheckinEnabled = false;
+        if (this.dailyCheckinReminderTime == null || this.dailyCheckinReminderTime.isBlank()) this.dailyCheckinReminderTime = "17:00";
     }
 }

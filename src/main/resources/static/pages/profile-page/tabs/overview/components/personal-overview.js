@@ -682,8 +682,9 @@
     const tm = personalData?.timeStats || {};
     const legacyProjects = legacyOverview?.currentProjects || [];
     const legacyActivity = legacyOverview?.recentActivity || [];
+    const isPersonal = String(document.documentElement.dataset.accountType || window.Auth?.getCurrentUser?.()?.accountType || '').toUpperCase() === 'PERSONAL';
     const effectiveRole = profile?.organizationRole || profile?.role;
-    const isAdminOrOwner = effectiveRole === 'OWNER' || effectiveRole === 'ADMIN';
+    const isAdminOrOwner = !isPersonal && (effectiveRole === 'OWNER' || effectiveRole === 'ADMIN');
 
     const projPaged = filterAndSortRows(
       ps.completedProjects || [],

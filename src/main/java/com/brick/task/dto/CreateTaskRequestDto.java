@@ -23,4 +23,7 @@ public class CreateTaskRequestDto {
     private String projectTag;   // Fallback string for project name
     private UUID assigneeId;
     private LocalDate dueDate;
+    private String blockerReason;
+    private String sourceType;
+    private UUID sourceId;
 }

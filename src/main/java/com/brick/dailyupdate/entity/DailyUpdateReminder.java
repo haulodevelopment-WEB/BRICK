@@ -42,9 +42,6 @@ public class DailyUpdateReminder {
     @Column(name = "reminder_type", nullable = false, length = 40)
     private String reminderType;
 
-    @Column(name = "delivered_at")
-    private Instant deliveredAt;
-
     @Column(name = "dismissed_at")
     private Instant dismissedAt;
 

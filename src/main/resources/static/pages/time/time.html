@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>brick — time log.</title>
+  <link rel="icon" type="image/png" href="/assets/bric-icon.png" data-company="icon">
+  <script>
+    (function () {
+      var t = localStorage.getItem('brick-theme') || 'light';
+      document.documentElement.dataset.theme = t;
+      try {
+        var acct = localStorage.getItem('brick-account-type');
+        if (acct === 'PERSONAL' || acct === 'ORGANIZATION') {
+          document.documentElement.dataset.accountType = acct;
+        }
+      } catch (_) {}
+      if (localStorage.getItem('brick-sidebar-collapsed') === 'true') {
+        document.documentElement.classList.add('sidebar-collapsed');
+      }
+    })();
+  </script>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap">
+  <link rel="stylesheet" href="/fragments/fonts/fonts.css?v=12">
+  <link rel="stylesheet" href="/fragments/theme/theme.css?v=20">
+  <link rel="stylesheet" href="/fragments/theme/reset.css">
+  <link rel="stylesheet" href="/fragments/sidebar/sidebar.css?v=17">
+  <link rel="stylesheet" href="/fragments/navbar/navbar.css?v=17">
+  <link rel="stylesheet" href="time.css?v=1">
+</head>
+<body class="dashboard-body">
+  <div class="dash-master-wrapper">
+    <div id="sidebar-mount" class="sidebar-mount-area"></div>
+    <div class="dash-main-area">
+      <div id="navbar-mount" class="navbar-mount-area"></div>
+
+      <main class="tm-page-wrap">
+        <header class="tm-header">
+          <div>
+            <div class="tm-eyebrow">MANUAL TIME LOG</div>
+            <h1 class="tm-title">time<span class="tm-title-dot">.</span></h1>
+            <p class="tm-subtitle">Track where your hours went by day or week, grouped by project.</p>
+          </div>
+          <button type="button" class="tm-btn tm-btn--primary" id="btn-log-time">+ Log Time</button>
+        </header>
+
+        <section class="tm-toolbar" aria-label="Time log filters">
+          <div class="tm-seg" role="tablist" aria-label="View mode">
+            <button type="button" class="tm-seg-btn active" data-view="day" id="btn-view-day">Day</button>
+            <button type="button" class="tm-seg-btn" data-view="week" id="btn-view-week">Week</button>
+          </div>
+
+          <div class="tm-nav-group">
+            <button type="button" class="tm-btn" id="btn-prev" aria-label="Previous period">&larr;</button>
+            <input type="date" class="tm-date-input" id="tm-date-picker" aria-label="Select date">
+            <button type="button" class="tm-btn" id="btn-next" aria-label="Next period">&rarr;</button>
+            <button type="button" class="tm-btn" id="btn-today">Today</button>
+          </div>
+        </section>
+
+        <section class="tm-summary-strip" aria-label="Summary">
+          <div class="tm-stat-card">
+            <div class="tm-stat-label" id="tm-period-label">Selected day</div>
+            <div class="tm-stat-value" id="tm-period-range">—</div>
+          </div>
+          <div class="tm-stat-card">
+            <div class="tm-stat-label">Total Logged</div>
+            <div class="tm-stat-value" id="tm-total-duration">0m</div>
+          </div>
+          <div class="tm-stat-card">
+            <div class="tm-stat-label">Entries</div>
+            <div class="tm-stat-value" id="tm-entry-count">0</div>
+          </div>
+        </section>
+
+        <section class="tm-week-bars" id="tm-week-bars" style="display:none;" aria-label="Daily breakdown"></section>
+
+        <section class="tm-groups" id="tm-groups" aria-label="Time entries grouped by project"></section>
+      </main>
+    </div>
+  </div>
+
+  <!-- Log / Edit Time Modal -->
+  <div class="tm-modal-backdrop" id="tm-modal" role="dialog" aria-modal="true" aria-labelledby="tm-modal-title">
+    <div class="tm-modal-card">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:1rem;">
+        <h2 id="tm-modal-title" style="margin:0;font-size:1.15rem;font-weight:800;">Log time entry</h2>
+        <button type="button" class="tm-btn" id="btn-close-modal" aria-label="Close">&times;</button>
+      </div>
+
+      <form id="tm-form">
+        <div class="tm-field">
+          <label for="tm-entry-date">Date *</label>
+          <input type="date" id="tm-entry-date" class="tm-input" required>
+        </div>
+
+        <div class="tm-form-grid">
+          <div class="tm-field">
+            <label for="tm-start-time">Start time (optional)</label>
+            <input type="time" id="tm-start-time" class="tm-input">
+          </div>
+          <div class="tm-field">
+            <label for="tm-end-time">End time (optional)</label>
+            <input type="time" id="tm-end-time" class="tm-input">
+          </div>
+        </div>
+
+        <div class="tm-field">
+          <label for="tm-duration-mins">Duration (minutes) *</label>
+          <input type="number" id="tm-duration-mins" class="tm-input" min="1" max="1440" placeholder="e.g. 90" required>
+        </div>
+
+        <div class="tm-form-grid">
+          <div class="tm-field">
+            <label for="tm-project-select">Project (optional)</label>
+            <select id="tm-project-select" class="tm-select">
+              <option value="">No project</option>
+            </select>
+          </div>
+          <div class="tm-field">
+            <label for="tm-task-select">Task (optional)</label>
+            <select id="tm-task-select" class="tm-select">
+              <option value="">No linked task</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="tm-field">
+          <label for="tm-note-input">Note (optional)</label>
+          <textarea id="tm-note-input" class="tm-textarea" rows="2" maxlength="500" placeholder="What did you work on?"></textarea>
+        </div>
+
+        <div class="tm-error" id="tm-form-error"></div>
+
+        <div style="display:flex;justify-content:flex-end;gap:0.5rem;">
+          <button type="button" class="tm-btn" id="btn-cancel-modal">Cancel</button>
+          <button type="submit" class="tm-btn tm-btn--primary" id="btn-save-entry">Save Entry</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div class="tm-toast" id="tm-toast"></div>
+
+  <script src="/fragments/company-data/company-data.js?v=2"></script>
+  <script src="/shared/js/api.js?v=10"></script>
+  <script src="/shared/js/auth.js?v=11"></script>
+  <script src="/fragments/sidebar/sidebar.js?v=23"></script>
+  <script src="/fragments/navbar/navbar.js?v=18"></script>
+  <script src="time.js?v=1"></script>
+</body>
+</html>

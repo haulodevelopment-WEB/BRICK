@@ -6,10 +6,26 @@
 const Auth = (() => {
   let currentUser = null;
 
+  // Apply last-known account type immediately before async session check to prevent role flash
+  try {
+    const cachedType = localStorage.getItem('brick-account-type');
+    if (cachedType === 'PERSONAL' || cachedType === 'ORGANIZATION') {
+      document.documentElement.dataset.accountType = cachedType;
+    }
+  } catch (_) {}
+
+  function syncAccountType(user) {
+    if (!user || !user.accountType) return;
+    const acct = String(user.accountType).toUpperCase();
+    document.documentElement.dataset.accountType = acct;
+    try { localStorage.setItem('brick-account-type', acct); } catch (_) {}
+  }
+
   async function checkSession() {
     try {
       const user = await Api.get('/api/auth/me');
       currentUser = user;
+      syncAccountType(user);
       return user;
     } catch (err) {
       currentUser = null;
@@ -20,6 +36,7 @@ const Auth = (() => {
   async function login(email, password) {
     const authResponse = await Api.post('/api/auth/login', { email, password });
     currentUser = authResponse ? authResponse.user : null;
+    syncAccountType(currentUser);
     return authResponse;
   }
 
@@ -30,6 +47,8 @@ const Auth = (() => {
       console.warn('Logout network error, clearing local state anyway');
     } finally {
       currentUser = null;
+      try { localStorage.removeItem('brick-account-type'); } catch (_) {}
+      delete document.documentElement.dataset.accountType;
       window.location.href = '/pages/login-register/login/login.html?logout=true';
     }
   }

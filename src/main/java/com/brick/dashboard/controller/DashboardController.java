@@ -73,4 +73,9 @@ public class DashboardController {
         String projectId = payload.get("projectId");
         return ResponseEntity.ok(dashboardService.addTask(column, title, tag, projectId));
     }
+
+    @PostMapping("/weekly-review/dismiss")
+    public ResponseEntity<ApiResponse<Map<String, Object>>> dismissWeeklyReviewPrompt() {
+        return ResponseEntity.ok(ApiResponse.success(dashboardService.dismissWeeklyReviewPrompt()));
+    }
 }

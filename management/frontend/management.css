@@ -403,6 +403,24 @@ html[data-theme="dark"] .mgmt-badge--suspended {
   color: #15803d;
 }
 
+.mgmt-actions-cell {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.mgmt-action-btn--delete {
+  border-color: #fca5a5;
+  background: #dc2626;
+  color: #ffffff;
+}
+
+html[data-theme="dark"] .mgmt-action-btn--delete {
+  border-color: rgba(239, 68, 68, 0.55);
+  background: #b91c1c;
+  color: #ffffff;
+}
+
 html[data-theme="dark"] .mgmt-action-btn--suspend {
   border-color: rgba(239, 68, 68, 0.35);
   background: rgba(239, 68, 68, 0.14);

@@ -38,10 +38,6 @@ public class CalendarNeedsScheduling {
     @Builder.Default
     private String actionLabel = "Find a time";
 
-    @Column(name = "is_resolved", nullable = false)
-    @Builder.Default
-    private Boolean isResolved = false;
-
     @CreationTimestamp
     @Column(name = "created_at", nullable = false, updatable = false)
     private Instant createdAt;

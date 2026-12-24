@@ -2,8 +2,10 @@ package com.brick.task.service;
 
 import com.brick.activity.entity.ActivityEventType;
 import com.brick.common.exception.BadRequestException;
+import com.brick.common.exception.FieldValidationException;
 import com.brick.common.exception.ForbiddenException;
 import com.brick.common.exception.ResourceNotFoundException;
+import com.brick.common.time.UserTimezoneResolver;
 import com.brick.dashboard.dto.PriorityTaskDto;
 import com.brick.organization.entity.MembershipStatus;
 import com.brick.organization.entity.Organization;
@@ -64,6 +66,27 @@ public class TaskService {
     private final TaskHistoryService taskHistoryService;
     private final ProjectActivityRecorder projectActivityRecorder;
     private final TaskSubtaskRepository taskSubtaskRepository;
+    private final UserTimezoneResolver userTimezoneResolver;
+
+    private static boolean isPersonal(Organization org) {
+        return org != null && "PERSONAL".equalsIgnoreCase(org.getAccountType());
+    }
+
+    private static boolean isValidPersonalTransition(TaskStatus from, TaskStatus to) {
+        if (from == to) return true;
+        return switch (from) {
+            case TODO -> to == TaskStatus.IN_PROGRESS || to == TaskStatus.BLOCKED
+                    || to == TaskStatus.COMPLETED || to == TaskStatus.CANCELLED;
+            case IN_PROGRESS -> to == TaskStatus.IN_REVIEW || to == TaskStatus.BLOCKED
+                    || to == TaskStatus.COMPLETED || to == TaskStatus.TODO || to == TaskStatus.CANCELLED;
+            case IN_REVIEW -> to == TaskStatus.COMPLETED || to == TaskStatus.IN_PROGRESS
+                    || to == TaskStatus.BLOCKED;
+            case BLOCKED -> to == TaskStatus.IN_PROGRESS || to == TaskStatus.TODO
+                    || to == TaskStatus.CANCELLED;
+            case COMPLETED -> to == TaskStatus.IN_PROGRESS || to == TaskStatus.TODO;
+            case CANCELLED -> to == TaskStatus.TODO;
+        };
+    }
 
     @Transactional
     public PriorityTaskDto createTask(CreateTaskRequestDto request) {
@@ -114,16 +137,19 @@ public class TaskService {
             };
         }
 
-        // 3. Resolve Due Date
+        // 3. Resolve Due Date (uses UserTimezoneResolver fallback chain)
+        LocalDate today = userTimezoneResolver.today(currentUser.getId(), organization.getId());
         LocalDate dueDate = request.getDueDate();
+        List<String> warnings = new ArrayList<>();
         if (dueDate == null) {
-            LocalDate today = LocalDate.now(java.time.ZoneId.systemDefault());
             final KanbanColumn dueDateCol = (column != null) ? column : KanbanColumn.NOW;
             dueDate = switch (dueDateCol) {
                 case NOW -> today;
                 case NEXT -> today.plusDays(1);
                 default -> today.plusDays(7);
             };
+        } else if (isPersonal(organization) && dueDate.isBefore(today)) {
+            warnings.add("Due date is in the past");
         }
 
         // 4. Resolve Project (validating multi-tenant isolation & visibility)
@@ -153,10 +179,10 @@ public class TaskService {
             }
         }
 
-        // 5. Resolve Assignee (must be ACTIVE member of the organization)
+        // 5. Resolve Assignee (must be ACTIVE member of the organization; PERSONAL forces caller)
         requireProjectAllowsTaskExecution(project);
         User assignee = currentUser;
-        if (request.getAssigneeId() != null) {
+        if (!isPersonal(organization) && request.getAssigneeId() != null) {
             OrganizationMembership mem = membershipRepository
                     .findByOrganizationIdAndUserId(organization.getId(), request.getAssigneeId())
                     .filter(m -> m.getStatus() == MembershipStatus.ACTIVE)
@@ -182,6 +208,10 @@ public class TaskService {
                 default -> throw new BadRequestException("Unsupported initial task status: " + request.getStatus());
             };
         }
+        String blockerReason = request.getBlockerReason() != null ? request.getBlockerReason().trim() : null;
+        if (isPersonal(organization) && initialStatus == TaskStatus.BLOCKED && (blockerReason == null || blockerReason.isEmpty())) {
+            throw new FieldValidationException("blockerReason", "A short reason is required when marking a task as Blocked");
+        }
 
         // 6. Compute column order
         int nextOrder = taskRepository.findMaxColumnOrderByOrganizationIdAndKanbanColumn(organization.getId(), column)
@@ -199,7 +229,13 @@ public class TaskService {
                 .priority(priority)
                 .status(initialStatus)
                 .isBlocked(initialStatus == TaskStatus.BLOCKED)
+                .blockerReason(initialStatus == TaskStatus.BLOCKED ? blockerReason : null)
+                .progressPercent(initialStatus == TaskStatus.COMPLETED ? 100 : null)
                 .completedAt(initialStatus == TaskStatus.COMPLETED ? Instant.now() : null)
+                .sourceType(request.getSourceType() != null && !request.getSourceType().isBlank()
+                        ? request.getSourceType().trim().toUpperCase(Locale.ROOT)
+                        : "MANUAL")
+                .sourceId(request.getSourceId())
                 .kanbanColumn(column)
                 .columnOrder(nextOrder)
                 .dueDate(dueDate)
@@ -274,7 +310,11 @@ public class TaskService {
         ));
 
         log.info("Successfully created task '{}' ({}) in org {}", task.getTitle(), task.getId(), organization.getId());
-        return toPriorityTaskDto(task, "01");
+        PriorityTaskDto dto = toPriorityTaskDto(task, "01");
+        if (!warnings.isEmpty()) {
+            dto.setWarnings(warnings);
+        }
+        return dto;
     }
 
     @Transactional(readOnly = true)
@@ -391,10 +431,13 @@ public class TaskService {
                 .indexNum(indexNum)
                 .columnOrder(task.getColumnOrder())
                 .title(task.getTitle())
+                .projectId(task.getProject() != null ? task.getProject().getId().toString() : null)
                 .tag(task.getProject() != null ? task.getProject().getName() : "General")
+                .taskStatus(task.getStatus() != null ? task.getStatus().name() : null)
                 .dueDateLabel(dueLabel)
                 .dotColor(dot)
                 .completed(task.getStatus() == TaskStatus.COMPLETED)
+                .blockerReason(task.getBlockerReason())
                 .build();
     }
 
@@ -421,6 +464,8 @@ public class TaskService {
         Task task = requireAuthorizedTaskForEdit(ctx, taskId);
         requireProjectAllowsTaskExecution(task.getProject());
 
+        boolean personal = isPersonal(task.getOrganization());
+        List<String> warnings = new ArrayList<>();
         if (req.getTitle() != null && !req.getTitle().isBlank()) {
             task.setTitle(req.getTitle().trim());
         }
@@ -429,6 +474,9 @@ public class TaskService {
         }
         if (req.getDueDate() != null) {
             task.setDueDate(req.getDueDate());
+            if (personal && req.getDueDate().isBefore(userTimezoneResolver.today(ctx.user().getId(), ctx.organization().getId()))) {
+                warnings.add("Due date is in the past");
+            }
         }
         if (req.getColumnOrder() != null) {
             task.setColumnOrder(req.getColumnOrder());
@@ -447,7 +495,9 @@ public class TaskService {
                 throw new BadRequestException("Invalid kanban column: " + req.getColumn());
             }
         }
-        if (req.getAssigneeId() != null) {
+        if (personal) {
+            task.setAssignee(ctx.user());
+        } else if (req.getAssigneeId() != null) {
             User assignee = userRepository.findById(req.getAssigneeId())
                     .orElseThrow(() -> new BadRequestException("Assignee user not found"));
             task.setAssignee(assignee);
@@ -461,11 +511,41 @@ public class TaskService {
                 throw new BadRequestException("Invalid task status: " + req.getStatus());
             }
             TaskStatus prevStatus = task.getStatus();
+            String historyNote = null;
+            if (personal) {
+                if (!isValidPersonalTransition(prevStatus, nextStatus)) {
+                    throw new BadRequestException("Invalid task status transition from " + prevStatus.name() + " to " + nextStatus.name());
+                }
+                if (nextStatus == TaskStatus.BLOCKED) {
+                    String br = req.getBlockerReason() != null ? req.getBlockerReason().trim() : "";
+                    if (br.isEmpty()) {
+                        throw new FieldValidationException("blockerReason", "A short reason is required when entering Blocked status");
+                    }
+                    task.setBlockerReason(br);
+                    task.setBlocked(true);
+                    historyNote = br;
+                } else {
+                    task.setBlocked(false);
+                    if (prevStatus == TaskStatus.BLOCKED) {
+                        task.setBlockerReason(null);
+                    }
+                    if (prevStatus == TaskStatus.IN_REVIEW && nextStatus == TaskStatus.IN_PROGRESS
+                            && req.getReason() != null && !req.getReason().isBlank()) {
+                        historyNote = req.getReason().trim();
+                    }
+                }
+                if (nextStatus == TaskStatus.COMPLETED) {
+                    task.setProgressPercent(100);
+                }
+            }
             task.setStatus(nextStatus);
             if (nextStatus == TaskStatus.COMPLETED && prevStatus != TaskStatus.COMPLETED) {
                 task.setCompletedAt(Instant.now());
             } else if (nextStatus != TaskStatus.COMPLETED) {
                 task.setCompletedAt(null);
+            }
+            if (personal && prevStatus != nextStatus) {
+                taskHistoryService.recordStatusTransition(task, prevStatus, nextStatus, ctx.user(), historyNote);
             }
         }
 
@@ -473,7 +553,11 @@ public class TaskService {
         if (task.getProject() != null) {
             eventPublisher.publishEvent(new ProjectHealthRecalcEvent(task.getProject().getId(), "Task updated"));
         }
-        return toPriorityTaskDto(task, "01");
+        PriorityTaskDto dto = toPriorityTaskDto(task, "01");
+        if (!warnings.isEmpty()) {
+            dto.setWarnings(warnings);
+        }
+        return dto;
     }
 
     @Transactional
@@ -533,7 +617,16 @@ public class TaskService {
                 .seqNum(req.getSeqNum() != null ? req.getSeqNum() : nextSeq)
                 .build();
         subtask = taskSubtaskRepository.save(subtask);
-        return toSubtaskDto(subtask);
+        TaskSubtaskDto dto = toSubtaskDto(subtask);
+        if (isPersonal(task.getOrganization())
+                && subtask.isCompleted()
+                && task.getStatus() != TaskStatus.COMPLETED) {
+            List<TaskSubtask> allSubs = taskSubtaskRepository.findByTaskIdOrderBySeqNumAsc(task.getId());
+            if (!allSubs.isEmpty() && allSubs.stream().allMatch(TaskSubtask::isCompleted)) {
+                dto.setPromptCompleteTask(true);
+            }
+        }
+        return dto;
     }
 
     @Transactional
@@ -558,7 +651,16 @@ public class TaskService {
             subtask.setSeqNum(req.getSeqNum());
         }
         subtask = taskSubtaskRepository.save(subtask);
-        return toSubtaskDto(subtask);
+        TaskSubtaskDto dto = toSubtaskDto(subtask);
+        if (isPersonal(task.getOrganization())
+                && subtask.isCompleted()
+                && task.getStatus() != TaskStatus.COMPLETED) {
+            List<TaskSubtask> allSubs = taskSubtaskRepository.findByTaskIdOrderBySeqNumAsc(task.getId());
+            if (!allSubs.isEmpty() && allSubs.stream().allMatch(TaskSubtask::isCompleted)) {
+                dto.setPromptCompleteTask(true);
+            }
+        }
+        return dto;
     }
 
     @Transactional

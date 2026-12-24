@@ -104,6 +104,12 @@ public class DailyUpdateWorkflowService {
     private final ApplicationEventPublisher eventPublisher;
     private final ImageStorageService imageStorageService;
 
+    private volatile Clock clock = Clock.systemDefaultZone();
+
+    public void setClock(Clock clock) {
+        this.clock = clock != null ? clock : Clock.systemDefaultZone();
+    }
+
     @Transactional(readOnly = true)
     public MyTodayContextDto getMyTodayContext(UUID requestedProjectId, LocalDate reportDate) {
         AccessContext ctx = accessService.requireAuthenticatedContext();
@@ -890,13 +896,14 @@ public class DailyUpdateWorkflowService {
             validateBeforeSubmission(ctx, update, req, policy);
         }
 
-        Instant now = Instant.now();
+        Instant now = Instant.now(this.clock);
+        ZoneId clockZone = this.clock.getZone() != null ? this.clock.getZone() : ZoneId.systemDefault();
         if (willSubmit) {
             if (targetStatus == DailyUpdateStatus.RESUBMITTED || currentStatus == DailyUpdateStatus.NEEDS_CLARIFICATION) {
                 targetStatus = DailyUpdateStatus.RESUBMITTED;
                 update.setResubmittedAt(now);
             } else {
-                boolean late = update.isLate() || policyService.isSubmissionLate(policy, update.getUpdateDate(), now, ZoneId.systemDefault());
+                boolean late = update.isLate() || policyService.isSubmissionLate(policy, update.getUpdateDate(), now, clockZone);
                 update.setLate(late);
                 targetStatus = late ? DailyUpdateStatus.LATE : DailyUpdateStatus.SUBMITTED;
                 if (update.getSubmittedAt() == null) {
@@ -1677,6 +1684,9 @@ public class DailyUpdateWorkflowService {
         DailyUpdate update = dailyUpdateRepository.findById(updateId)
                 .filter(du -> du.getOrganization().getId().equals(ctx.organization().getId()))
                 .orElseThrow(() -> new ResourceNotFoundException("Daily update not found"));
+        if (update.isPersonalCheckin()) {
+            throw new ForbiddenException("Personal check-ins are read-only history after conversion");
+        }
         if (update.getUser() == null || !Objects.equals(update.getUser().getId(), ctx.user().getId())) {
             throw new ForbiddenException("Only the author can modify their daily update");
         }

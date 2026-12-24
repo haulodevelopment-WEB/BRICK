@@ -47,10 +47,6 @@ public class CalendarTeamAvailability {
     @Builder.Default
     private String availabilityStatus = "Available";
 
-    @Column(name = "display_order", nullable = false)
-    @Builder.Default
-    private Integer displayOrder = 0;
-
     @CreationTimestamp
     @Column(name = "created_at", nullable = false, updatable = false)
     private Instant createdAt;

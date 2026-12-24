@@ -266,6 +266,12 @@
   }
 
   function renderTeamAvailability(members) {
+    const card = document.querySelector('.team-availability-card');
+    const isPersonal = String(document.documentElement.dataset.accountType || window.Auth?.getCurrentUser?.()?.accountType || '').toUpperCase() === 'PERSONAL';
+    if (isPersonal) {
+      if (card) card.style.display = 'none';
+      return;
+    }
     const row = document.getElementById('team-avatars-row');
     if (!row) return;
     if (!members || members.length === 0) {
@@ -273,7 +279,7 @@
       return;
     }
     row.innerHTML = members.map(m => `
-      <div class="team-avatar ${m.avatarTheme || 'avatar-pk'}" title="${escapeHtml(m.name)} (${escapeHtml(m.role || '')}) - ${escapeHtml(m.status || 'Available')}">${escapeHtml(m.initials)}</div>
+      <div class="team-avatar ${m.avatarTheme || 'avatar-pk'}" title="${escapeHtml(m.name)}${!isPersonal && m.role ? ` (${escapeHtml(m.role)})` : ''} - ${escapeHtml(m.status || 'Available')}">${escapeHtml(m.initials)}</div>
     `).join('');
   }
 
@@ -1686,6 +1692,8 @@
    * Modals: Team Availability Matrix
    */
   async function openTeamAvailabilityModal() {
+    const isPersonal = String(document.documentElement.dataset.accountType || window.Auth?.getCurrentUser?.()?.accountType || '').toUpperCase() === 'PERSONAL';
+    if (isPersonal) return;
     const modal = document.getElementById('team-avail-modal');
     if (!modal) return;
 
@@ -2917,7 +2925,7 @@
 
     // 1. Mount Modular Fragments
     await Promise.all([
-      loadFragment('/fragments/sidebar/sidebar.html?v=17', 'sidebar-mount'),
+      loadFragment('/fragments/sidebar/sidebar.html?v=23', 'sidebar-mount'),
       loadFragment('/fragments/navbar/navbar.html', 'navbar-mount')
     ]);
 

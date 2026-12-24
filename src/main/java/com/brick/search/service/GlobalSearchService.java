@@ -2,10 +2,15 @@ package com.brick.search.service;
 
 import com.brick.calendar.entity.CalendarEvent;
 import com.brick.calendar.repository.CalendarEventRepository;
+import com.brick.checklist.entity.Checklist;
+import com.brick.checklist.repository.ChecklistItemRepository;
+import com.brick.checklist.repository.ChecklistRepository;
 import com.brick.meeting.entity.Meeting;
 import com.brick.meeting.entity.MeetingComment;
 import com.brick.meeting.repository.MeetingCommentRepository;
 import com.brick.meeting.repository.MeetingRepository;
+import com.brick.note.entity.Note;
+import com.brick.note.repository.NoteRepository;
 import com.brick.organization.entity.MembershipStatus;
 import com.brick.organization.entity.OrganizationMembership;
 import com.brick.organization.repository.OrganizationMembershipRepository;
@@ -48,6 +53,9 @@ public class GlobalSearchService {
     private final CalendarEventRepository calendarEventRepository;
     private final MeetingRepository meetingRepository;
     private final MeetingCommentRepository meetingCommentRepository;
+    private final NoteRepository noteRepository;
+    private final ChecklistRepository checklistRepository;
+    private final ChecklistItemRepository checklistItemRepository;
     private final OrganizationAccessService accessService;
     private final SavedSearchRepository savedSearchRepository;
 
@@ -78,6 +86,8 @@ public class GlobalSearchService {
         List<GlobalSearchResultDto> meetings = new ArrayList<>();
         List<GlobalSearchResultDto> decisions = new ArrayList<>();
         List<GlobalSearchResultDto> people = new ArrayList<>();
+        List<GlobalSearchResultDto> notes = new ArrayList<>();
+        List<GlobalSearchResultDto> checklists = new ArrayList<>();
 
         List<Task> allOrgTasks = (cat.equals("ALL") || cat.equals("TASKS") || cat.equals("PROJECTS"))
                 ? taskRepository.findByOrganizationId(orgId)
@@ -291,9 +301,65 @@ public class GlobalSearchService {
                 .collect(Collectors.toList());
         }
 
+        // 7. Search Notes (strictly owner-scoped, excludes soft-deleted trash)
+        if ((cat.equals("ALL") || cat.equals("NOTES")) && accessCtx != null && accessCtx.user() != null) {
+            List<Note> ownerNotes = noteRepository.findActiveByOrgAndOwner(orgId, accessCtx.user().getId());
+            notes = ownerNotes.stream()
+                .filter(n -> projectIdFilter == null || (n.getProject() != null && projectIdFilter.equals(n.getProject().getId())))
+                .filter(n -> matchesQuery(q, n.getTitle(), n.getBodyMarkdown(), String.join(" ", n.getTags())))
+                .map(n -> GlobalSearchResultDto.builder()
+                    .id(n.getId())
+                    .type("NOTE")
+                    .title(n.getTitle())
+                    .subtitle(n.getProject() != null ? n.getProject().getName() : "Personal note")
+                    .meta(n.getTags().isEmpty() ? (n.isPinned() ? "Pinned" : "Note") : "#" + String.join(" #", n.getTags()))
+                    .status(n.isArchived() ? "ARCHIVED" : "ACTIVE")
+                    .projectName(n.getProject() != null ? n.getProject().getName() : null)
+                    .url("/pages/notes/notes.html?id=" + n.getId())
+                    .iconType("note")
+                    .description(n.getBodyMarkdown() != null && n.getBodyMarkdown().length() > 160
+                            ? n.getBodyMarkdown().substring(0, 160) + "..."
+                            : n.getBodyMarkdown())
+                    .date(n.getUpdatedAt() != null ? n.getUpdatedAt().toString() : "")
+                    .timestamp(n.getUpdatedAt() != null ? n.getUpdatedAt().toEpochMilli() : 0L)
+                    .build())
+                .collect(Collectors.toList());
+        }
+
+        // 8. Search Checklists (strictly owner-scoped; excludes soft-deleted trash and ARCHIVED by default; matches title + item text)
+        if ((cat.equals("ALL") || cat.equals("CHECKLISTS")) && accessCtx != null && accessCtx.user() != null) {
+            List<Checklist> ownerLists = checklistRepository.findActiveByOrgAndOwner(orgId, accessCtx.user().getId()).stream()
+                    .filter(c -> c.getStatus() == Checklist.Status.ACTIVE)
+                    .filter(c -> projectIdFilter == null || (c.getProject() != null && projectIdFilter.equals(c.getProject().getId())))
+                    .toList();
+            Set<UUID> itemMatchIds = (!q.isEmpty() && !ownerLists.isEmpty())
+                    ? new HashSet<>(checklistItemRepository.findChecklistIdsMatchingItemText(
+                            ownerLists.stream().map(Checklist::getId).toList(), q))
+                    : Set.of();
+            checklists = ownerLists.stream()
+                .filter(c -> q.isEmpty()
+                        || itemMatchIds.contains(c.getId())
+                        || matchesQuery(q, c.getTitle(), c.getDescription(), c.getRecurrence().name()))
+                .map(c -> GlobalSearchResultDto.builder()
+                    .id(c.getId())
+                    .type("CHECKLIST")
+                    .title(c.getTitle())
+                    .subtitle(c.getProject() != null ? c.getProject().getName() : "Personal checklist")
+                    .meta(c.getRecurrence().name())
+                    .status(c.getStatus().name())
+                    .projectName(c.getProject() != null ? c.getProject().getName() : null)
+                    .url("/pages/checklists/checklists.html?id=" + c.getId())
+                    .iconType("checklist")
+                    .description(c.getDescription())
+                    .date(c.getUpdatedAt() != null ? c.getUpdatedAt().toString() : "")
+                    .timestamp(c.getUpdatedAt() != null ? c.getUpdatedAt().toEpochMilli() : 0L)
+                    .build())
+                .collect(Collectors.toList());
+        }
+
         // Assemble Counts
         Map<String, Long> counts = new LinkedHashMap<>();
-        long totalAll = (long) tasks.size() + documents.size() + projects.size() + meetings.size() + decisions.size() + people.size();
+        long totalAll = (long) tasks.size() + documents.size() + projects.size() + meetings.size() + decisions.size() + people.size() + notes.size() + checklists.size();
         counts.put("ALL", totalAll);
         counts.put("TASKS", (long) tasks.size());
         counts.put("DOCUMENTS", (long) documents.size());
@@ -301,6 +367,8 @@ public class GlobalSearchService {
         counts.put("MEETINGS", (long) meetings.size());
         counts.put("DECISIONS", (long) decisions.size());
         counts.put("PEOPLE", (long) people.size());
+        counts.put("NOTES", (long) notes.size());
+        counts.put("CHECKLISTS", (long) checklists.size());
 
         // Merge results according to category
         List<GlobalSearchResultDto> combined = new ArrayList<>();
@@ -311,6 +379,8 @@ public class GlobalSearchService {
             combined.addAll(meetings);
             combined.addAll(decisions);
             combined.addAll(people);
+            combined.addAll(notes);
+            combined.addAll(checklists);
         } else {
             switch (cat) {
                 case "TASKS" -> combined.addAll(tasks);
@@ -319,6 +389,8 @@ public class GlobalSearchService {
                 case "MEETINGS" -> combined.addAll(meetings);
                 case "DECISIONS" -> combined.addAll(decisions);
                 case "PEOPLE" -> combined.addAll(people);
+                case "NOTES" -> combined.addAll(notes);
+                case "CHECKLISTS" -> combined.addAll(checklists);
                 default -> combined.addAll(tasks);
             }
         }

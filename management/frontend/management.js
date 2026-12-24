@@ -34,14 +34,14 @@
     return token;
   }
 
-  async function postAction(url, btn) {
+  async function sendAction(url, method, btn) {
     showError(null);
     if (btn) btn.disabled = true;
     try {
       const csrfToken = await ensureCsrfToken();
       const headers = csrfToken ? { 'X-XSRF-TOKEN': csrfToken } : {};
       const res = await fetch(url, {
-        method: 'POST',
+        method,
         credentials: 'same-origin',
         headers
       });
@@ -145,9 +145,10 @@
       const isSuspended = statusStr === 'SUSPENDED';
       const statusClass = isActive ? 'mgmt-badge--active' : (isSuspended ? 'mgmt-badge--suspended' : 'mgmt-badge--muted');
       const statusBadge = `<span class="mgmt-badge ${statusClass}">${esc(statusStr)}</span>`;
-      const actionBtn = isSuspended
+      const toggleBtn = isSuspended
         ? `<button type="button" class="mgmt-action-btn mgmt-action-btn--unsuspend" data-kind="org" data-action="unsuspend" data-id="${esc(o.id)}" data-name="${esc(o.name)}">Unsuspend</button>`
         : `<button type="button" class="mgmt-action-btn mgmt-action-btn--suspend" data-kind="org" data-action="suspend" data-id="${esc(o.id)}" data-name="${esc(o.name)}">Suspend</button>`;
+      const deleteBtn = `<button type="button" class="mgmt-action-btn mgmt-action-btn--delete" data-kind="org" data-action="delete" data-id="${esc(o.id)}" data-name="${esc(o.name)}">Delete</button>`;
 
       return `
         <tr>
@@ -163,7 +164,7 @@
           <td>${fmtNum(o.projectCount)} / ${fmtNum(o.taskCount)}</td>
           <td>${statusBadge}</td>
           <td>${fmtDate(o.createdAt)}</td>
-          <td>${actionBtn}</td>
+          <td><div class="mgmt-actions-cell">${toggleBtn}${deleteBtn}</div></td>
         </tr>
       `;
     }).join('');
@@ -225,12 +226,19 @@
       const btn = e.target.closest('.mgmt-action-btn[data-kind][data-action][data-id]');
       if (!btn) return;
       const { kind, action, id, name } = btn.dataset;
+      if (kind === 'org' && action === 'delete') {
+        if (!window.confirm(`Permanently delete "${name || id}" and ALL related data (projects, tasks, teams, employees, memberships)? This cannot be undone.`)) {
+          return;
+        }
+        sendAction(`/api/management/organizations/${encodeURIComponent(id)}`, 'DELETE', btn);
+        return;
+      }
       if (action === 'suspend') {
         const label = kind === 'org' ? 'organization' : 'user';
         if (!window.confirm(`Suspend ${label} "${name || id}"?`)) return;
       }
       const base = kind === 'org' ? '/api/management/organizations' : '/api/management/users';
-      postAction(`${base}/${encodeURIComponent(id)}/${action}`, btn);
+      sendAction(`${base}/${encodeURIComponent(id)}/${action}`, 'POST', btn);
     });
 
     loadDashboard();

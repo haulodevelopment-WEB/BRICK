@@ -207,6 +207,7 @@
           </div>
           <div class="task-quick-move-row">
             ${moveButtonsHtml}
+            ${isPersonalMode() ? `<a class="task-time-link" href="/pages/time/time.html?new=1&taskId=${encodeURIComponent(task.id)}${task.projectId ? `&projectId=${encodeURIComponent(task.projectId)}` : ''}" onclick="event.stopPropagation();" title="Log manual time">+ Time</a>` : ''}
           </div>
         </div>
       `;
@@ -338,6 +339,168 @@
         </div>
       </div>
     `).join('');
+  }
+
+  function isPersonalMode() {
+    const acct = (currentDashboardData && currentDashboardData.accountType)
+      || document.documentElement.dataset.accountType
+      || '';
+    return String(acct).toUpperCase() === 'PERSONAL';
+  }
+
+  function renderPersonalTodayWidgets(data) {
+    const isPersonal = isPersonalMode();
+    const wcCard = document.getElementById('dash-welcome-card');
+    const wrBanner = document.getElementById('dash-weekly-review-banner');
+    const nowHintEl = document.getElementById('dash-now-soft-hint');
+    const clSection = document.getElementById('rail-section-checklists');
+    const clDiv = document.getElementById('rail-divider-checklists');
+    const clList = document.getElementById('rail-checklists-list');
+    const noteSection = document.getElementById('rail-section-notes');
+    const noteDiv = document.getElementById('rail-divider-notes');
+    const noteList = document.getElementById('rail-notes-list');
+    const daySection = document.getElementById('rail-section-your-day');
+    const dayDiv = document.getElementById('rail-divider-after-day');
+    const attSection = document.getElementById('rail-section-attention');
+
+    if (!isPersonal) {
+      if (wcCard) wcCard.style.display = 'none';
+      if (wrBanner) wrBanner.style.display = 'none';
+      if (nowHintEl) nowHintEl.style.display = 'none';
+      if (clSection) clSection.style.display = 'none';
+      if (clDiv) clDiv.style.display = 'none';
+      if (noteSection) noteSection.style.display = 'none';
+      if (noteDiv) noteDiv.style.display = 'none';
+      if (daySection) daySection.style.display = '';
+      if (dayDiv) dayDiv.style.display = '';
+      if (attSection) attSection.style.display = '';
+      return;
+    }
+
+    // Hide empty cards for PERSONAL (spec 6.1)
+    const hasDay = Array.isArray(data.schedule) && data.schedule.length > 0;
+    if (daySection) daySection.style.display = hasDay ? '' : 'none';
+    if (dayDiv) dayDiv.style.display = hasDay ? '' : 'none';
+    const hasAtt = Array.isArray(data.attentionItems) && data.attentionItems.length > 0;
+    if (attSection) attSection.style.display = hasAtt ? '' : 'none';
+
+    // Hide optional daily check-in UI when disabled for PERSONAL
+    const showCheckin = !!data.dailyCheckinEnabled;
+    const hdrBtn = document.getElementById('header-daily-update-btn');
+    const heroDuBtn = document.getElementById('hero-daily-update-btn');
+    const railDuSection = document.querySelector('.daily-update-card')?.closest('.rail-section-block');
+    if (hdrBtn) hdrBtn.style.display = showCheckin ? '' : 'none';
+    if (heroDuBtn) heroDuBtn.style.display = showCheckin ? '' : 'none';
+    if (railDuSection) {
+      railDuSection.style.display = showCheckin ? '' : 'none';
+      const prevDiv = railDuSection.previousElementSibling;
+      if (prevDiv && prevDiv.classList.contains('rail-divider')) {
+        prevDiv.style.display = showCheckin ? '' : 'none';
+      }
+    }
+
+    // NOW > 7 soft hint
+    if (nowHintEl) {
+      if (data.nowSoftHint) {
+        nowHintEl.textContent = data.nowSoftHint;
+        nowHintEl.style.display = 'block';
+      } else {
+        nowHintEl.style.display = 'none';
+      }
+    }
+
+    // Welcome checklist (computed live, dismissible)
+    if (wcCard) {
+      const wc = data.welcomeChecklist;
+      if (wc && !wc.dismissed) {
+        wcCard.style.display = 'flex';
+        const lbl = document.getElementById('dwc-progress-label');
+        if (lbl) lbl.textContent = `${wc.completedCount || 0}/${wc.totalCount || 4}`;
+        const grid = document.getElementById('dwc-items-grid');
+        if (grid) {
+          const items = [
+            { done: wc.hasProject, label: 'Create a project', href: '/pages/projects/projects.html' },
+            { done: wc.hasTask, label: 'Add your first task', href: '#add-task' },
+            { done: wc.hasNote, label: 'Write a quick note', href: '/pages/notes/notes.html?new=1' },
+            { done: wc.hasMeetingOrCalendarConnected, label: 'Add a meeting or sync calendar', href: '/pages/calendar/calendar-page/calendar.html' }
+          ];
+          grid.innerHTML = items.map(it =>
+            `<a class="dwc-item ${it.done ? 'is-done' : ''}" href="${it.href}"><span>${it.done ? '✓' : '○'}</span><span>${escapeHtml(it.label)}</span></a>`
+          ).join('');
+        }
+        const dismissBtn = document.getElementById('btn-dismiss-welcome');
+        if (dismissBtn && !dismissBtn.dataset.bound) {
+          dismissBtn.dataset.bound = '1';
+          dismissBtn.addEventListener('click', async () => {
+            const headers = window.Api ? window.Api.csrfHeaders() : {};
+            await fetch('/api/checklists/welcome/dismiss', { method: 'POST', credentials: 'same-origin', headers });
+            wcCard.style.display = 'none';
+          });
+        }
+      } else {
+        wcCard.style.display = 'none';
+      }
+    }
+
+    // Weekly review prompt (Sunday or Monday only, dismissible per ISO week)
+    if (wrBanner) {
+      const wr = data.weeklyReviewPrompt;
+      if (wr && wr.show) {
+        wrBanner.style.display = 'flex';
+        const txt = document.getElementById('dash-weekly-review-text');
+        if (txt && wr.message) txt.textContent = wr.message;
+        const dismissBtn = document.getElementById('btn-dismiss-weekly-review');
+        if (dismissBtn && !dismissBtn.dataset.bound) {
+          dismissBtn.dataset.bound = '1';
+          dismissBtn.addEventListener('click', async () => {
+            const headers = window.Api ? window.Api.csrfHeaders() : {};
+            await fetch('/api/dashboard/weekly-review/dismiss', { method: 'POST', credentials: 'same-origin', headers });
+            wrBanner.style.display = 'none';
+          });
+        }
+      } else {
+        wrBanner.style.display = 'none';
+      }
+    }
+
+    // Today's checklists (max 5, hidden if empty)
+    const cls = Array.isArray(data.todayChecklists) ? data.todayChecklists : [];
+    if (clSection && clDiv && clList) {
+      if (cls.length > 0) {
+        clSection.style.display = '';
+        clDiv.style.display = '';
+        clList.innerHTML = cls.map(c => `
+          <a class="rail-mini-card" href="/pages/checklists/checklists.html?id=${encodeURIComponent(c.id)}">
+            <div class="rail-mini-title">
+              <span>${escapeHtml(c.title)}</span>
+              <span>${c.completedItems}/${c.totalItems}</span>
+            </div>
+            <div class="rail-mini-bar"><div class="rail-mini-fill" style="width:${Number(c.completionPercent || 0)}%;"></div></div>
+          </a>
+        `).join('');
+      } else {
+        clSection.style.display = 'none';
+        clDiv.style.display = 'none';
+      }
+    }
+
+    // Pinned notes (max 5, hidden if empty)
+    const notes = Array.isArray(data.pinnedNotes) ? data.pinnedNotes : [];
+    if (noteSection && noteDiv && noteList) {
+      if (notes.length > 0) {
+        noteSection.style.display = '';
+        noteDiv.style.display = '';
+        noteList.innerHTML = notes.map(n => `
+          <a class="rail-mini-card" href="/pages/notes/notes.html?id=${encodeURIComponent(n.id)}">
+            <div class="rail-mini-title"><span>${escapeHtml(n.title)}</span></div>
+            ${n.preview ? `<div class="rail-mini-sub">${escapeHtml(n.preview)}</div>` : ''}
+          </a>
+        `).join('');
+      } else {
+        noteSection.style.display = 'none';
+        noteDiv.style.display = 'none';
+      }
+    }
   }
 
   /**
@@ -1007,8 +1170,9 @@
       `<option value="${p.id}">${escapeHtml(p.name)}</option>`
     ).join('');
 
+    const isPersonal = String(document.documentElement.dataset.accountType || window.Auth?.getCurrentUser?.()?.accountType || '').toUpperCase() === 'PERSONAL';
     const assigneeOptionsHtml = (options.assignees || []).map(a => 
-      `<option value="${a.id}">${escapeHtml(a.name)} (${escapeHtml(a.role)})</option>`
+      `<option value="${a.id}">${escapeHtml(a.name)}${!isPersonal && a.role ? ` (${escapeHtml(a.role)})` : ''}</option>`
     ).join('');
 
     const content = `
@@ -1025,7 +1189,7 @@
                     style="width:100%; padding:0.5rem 0.75rem; border:1px solid var(--dash-border); border-radius:6px; font-size:0.8125rem; outline:none; background:#fff; color:var(--dash-text-primary); resize:vertical; font-family:inherit;"></textarea>
         </div>
 
-        <div style="display:grid; grid-template-columns:1fr 1fr; gap:0.75rem;">
+        <div style="display:grid; grid-template-columns:${isPersonal ? '1fr' : '1fr 1fr'}; gap:0.75rem;">
           <div>
             <label style="display:block; font-size:0.75rem; font-weight:700; margin-bottom:0.35rem; color:var(--dash-text-primary);">PROJECT</label>
             <select id="add-task-project" style="width:100%; padding:0.55rem 0.65rem; border:1px solid var(--dash-border); border-radius:6px; font-size:0.8125rem; background:#fff; color:var(--dash-text-primary);">
@@ -1034,7 +1198,7 @@
             </select>
           </div>
 
-          <div>
+          <div id="dash-task-assignee-group" style="${isPersonal ? 'display:none;' : ''}">
             <label style="display:block; font-size:0.75rem; font-weight:700; margin-bottom:0.35rem; color:var(--dash-text-primary);">ASSIGNEE</label>
             <select id="add-task-assignee" style="width:100%; padding:0.55rem 0.65rem; border:1px solid var(--dash-border); border-radius:6px; font-size:0.8125rem; background:#fff; color:var(--dash-text-primary);">
               <option value="">Assign to Me</option>
@@ -1421,7 +1585,7 @@
                     <div style="display: flex; gap: 0.4rem; align-items: center;">
                       <select id="assign-lead-select-${p.id}" style="padding: 0.35rem 0.55rem; font-size: 0.75rem; border: 1px solid var(--dash-border); border-radius: 6px; background: var(--dash-surface-card);">
                         <option value="">Select Project Lead...</option>
-                        ${members.map(m => `<option value="${m.id}">${escapeHtml(m.name)} (${escapeHtml(m.role)})</option>`).join('')}
+                        ${members.map(m => `<option value="${m.id}">${escapeHtml(m.name)}${m.role ? ` (${escapeHtml(m.role)})` : ''}</option>`).join('')}
                       </select>
                       <button onclick="window.assignProjectLead('${p.id}')" style="padding: 0.35rem 0.75rem; background: #111; color: #fff; border: none; border-radius: 6px; font-size: 0.75rem; font-weight: 700; cursor: pointer;">
                         Assign Lead
@@ -1702,8 +1866,9 @@
       return;
     }
     const options = await fetchTaskOptions();
+    const isPersonal = String(document.documentElement.dataset.accountType || window.Auth?.getCurrentUser?.()?.accountType || '').toUpperCase() === 'PERSONAL';
     const assigneeOptionsHtml = (options.assignees || []).map(a => 
-      `<option value="${a.id}">${escapeHtml(a.name)} (${escapeHtml(a.role)})</option>`
+      `<option value="${a.id}">${escapeHtml(a.name)}${!isPersonal && a.role ? ` (${escapeHtml(a.role)})` : ''}</option>`
     ).join('');
 
     const todayStr = new Date().toISOString().split('T')[0];
@@ -1723,7 +1888,7 @@
         </div>
 
         <div style="display:grid; grid-template-columns:1fr 1fr; gap:0.75rem;">
-          <div>
+          <div id="dash-project-owner-group">
             <label style="display:block; font-size:0.75rem; font-weight:700; margin-bottom:0.35rem; color:var(--dash-text-primary);">PROJECT LEAD / OWNER</label>
             <select id="dash-project-owner" style="width:100%; padding:0.55rem 0.65rem; border:1px solid var(--dash-border); border-radius:6px; font-size:0.8125rem; background:#fff; color:var(--dash-text-primary);">
               <option value="">Unassigned (Assign Later)</option>
@@ -1971,7 +2136,7 @@
 
     // 2. Asynchronously load fragments (Sidebar & Navbar)
     await Promise.all([
-      loadFragment('/fragments/sidebar/sidebar.html?v=17', 'sidebar-mount'),
+      loadFragment('/fragments/sidebar/sidebar.html?v=23', 'sidebar-mount'),
       loadFragment('/fragments/navbar/navbar.html', 'navbar-mount')
     ]);
 
@@ -2172,6 +2337,7 @@
         renderSchedule(currentDashboardData.schedule || []);
         renderAttention(currentDashboardData.attentionItems || []);
         renderDailyUpdateCard(currentDashboardData.dailyUpdateSummary);
+        renderPersonalTodayWidgets(currentDashboardData);
       }
     };
 

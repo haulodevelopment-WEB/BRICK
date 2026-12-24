@@ -2,6 +2,7 @@ package com.brick.provisioning.service;
 
 import com.brick.activity.entity.ActivityEventType;
 import com.brick.activity.service.ActivityService;
+import com.brick.common.time.UserTimezoneResolver;
 import com.brick.common.exception.BadRequestException;
 import com.brick.common.exception.ConflictException;
 import com.brick.common.exception.FieldValidationException;
@@ -9,7 +10,9 @@ import com.brick.common.exception.UnauthorizedException;
 import com.brick.common.validation.PasswordPolicyValidator;
 import com.brick.employee.entity.Employee;
 import com.brick.employee.repository.EmployeeRepository;
+import com.brick.organization.dto.CompanyDetailsRequest;
 import com.brick.organization.entity.*;
+import com.brick.organization.validation.CompanyDetailsValidator;
 import com.brick.organization.repository.LegalAcceptanceRepository;
 import com.brick.organization.repository.OrganizationAddressRepository;
 import com.brick.organization.repository.OrganizationMembershipRepository;
@@ -67,6 +70,7 @@ public class SetupService implements CommandLineRunner {
     private final ActivityService activityService;
     private final RoleManagementService roleManagementService;
     private final Validator validator;
+    private final CompanyDetailsValidator companyDetailsValidator;
     private final TurnstileVerificationService turnstileVerificationService;
 
     @Value("${SETUP_ORG_NAME:}")
@@ -172,14 +176,10 @@ public class SetupService implements CommandLineRunner {
             fieldErrors.putIfAbsent("account.confirmPassword", "Password and confirm password do not match");
         }
 
-        SetupRegisterRequest.CompanySection comp = request.getCompany();
-        if (!isPersonal && comp != null) {
-            if (comp.getYearEstablished() != null) {
-                int currentYear = Year.now().getValue();
-                if (comp.getYearEstablished() < 1800 || comp.getYearEstablished() > currentYear) {
-                    fieldErrors.putIfAbsent("company.yearEstablished", "Year established must be between 1800 and " + currentYear);
-                }
-            }
+        CompanyDetailsRequest comp = request.getCompany();
+        if (!isPersonal) {
+            Map<String, String> companyErrors = companyDetailsValidator.validate(comp, "company");
+            companyErrors.forEach(fieldErrors::putIfAbsent);
         }
 
         if (!fieldErrors.isEmpty()) {
@@ -355,9 +355,6 @@ public class SetupService implements CommandLineRunner {
             if (request.getOrganizationEmail() == null || request.getOrganizationEmail().isBlank()) {
                 throw new BadRequestException("Organization email is required");
             }
-            if (request.getIndustry() == null || request.getIndustry().isBlank()) {
-                throw new BadRequestException("Industry is required");
-            }
             orgName = request.getOrganizationName().trim();
         }
 
@@ -376,7 +373,7 @@ public class SetupService implements CommandLineRunner {
                         : request.getOrganizationEmail().trim().toLowerCase(Locale.ROOT))
                 .contactNumber(isPersonal ? null : trimOrNull(request.getContactNumber()))
                 .companyType(isPersonal ? "Personal" : trimOrNull(request.getOrganizationType()))
-                .industry(isPersonal ? "Personal Productivity" : request.getIndustry().trim())
+                .industry(isPersonal ? "Personal Productivity" : (trimOrNull(request.getIndustry()) != null ? request.getIndustry().trim() : "General"))
                 .companySize(isPersonal ? "1" : trimOrNull(request.getOrganizationSize()))
                 .websiteUrl(isPersonal ? null : trimOrNull(request.getWebsiteUrl()))
                 .yearEstablished(isPersonal ? null : request.getYearEstablished())
@@ -414,7 +411,7 @@ public class SetupService implements CommandLineRunner {
         if (employeeRepository.findByOrganizationIdAndUserId(organization.getId(), ownerUser.getId()).isEmpty()) {
             String jobTitle = trimOrNull(request.getJobTitle());
             if (jobTitle == null) {
-                jobTitle = isPersonal ? "Owner" : "Organization Owner";
+                jobTitle = isPersonal ? "" : "Organization Owner";
             }
             Employee ownerEmployee = Employee.builder()
                     .organization(organization)
@@ -435,11 +432,13 @@ public class SetupService implements CommandLineRunner {
             employeeRepository.save(ownerEmployee);
         }
 
-        String resolvedTimezone = (request.getTimeZone() != null && !request.getTimeZone().isBlank())
+        String rawTimezone = (request.getTimeZone() != null && !request.getTimeZone().isBlank())
                 ? request.getTimeZone().trim()
-                : "Asia/Kolkata";
+                : "UTC";
+        String resolvedTimezone = UserTimezoneResolver.normalizeTimezoneId(rawTimezone);
 
-        if (userPreferenceRepository.findByUserId(ownerUser.getId()).isEmpty()) {
+        UserPreference existingPref = userPreferenceRepository.findByUserId(ownerUser.getId()).orElse(null);
+        if (existingPref == null) {
             UserPreference pref = UserPreference.builder()
                     .user(ownerUser)
                     .theme(trimOrNull(request.getTheme()) != null ? request.getTheme().trim() : "system")
@@ -449,6 +448,9 @@ public class SetupService implements CommandLineRunner {
                     .calendarView(trimOrNull(request.getDefaultView()) != null ? request.getDefaultView().trim() : "week")
                     .build();
             userPreferenceRepository.save(pref);
+        } else if (isPersonal && (existingPref.getTimezone() == null || existingPref.getTimezone().isBlank())) {
+            existingPref.setTimezone(resolvedTimezone);
+            userPreferenceRepository.save(existingPref);
         }
 
         String slug = wsName.toLowerCase(Locale.ROOT).replaceAll("[^a-z0-9]", "");

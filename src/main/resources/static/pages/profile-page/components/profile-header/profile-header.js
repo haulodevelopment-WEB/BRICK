@@ -14,16 +14,20 @@
   function render(container, profile, handlers = {}) {
     if (!container || !profile) return;
 
+    const isPersonal = String(document.documentElement.dataset.accountType || window.Auth?.getCurrentUser?.()?.accountType || '').toUpperCase() === 'PERSONAL';
+
     const avatarHtml = profile.avatarUrl
       ? `<img src="${escapeHtml(profile.avatarUrl)}" alt="${escapeHtml(profile.fullName)}">`
       : `<span>${escapeHtml(profile.initials || 'BR')}</span>`;
 
-    const deptTeamLine = [profile.departmentName, profile.teamName]
-      .filter((x) => x && x !== 'Unassigned')
-      .join(' · ') || profile.departmentName || 'Workspace';
+    const deptTeamLine = isPersonal
+      ? 'Personal Workspace'
+      : ([profile.departmentName, profile.teamName]
+          .filter((x) => x && x !== 'Unassigned')
+          .join(' · ') || profile.departmentName || 'Workspace');
 
     const opLabel = profile.operationalRoleLabel || profile.organizationRole || 'Employee';
-    const extraTeams = Array.isArray(profile.teams) && profile.teams.length > 1
+    const extraTeams = !isPersonal && Array.isArray(profile.teams) && profile.teams.length > 1
       ? `<div class="profile-hero-meta" style="margin-top:0.25rem;">
            <span>All teams: ${profile.teams.map((t) => `${escapeHtml(t.teamName)}${t.teamLead ? ' (Lead)' : ''}`).join(', ')}</span>
          </div>`
@@ -71,15 +75,17 @@
           </button>
           <div>
             <div class="profile-eyebrow-row">
-              <span class="profile-eyebrow">YOUR WORKSPACE / MY PROFILE</span>
+              <span class="profile-eyebrow">${isPersonal ? 'PERSONAL WORKSPACE / MY PROFILE' : 'YOUR WORKSPACE / MY PROFILE'}</span>
               <span class="profile-status-pill"><span class="profile-status-dot"></span> ${escapeHtml(statusUpper)}</span>
-              <span class="profile-badge profile-badge--lime">${escapeHtml(opLabel)}</span>
-              ${profile.organizationRole && opLabel.toUpperCase() !== String(profile.organizationRole).toUpperCase()
-                ? `<span class="profile-badge">${escapeHtml(profile.organizationRole)}</span>` : ''}
-              <span class="profile-badge">Own profile</span>
+              ${isPersonal ? '<span class="profile-badge profile-badge--lime">Personal</span>' : `
+                <span class="profile-badge profile-badge--lime">${escapeHtml(opLabel)}</span>
+                ${profile.organizationRole && opLabel.toUpperCase() !== String(profile.organizationRole).toUpperCase()
+                  ? `<span class="profile-badge">${escapeHtml(profile.organizationRole)}</span>` : ''}
+                <span class="profile-badge">Own profile</span>
+              `}
             </div>
             <h1 class="profile-hero-name">${escapeHtml(profile.displayName || profile.fullName)}</h1>
-            <p class="profile-hero-role">${escapeHtml(profile.jobTitle || profile.roleTitle || 'Employee')}</p>
+            <p class="profile-hero-role">${escapeHtml(isPersonal ? (profile.jobTitle || 'Personal Account') : (profile.jobTitle || profile.roleTitle || 'Employee'))}</p>
             <div class="profile-hero-meta">
               <span>${escapeHtml(deptTeamLine)}</span>
               <span>·</span>
@@ -97,9 +103,13 @@
           <div class="profile-more-wrap">
             <button type="button" class="profile-btn-secondary" id="hdr-more-btn" aria-haspopup="true" aria-expanded="false">More ▾</button>
             <div class="profile-more-menu d-none" id="hdr-more-menu">
-              <button type="button" class="profile-more-item" id="hdr-copy-emp-id">Copy Employee ID</button>
+              ${isPersonal ? '' : `
+                <button type="button" class="profile-more-item" id="hdr-copy-emp-id">Copy Employee ID</button>
+              `}
               <a class="profile-more-item" href="/profile/share#history" style="text-decoration:none;">Shared Profiles &amp; Links ↗</a>
-              <a class="profile-more-item" href="${escapeHtml(profile.shareProfileUrl || '/pages/workspace/employees/employees.html')}" style="text-decoration:none;">View Public Org Profile ↗</a>
+              ${isPersonal ? '' : `
+                <a class="profile-more-item" href="${escapeHtml(profile.shareProfileUrl || '/pages/workspace/employees/employees.html')}" style="text-decoration:none;">View Public Org Profile ↗</a>
+              `}
               <button type="button" class="profile-more-item" id="hdr-goto-security">Account Security</button>
             </div>
           </div>
@@ -130,18 +140,20 @@
           <div class="profile-strip-label">About me</div>
           <div class="profile-strip-bio">${escapeHtml(profile.bio || 'No biography added yet. Click Edit profile to introduce yourself.')}</div>
         </div>
-        <div>
-          <div class="profile-strip-label">Employee ID</div>
-          <div class="profile-strip-value">${escapeHtml(profile.employeeCode || '—')}</div>
-        </div>
-        <div>
-          <div class="profile-strip-label">Employment type</div>
-          <div class="profile-strip-value">${escapeHtml(profile.employmentType || 'Full-time')}</div>
-        </div>
-        <div>
-          <div class="profile-strip-label">Reporting manager</div>
-          <div class="profile-strip-value">${escapeHtml(profile.reportingManagerName || 'Not Assigned')}</div>
-        </div>
+        ${isPersonal ? '' : `
+          <div>
+            <div class="profile-strip-label">Employee ID</div>
+            <div class="profile-strip-value">${escapeHtml(profile.employeeCode || '—')}</div>
+          </div>
+          <div>
+            <div class="profile-strip-label">Employment type</div>
+            <div class="profile-strip-value">${escapeHtml(profile.employmentType || 'Full-time')}</div>
+          </div>
+          <div>
+            <div class="profile-strip-label">Reporting manager</div>
+            <div class="profile-strip-value">${escapeHtml(profile.reportingManagerName || 'Not Assigned')}</div>
+          </div>
+        `}
         <div>
           <div class="profile-strip-label">Joined on</div>
           <div class="profile-strip-value">${escapeHtml(formatJoinedDate(profile.joiningDate))}</div>

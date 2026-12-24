@@ -15,6 +15,12 @@
 
   let currentProjectData = null;
   let currentUser = null;
+
+  function isPersonalWorkspace() {
+    const attr = String(document.documentElement.dataset.accountType || '').toUpperCase();
+    if (attr === 'PERSONAL') return true;
+    return String(currentUser?.accountType || '').toUpperCase() === 'PERSONAL';
+  }
   let currentFilter = 'all';
   let currentDeptFilter = 'all';
   let currentTeamFilter = 'all';
@@ -78,11 +84,15 @@
     const card = document.getElementById('featured-project-card');
     if (!card) return;
     if (!feat) {
+      const isPersonal = isPersonalWorkspace();
+      const emptyDesc = isPersonal
+        ? 'Create your first project to track milestones, tasks, and deliverables.'
+        : 'Create your first project to track milestones, tasks, and team deliverables.';
       card.innerHTML = `
         <div class="featured-empty-state" style="padding: 32px; width: 100%;">
           <span class="featured-tag-id">01 / PROJECT IN FOCUS</span>
           <h2 class="featured-project-title" style="margin-top: 12px;">No active projects</h2>
-          <p class="featured-project-desc" style="margin-top: 8px; color: var(--dash-text-muted);">Create your first project to track milestones, tasks, and team deliverables.</p>
+          <p class="featured-project-desc" style="margin-top: 8px; color: var(--dash-text-muted);">${emptyDesc}</p>
           <button class="btn-create-project-primary" style="margin-top: 16px; padding: 10px 18px; border-radius: 8px; background: var(--dash-accent-lime); color: var(--dash-card-dark); font-weight: 600; cursor: pointer; border: none;" onclick="document.getElementById('btn-open-create-project')?.click()">+ Create Project</button>
         </div>
       `;
@@ -107,12 +117,13 @@
         </div>
 
         <div class="featured-meta-row">
-          <span class="featured-meta-item">
+          ${(!isPersonalWorkspace() && feat.team) ? `
+          <span class="featured-meta-item" id="featured-team-meta">
             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
               <path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"></path>
             </svg>
-            <span id="featured-team">${escapeHtml(feat.team || 'Design Team')}</span>
-          </span>
+            <span id="featured-team">${escapeHtml(feat.team)}</span>
+          </span>` : ''}
           <span class="featured-meta-item">
             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
               <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
@@ -340,10 +351,11 @@
       return st === currentFilter;
     });
 
-    if (currentDeptFilter !== 'all') {
+    const isPersonal = isPersonalWorkspace();
+    if (!isPersonal && currentDeptFilter !== 'all') {
       filtered = filtered.filter(p => String(p.departmentId || '') === String(currentDeptFilter));
     }
-    if (currentTeamFilter !== 'all') {
+    if (!isPersonal && currentTeamFilter !== 'all') {
       filtered = filtered.filter(p => String(p.teamId || '') === String(currentTeamFilter));
     }
 
@@ -353,8 +365,8 @@
       filtered = filtered.filter(p => {
         const name = (p.name || '').toLowerCase();
         const desc = (p.description || '').toLowerCase();
-        const team = (p.team || '').toLowerCase();
-        return name.includes(q) || desc.includes(q) || team.includes(q);
+        const team = isPersonal ? '' : (p.team || '').toLowerCase();
+        return name.includes(q) || desc.includes(q) || (team && team.includes(q));
       });
     }
 
@@ -375,7 +387,7 @@
       const healthDot = p.healthDotColor || 'green';
 
       const avatarsHtml = (p.avatars || []).map(av => `
-        <span class="avatar-circle" title="Team Member ${escapeHtml(av)}">${escapeHtml(av)}</span>
+        <span class="avatar-circle" title="${isPersonal ? escapeHtml(av) : 'Team Member ' + escapeHtml(av)}">${escapeHtml(av)}</span>
       `).join('');
 
       const overflowHtml = p.avatarOverflow ? `
@@ -402,10 +414,11 @@
           <div class="card-body-content">
             <h3 class="card-title">${escapeHtml(p.name)}</h3>
             <p class="card-desc">${escapeHtml(p.description || '')}</p>
-            <div style="display:flex;gap:0.35rem;flex-wrap:wrap;margin-top:0.45rem;">
+            ${(!isPersonal && (p.team || p.departmentName)) ? `
+            <div class="project-card-dept-team-row" style="display:flex;gap:0.35rem;flex-wrap:wrap;margin-top:0.45rem;">
               ${p.team ? `<span class="card-status-pill" style="background:#FAF8F5;border:1px solid #E5DFD3;color:#3F3B34;">${escapeHtml(p.team)}</span>` : ''}
               ${p.departmentName ? `<span class="card-status-pill" style="background:#FAF8F5;border:1px solid #E5DFD3;color:#5C574F;">${escapeHtml(p.departmentName)}</span>` : ''}
-            </div>
+            </div>` : ''}
           </div>
 
           <div class="card-footer-meta">
@@ -591,12 +604,13 @@
   function populateOwnerSelect(owners) {
     const ownerSelect = document.getElementById('select-project-owner');
     if (!ownerSelect) return;
-    ownerSelect.innerHTML = '<option value="">Unassigned (No Lead Assigned)</option>';
+    const isPersonal = isPersonalWorkspace();
+    ownerSelect.innerHTML = isPersonal ? '' : '<option value="">Unassigned (No Lead Assigned)</option>';
     if (owners && owners.length > 0) {
       owners.forEach(o => {
         const opt = document.createElement('option');
         opt.value = o.id;
-        opt.textContent = `${o.name} (${o.role || 'Member'})`;
+        opt.textContent = isPersonal ? `${o.name}` : `${o.name} (${o.role || 'Member'})`;
         ownerSelect.appendChild(opt);
       });
     }
@@ -619,14 +633,18 @@
       }
       if (modal) {
         modal.classList.remove('d-none');
-        const isPersonal = String(document.documentElement.dataset.accountType || '').toUpperCase() === 'PERSONAL';
+        const isPersonal = isPersonalWorkspace();
         const deptTeamRow = document.getElementById('projects-modal-dept-team-row');
+        const ownerGroup = document.getElementById('projects-modal-owner-group');
         if (deptTeamRow) deptTeamRow.style.display = isPersonal ? 'none' : '';
+        if (ownerGroup) ownerGroup.style.display = isPersonal ? 'none' : '';
         if (isPersonal) {
           const deptEl = document.getElementById('select-project-dept');
           const teamEl = document.getElementById('select-project-team');
+          const ownerEl = document.getElementById('select-project-owner');
           if (deptEl) deptEl.value = '';
           if (teamEl) teamEl.value = '';
+          if (ownerEl) ownerEl.value = '';
         }
         loadProjectOptions();
         const nameInput = document.getElementById('input-project-name');
@@ -692,13 +710,14 @@
         }
 
         try {
+          const isPersonal = isPersonalWorkspace();
           const payload = {
             name: name.trim(),
             description: desc.trim(),
-            departmentId: deptId || null,
-            teamId: teamId || null,
-            teamLeadId: ownerId || null,
-            ownerId: ownerId || null,
+            departmentId: isPersonal ? null : (deptId || null),
+            teamId: isPersonal ? null : (teamId || null),
+            teamLeadId: isPersonal ? null : (ownerId || null),
+            ownerId: isPersonal ? null : (ownerId || null),
             visibilityScope: 'TEAM_RESTRICTED',
             projectType,
             status,
@@ -766,7 +785,16 @@
   function populateScopeFilters(projects) {
     const deptFilterEl = document.getElementById('filter-project-dept');
     const teamFilterEl = document.getElementById('filter-project-team');
+    const isPersonal = isPersonalWorkspace();
+    if (isPersonal) {
+      currentDeptFilter = 'all';
+      currentTeamFilter = 'all';
+      if (deptFilterEl) deptFilterEl.style.display = 'none';
+      if (teamFilterEl) teamFilterEl.style.display = 'none';
+      return;
+    }
     if (deptFilterEl) {
+      deptFilterEl.style.display = '';
       const seenDept = new Map();
       projects.forEach(p => { if (p.departmentId) seenDept.set(p.departmentId, p.departmentName || 'Department'); });
       deptFilterEl.innerHTML = '<option value="all">All Departments</option>' +
@@ -774,6 +802,7 @@
       deptFilterEl.value = currentDeptFilter;
     }
     if (teamFilterEl) {
+      teamFilterEl.style.display = '';
       const seenTeam = new Map();
       projects.forEach(p => { if (p.teamId) seenTeam.set(p.teamId, p.team || 'Team'); });
       teamFilterEl.innerHTML = '<option value="all">All Teams</option>' +
@@ -809,7 +838,7 @@
 
     // 2. Mount Sidebar and Navbar fragments from /fragments/
     await Promise.all([
-      loadFragment('/fragments/sidebar/sidebar.html?v=17', 'sidebar-mount'),
+      loadFragment('/fragments/sidebar/sidebar.html?v=23', 'sidebar-mount'),
       loadFragment('/fragments/navbar/navbar.html', 'navbar-mount')
     ]);
 

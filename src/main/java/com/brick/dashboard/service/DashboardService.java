@@ -3,10 +3,24 @@ package com.brick.dashboard.service;
 import com.brick.activity.entity.ActivityEvent;
 import com.brick.activity.entity.ActivityEventType;
 import com.brick.activity.repository.ActivityEventRepository;
+import com.brick.checklist.dto.ChecklistDtos.ChecklistResponse;
+import com.brick.checklist.dto.ChecklistDtos.WelcomeChecklistResponse;
+import com.brick.checklist.service.ChecklistService;
+import com.brick.common.time.UserTimezoneResolver;
 import com.brick.dailyupdate.service.DailyUpdateService;
 import com.brick.dashboard.dto.*;
+import com.brick.dashboard.dto.DashboardDataDto.PinnedNoteSummary;
+import com.brick.dashboard.dto.DashboardDataDto.TodayChecklistSummary;
+import com.brick.dashboard.dto.DashboardDataDto.WeeklyReviewPrompt;
+import com.brick.note.entity.Note;
+import com.brick.note.repository.NoteRepository;
 import com.brick.organization.entity.MembershipRole;
 import com.brick.organization.entity.Organization;
+import com.brick.profile.entity.UserPreference;
+import com.brick.profile.overview.entity.TaskStatusHistory;
+import com.brick.profile.overview.repository.TaskStatusHistoryRepository;
+import com.brick.profile.repository.UserPreferenceRepository;
+import com.brick.time.service.ManualTimeEntryService;
 import com.brick.project.activity.service.ProjectActivityRecorder;
 import com.brick.project.activity.service.ProjectActivityRecorder.RecordRequest;
 import com.brick.project.entity.Project;
@@ -41,15 +55,19 @@ import com.brick.common.exception.ResourceNotFoundException;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.time.DayOfWeek;
+import java.time.Duration;
 import java.time.Instant;
 import java.time.LocalDate;
 import java.time.ZoneId;
 import java.time.format.DateTimeFormatter;
+import java.time.temporal.IsoFields;
 import java.util.*;
 import java.util.stream.Collectors;
 
@@ -79,6 +97,21 @@ public class DashboardService {
     private TeamLeadAssignmentRepository teamLeadAssignmentRepository;
     @Autowired(required = false)
     private TeamRepository teamRepository;
+    @Autowired(required = false)
+    private ChecklistService checklistService;
+    @Autowired(required = false)
+    private NoteRepository noteRepository;
+    @Autowired(required = false)
+    private UserPreferenceRepository userPreferenceRepository;
+    @Autowired(required = false)
+    private UserTimezoneResolver timezoneResolver;
+    @Autowired(required = false)
+    private TaskStatusHistoryRepository taskStatusHistoryRepository;
+    @Autowired(required = false)
+    private ManualTimeEntryService manualTimeEntryService;
+
+    @Value("${brick.dashboard.weekly-review-prompt.enabled:false}")
+    private boolean weeklyReviewPromptEnabled = false;
 
     @Transactional
     public DashboardDataDto getDashboardData() {
@@ -91,7 +124,11 @@ public class DashboardService {
         Organization organization = ctx.organization();
         User currentUser = ctx.user();
 
-        LocalDate today = LocalDate.now();
+        boolean isPersonal = "PERSONAL".equalsIgnoreCase(organization.getAccountType());
+        ZoneId userZone = (isPersonal && timezoneResolver != null)
+                ? timezoneResolver.resolveZoneId(currentUser.getId(), organization.getId())
+                : ZoneId.systemDefault();
+        LocalDate today = LocalDate.now(userZone);
         String dayOfWeek = today.getDayOfWeek().name();
         String month = today.getMonth().name().substring(0, 3);
         String year = String.valueOf(today.getYear());
@@ -188,8 +225,8 @@ public class DashboardService {
                     .orElse(null);
 
             // Fetch real activity events for TODAY from PostgreSQL filtered by hierarchy visibility
-            Instant startOfToday = today.atStartOfDay(ZoneId.systemDefault()).toInstant();
-            Instant endOfToday = today.plusDays(1).atStartOfDay(ZoneId.systemDefault()).toInstant();
+            Instant startOfToday = today.atStartOfDay(userZone).toInstant();
+            Instant endOfToday = today.plusDays(1).atStartOfDay(userZone).toInstant();
             List<ActivityEvent> activityEvents = activityEventRepository
                     .findFilteredByOrganizationId(organization.getId(), startOfToday, endOfToday, PageRequest.of(0, 30))
                     .stream()
@@ -197,7 +234,7 @@ public class DashboardService {
                     .limit(10)
                     .toList();
             List<ActivityItemDto> activities = new ArrayList<>();
-            DateTimeFormatter timeFmt = DateTimeFormatter.ofPattern("HH:mm").withZone(ZoneId.systemDefault());
+            DateTimeFormatter timeFmt = DateTimeFormatter.ofPattern("HH:mm").withZone(userZone);
 
             for (ActivityEvent event : activityEvents) {
                 String authorName = event.getActor() != null ? event.getActor().getFullName() : "System";
@@ -227,48 +264,208 @@ public class DashboardService {
                         .build());
             }
 
-            // Scoped Attention Counts calculated within caller's visible tasks & projects
-            long blockedCount = allVisibleTasks.stream()
-                    .filter(t -> t.getStatus() == TaskStatus.BLOCKED)
-                    .count();
-            long inReviewCount = allVisibleTasks.stream()
-                    .filter(t -> t.getStatus() == TaskStatus.IN_REVIEW)
-                    .count();
-            boolean canSeeUnassignedProjects = ctx.role() == MembershipRole.OWNER
-                    || ctx.role() == MembershipRole.ADMIN
-                    || (ctx.role() == MembershipRole.MANAGER && accessService.loadManagerScope(ctx).orgWide());
-            long unassignedProjectsCount = canSeeUnassignedProjects
-                    ? projectRepository.findUnassignedByOrganizationId(organization.getId()).stream()
-                            .filter(p -> accessService.canViewProject(ctx, p))
-                            .count()
-                    : 0L;
+            List<AttentionAlertDto> attention;
+            String nowSoftHint = null;
+            List<TodayChecklistSummary> todayChecklists = null;
+            List<PinnedNoteSummary> pinnedNotes = null;
+            WelcomeChecklistResponse welcomeChecklist = null;
+            WeeklyReviewPrompt weeklyReviewPrompt = null;
+            Integer todayLoggedMinutes = null;
+            Boolean dailyCheckinEnabled = !isPersonal;
 
-            List<AttentionAlertDto> attention = List.of(
-                    AttentionAlertDto.builder()
-                            .id("att-1")
+            if (isPersonal) {
+                UserPreference pref = userPreferenceRepository != null
+                        ? userPreferenceRepository.findByUserId(currentUser.getId()).orElse(null)
+                        : null;
+                dailyCheckinEnabled = pref != null && Boolean.TRUE.equals(pref.getDailyCheckinEnabled());
+                int nudgeDays = (pref != null && pref.getReviewNudgeDays() != null && pref.getReviewNudgeDays() >= 0)
+                        ? pref.getReviewNudgeDays()
+                        : 3;
+
+                long overdueCount = myTasks.stream()
+                        .filter(t -> t.getStatus() != TaskStatus.COMPLETED && t.getStatus() != TaskStatus.CANCELLED)
+                        .filter(t -> t.getDueDate() != null && t.getDueDate().isBefore(today))
+                        .count();
+                long dueTodayCount = myTasks.stream()
+                        .filter(t -> t.getStatus() != TaskStatus.COMPLETED && t.getStatus() != TaskStatus.CANCELLED)
+                        .filter(t -> t.getDueDate() != null && t.getDueDate().isEqual(today))
+                        .count();
+                long blockedCount = myTasks.stream()
+                        .filter(t -> t.getStatus() == TaskStatus.BLOCKED)
+                        .count();
+                Instant nudgeCutoff = Instant.now().minus(Duration.ofDays(nudgeDays));
+                long reviewNudgeCount = myTasks.stream()
+                        .filter(t -> t.getStatus() == TaskStatus.IN_REVIEW)
+                        .filter(t -> isInReviewSinceBefore(t, nudgeCutoff))
+                        .count();
+                long atRiskProjectsCount = assignedProjects.stream()
+                        .filter(p -> !"COMPLETED".equalsIgnoreCase(p.getStatus()) && !"CANCELLED".equalsIgnoreCase(p.getStatus()))
+                        .filter(p -> "AT_RISK".equalsIgnoreCase(p.getHealth()) || "CRITICAL".equalsIgnoreCase(p.getHealth()))
+                        .count();
+
+                List<AttentionAlertDto> pAttention = new ArrayList<>();
+                if (overdueCount > 0) {
+                    pAttention.add(AttentionAlertDto.builder()
+                            .id("att-overdue")
+                            .count(String.format("%02d", overdueCount))
+                            .title("Overdue tasks")
+                            .subtitle("Past due date")
+                            .bgType("peach")
+                            .url("#overdue-tasks")
+                            .build());
+                }
+                if (dueTodayCount > 0) {
+                    pAttention.add(AttentionAlertDto.builder()
+                            .id("att-due-today")
+                            .count(String.format("%02d", dueTodayCount))
+                            .title("Due today")
+                            .subtitle("Scheduled for today")
+                            .bgType("neutral")
+                            .url("#due-today-tasks")
+                            .build());
+                }
+                if (blockedCount > 0) {
+                    pAttention.add(AttentionAlertDto.builder()
+                            .id("att-blocked")
                             .count(String.format("%02d", blockedCount))
                             .title("Blocked tasks")
-                            .subtitle("Require your input")
-                            .bgType(blockedCount > 0 ? "peach" : "neutral")
+                            .subtitle("Need a next step")
+                            .bgType("peach")
                             .url("#blocked-tasks")
-                            .build(),
-                    AttentionAlertDto.builder()
-                            .id("att-2")
-                            .count(String.format("%02d", inReviewCount))
-                            .title("Tasks waiting for others")
-                            .subtitle("In review / waiting")
-                            .bgType(inReviewCount > 0 ? "peach" : "neutral")
+                            .build());
+                }
+                if (reviewNudgeCount > 0) {
+                    pAttention.add(AttentionAlertDto.builder()
+                            .id("att-review-nudge")
+                            .count(String.format("%02d", reviewNudgeCount))
+                            .title("Waiting for your review")
+                            .subtitle("In review for " + nudgeDays + "+ days")
+                            .bgType("neutral")
                             .url("#waiting-tasks")
-                            .build(),
-                    AttentionAlertDto.builder()
-                            .id("att-3")
-                            .count(String.format("%02d", unassignedProjectsCount))
-                            .title("Unassigned projects")
-                            .subtitle(unassignedProjectsCount > 0 ? "Require project lead" : "All projects assigned")
-                            .bgType(unassignedProjectsCount > 0 ? "peach" : "neutral")
-                            .url("#unassigned-projects")
-                            .build()
-            );
+                            .build());
+                }
+                if (atRiskProjectsCount > 0) {
+                    pAttention.add(AttentionAlertDto.builder()
+                            .id("att-at-risk")
+                            .count(String.format("%02d", atRiskProjectsCount))
+                            .title("Projects need attention")
+                            .subtitle("At risk or critical health")
+                            .bgType("peach")
+                            .url("/pages/projects/projects.html")
+                            .build());
+                }
+                attention = pAttention;
+
+                long openNowCount = nowColTasks.stream()
+                        .filter(t -> t.getStatus() != TaskStatus.COMPLETED && t.getStatus() != TaskStatus.CANCELLED)
+                        .count();
+                if (openNowCount > 7) {
+                    nowSoftHint = "You have " + openNowCount + " active tasks in NOW. Consider moving a few to NEXT or LATER to stay focused.";
+                }
+
+                if (checklistService != null) {
+                    // Reading Today triggers any due recurring checklist resets automatically
+                    List<ChecklistResponse> activeChecklists = checklistService.listChecklists("ACTIVE", null, null, false);
+                    todayChecklists = activeChecklists.stream()
+                            .filter(c -> "DAILY".equalsIgnoreCase(c.getRecurrence()) || c.isPinned())
+                            .limit(5)
+                            .map(c -> TodayChecklistSummary.builder()
+                                    .id(c.getId().toString())
+                                    .title(c.getTitle())
+                                    .recurrence(c.getRecurrence())
+                                    .pinned(c.isPinned())
+                                    .totalItems(c.getTotalItems())
+                                    .completedItems(c.getCompletedItems())
+                                    .completionPercent(c.getCompletionPercent())
+                                    .build())
+                            .toList();
+
+                    WelcomeChecklistResponse wc = checklistService.getWelcomeChecklist();
+                    if (wc != null && !wc.isDismissed()) {
+                        welcomeChecklist = wc;
+                    }
+                }
+
+                if (noteRepository != null) {
+                    List<Note> activeNotes = noteRepository.findActiveByOrgAndOwner(organization.getId(), currentUser.getId());
+                    pinnedNotes = activeNotes.stream()
+                            .filter(n -> n.isPinned() && !n.isArchived())
+                            .limit(5)
+                            .map(n -> {
+                                String rawBody = n.getBodyMarkdown() != null ? n.getBodyMarkdown().replaceAll("\\s+", " ").trim() : "";
+                                String preview = rawBody.length() > 120 ? rawBody.substring(0, 120) + "…" : rawBody;
+                                return PinnedNoteSummary.builder()
+                                        .id(n.getId().toString())
+                                        .title(n.getTitle())
+                                        .preview(preview)
+                                        .color(n.getColor())
+                                        .projectName(n.getProject() != null ? n.getProject().getName() : null)
+                                        .build();
+                            })
+                            .toList();
+                }
+
+                DayOfWeek dow = today.getDayOfWeek();
+                if (weeklyReviewPromptEnabled && (dow == DayOfWeek.SUNDAY || dow == DayOfWeek.MONDAY)) {
+                    String currentIsoWeek = formatIsoWeek(today);
+                    String dismissedWeek = pref != null ? pref.getWeeklyReviewDismissedWeek() : null;
+                    if (!currentIsoWeek.equals(dismissedWeek)) {
+                        weeklyReviewPrompt = WeeklyReviewPrompt.builder()
+                                .show(true)
+                                .isoWeek(currentIsoWeek)
+                                .message("Ready for your weekly review? Check completed work, overdue items, and plan your NOW list for the week.")
+                                .build();
+                    }
+                }
+
+                if (manualTimeEntryService != null) {
+                    todayLoggedMinutes = manualTimeEntryService.getTotalMinutesForDate(
+                            organization.getId(), currentUser.getId(), today);
+                }
+            } else {
+                // Scoped Attention Counts calculated within caller's visible tasks & projects
+                long blockedCount = allVisibleTasks.stream()
+                        .filter(t -> t.getStatus() == TaskStatus.BLOCKED)
+                        .count();
+                long inReviewCount = allVisibleTasks.stream()
+                        .filter(t -> t.getStatus() == TaskStatus.IN_REVIEW)
+                        .count();
+                boolean canSeeUnassignedProjects = ctx.role() == MembershipRole.OWNER
+                        || ctx.role() == MembershipRole.ADMIN
+                        || (ctx.role() == MembershipRole.MANAGER && accessService.loadManagerScope(ctx).orgWide());
+                long unassignedProjectsCount = canSeeUnassignedProjects
+                        ? projectRepository.findUnassignedByOrganizationId(organization.getId()).stream()
+                                .filter(p -> accessService.canViewProject(ctx, p))
+                                .count()
+                        : 0L;
+
+                attention = List.of(
+                        AttentionAlertDto.builder()
+                                .id("att-1")
+                                .count(String.format("%02d", blockedCount))
+                                .title("Blocked tasks")
+                                .subtitle("Require your input")
+                                .bgType(blockedCount > 0 ? "peach" : "neutral")
+                                .url("#blocked-tasks")
+                                .build(),
+                        AttentionAlertDto.builder()
+                                .id("att-2")
+                                .count(String.format("%02d", inReviewCount))
+                                .title("Tasks waiting for others")
+                                .subtitle("In review / waiting")
+                                .bgType(inReviewCount > 0 ? "peach" : "neutral")
+                                .url("#waiting-tasks")
+                                .build(),
+                        AttentionAlertDto.builder()
+                                .id("att-3")
+                                .count(String.format("%02d", unassignedProjectsCount))
+                                .title("Unassigned projects")
+                                .subtitle(unassignedProjectsCount > 0 ? "Require project lead" : "All projects assigned")
+                                .bgType(unassignedProjectsCount > 0 ? "peach" : "neutral")
+                                .url("#unassigned-projects")
+                                .build()
+                );
+            }
 
             // Schedule items (YOUR DAY) queried from PostgreSQL Calendar filtered by visibility
             List<CalendarEvent> todayEvents = calendarEventRepository
@@ -296,7 +493,8 @@ public class DashboardService {
             DailyUpdateSummaryDto dailyUpdateSummary = dailyUpdateService.getDailyUpdateSummary(organization, currentUser, today);
 
         return DashboardDataDto.builder()
-                .workspaceBreadcrumb("YOUR WORKSPACE / 01")
+                .accountType(organization.getAccountType() != null ? organization.getAccountType() : "ORGANIZATION")
+                .workspaceBreadcrumb(isPersonal ? "MY WORKSPACE / 01" : "YOUR WORKSPACE / 01")
                 .currentDateLabel(formattedDate)
                 .dayNumber(dayNum)
                 .dayOfWeek(dayOfWeek)
@@ -308,10 +506,17 @@ public class DashboardService {
                 .nowTasks(nowTasks)
                 .nextTasks(nextTasks)
                 .laterTasks(laterTasks)
+                .nowSoftHint(nowSoftHint)
                 .activities(activities)
                 .schedule(schedule)
                 .attentionItems(attention)
                 .dailyUpdateSummary(dailyUpdateSummary)
+                .todayChecklists(todayChecklists)
+                .pinnedNotes(pinnedNotes)
+                .welcomeChecklist(welcomeChecklist)
+                .weeklyReviewPrompt(weeklyReviewPrompt)
+                .todayLoggedMinutes(todayLoggedMinutes)
+                .dailyCheckinEnabled(dailyCheckinEnabled)
                 .build();
     }
 
@@ -1132,6 +1337,52 @@ public class DashboardService {
             case "LOW" -> 1;
             default -> 2;
         };
+    }
+
+    @Transactional
+    public Map<String, Object> dismissWeeklyReviewPrompt() {
+        AccessContext ctx = accessService.requireAuthenticatedContext();
+        LocalDate today = timezoneResolver != null
+                ? timezoneResolver.today(ctx.user().getId(), ctx.organization().getId())
+                : LocalDate.now();
+        String isoWeek = formatIsoWeek(today);
+        if (userPreferenceRepository != null) {
+            UserPreference pref = userPreferenceRepository.findByUserId(ctx.user().getId())
+                    .orElseGet(() -> UserPreference.builder()
+                            .id(UUID.randomUUID())
+                            .user(ctx.user())
+                            .timezone(timezoneResolver != null
+                                    ? timezoneResolver.resolveZoneId(ctx.user().getId(), ctx.organization().getId()).getId()
+                                    : "UTC")
+                            .build());
+            pref.setWeeklyReviewDismissedWeek(isoWeek);
+            userPreferenceRepository.save(pref);
+        }
+        return Map.of("dismissed", true, "isoWeek", isoWeek);
+    }
+
+    private boolean isInReviewSinceBefore(Task task, Instant cutoff) {
+        Instant enteredReview = null;
+        if (taskStatusHistoryRepository != null) {
+            List<TaskStatusHistory> hist = taskStatusHistoryRepository.findByTaskIdOrderByChangedAtAsc(task.getId());
+            for (int i = hist.size() - 1; i >= 0; i--) {
+                TaskStatusHistory h = hist.get(i);
+                if (h.getToStatus() != null && "IN_REVIEW".equalsIgnoreCase(h.getToStatus())) {
+                    enteredReview = h.getChangedAt();
+                    break;
+                }
+            }
+        }
+        if (enteredReview == null) {
+            enteredReview = task.getUpdatedAt() != null ? task.getUpdatedAt() : task.getCreatedAt();
+        }
+        return enteredReview != null && enteredReview.isBefore(cutoff);
+    }
+
+    public static String formatIsoWeek(LocalDate date) {
+        int weekYear = date.get(IsoFields.WEEK_BASED_YEAR);
+        int week = date.get(IsoFields.WEEK_OF_WEEK_BASED_YEAR);
+        return String.format("%04d-W%02d", weekYear, week);
     }
 
     private static String formatPriorityLabel(String priority) {

@@ -153,6 +153,14 @@
   }
 
   function populateTeamFilterMenu() {
+    const wrap = document.getElementById('team-dropdown-wrap');
+    const isPersonal = String(document.documentElement.dataset.accountType || currentUser?.accountType || '').toUpperCase() === 'PERSONAL';
+    if (isPersonal) {
+      selectedTeam = 'all';
+      if (wrap) wrap.style.display = 'none';
+      return;
+    }
+    if (wrap) wrap.style.display = '';
     const menu = document.getElementById('team-filter-menu');
     if (!menu) return;
     const teams = (activeData && activeData.filters && activeData.filters.availableTeams) || [];
@@ -824,7 +832,7 @@
 
     // 2. Mount standard fragments
     await Promise.all([
-      loadFragment('/fragments/sidebar/sidebar.html?v=17', 'sidebar-mount'),
+      loadFragment('/fragments/sidebar/sidebar.html?v=23', 'sidebar-mount'),
       loadFragment('/fragments/navbar/navbar.html', 'navbar-mount')
     ]);
 

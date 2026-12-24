@@ -6,6 +6,8 @@ import com.brick.dailyupdate.repository.DailyUpdateBlockerRepository;
 import com.brick.dailyupdate.repository.DailyUpdateRepository;
 import com.brick.profile.overview.entity.TimeEntry;
 import com.brick.profile.overview.repository.TimeEntryRepository;
+import com.brick.profile.repository.UserPreferenceRepository;
+import org.springframework.beans.factory.annotation.Autowired;
 import com.brick.project.entity.Project;
 import com.brick.project.entity.ProjectMilestone;
 import com.brick.project.health.dto.ProjectHealthFactorDto;
@@ -62,6 +64,9 @@ public class ProjectHealthService {
     private final OrganizationAccessService accessService;
 
     private final Map<String, Instant> manualRecalcRateLimits = new ConcurrentHashMap<>();
+
+    @Autowired(required = false)
+    private UserPreferenceRepository userPreferenceRepository;
 
     @Transactional
     public ProjectHealthResponseDto getProjectHealth(UUID projectId) {
@@ -142,6 +147,17 @@ public class ProjectHealthService {
         ProjectHealthConfig config = configRepository.findByOrganizationId(orgId).orElse(null);
         ProjectHealthSnapshot previousSnapshot = snapshotRepository.findTopByProjectIdOrderByCalculatedAtDesc(project.getId()).orElse(null);
 
+        boolean isPersonal = project.getOrganization() != null
+                && "PERSONAL".equalsIgnoreCase(project.getOrganization().getAccountType());
+        boolean includeCheckins = true;
+        if (isPersonal && project.getOwner() != null && userPreferenceRepository != null) {
+            includeCheckins = userPreferenceRepository.findByUserId(project.getOwner().getId())
+                    .map(p -> Boolean.TRUE.equals(p.getDailyCheckinEnabled()))
+                    .orElse(false);
+        } else if (isPersonal) {
+            includeCheckins = false;
+        }
+
         return calculator.calculate(
                 project,
                 tasks,
@@ -152,7 +168,9 @@ public class ProjectHealthService {
                 timeEntries,
                 config,
                 previousSnapshot,
-                LocalDate.now(ZoneOffset.UTC)
+                LocalDate.now(ZoneOffset.UTC),
+                isPersonal,
+                includeCheckins
         );
     }
 

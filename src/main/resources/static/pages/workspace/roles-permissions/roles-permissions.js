@@ -1420,7 +1420,7 @@
         return;
       }
       const [sbRes, nbRes] = await Promise.all([
-        fetch('/fragments/sidebar/sidebar.html?v=17'),
+        fetch('/fragments/sidebar/sidebar.html?v=23'),
         fetch('/fragments/navbar/navbar.html')
       ]);
       if (sbRes.ok) {

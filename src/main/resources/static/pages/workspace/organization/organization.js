@@ -114,7 +114,7 @@
   async function mountFragments(user) {
     try {
       const [sbHtml, nbHtml] = await Promise.all([
-        fetch('/fragments/sidebar/sidebar.html?v=17').then(r => (r.ok ? r.text() : '')),
+        fetch('/fragments/sidebar/sidebar.html?v=23').then(r => (r.ok ? r.text() : '')),
         fetch('/fragments/navbar/navbar.html?v=17').then(r => (r.ok ? r.text() : ''))
       ]);
       const sbMount = document.getElementById('sidebar-mount');

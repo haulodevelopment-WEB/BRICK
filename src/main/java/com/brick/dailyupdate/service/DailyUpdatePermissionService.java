@@ -82,6 +82,7 @@ public class DailyUpdatePermissionService {
     @Transactional(readOnly = true)
     public boolean canViewDailyUpdate(AccessContext ctx, DailyUpdate update) {
         if (ctx == null || update == null) return false;
+        if (update.isPersonalCheckin()) return false;
         if (!Objects.equals(ctx.organization().getId(), update.getOrganization().getId())) return false;
 
         UUID callerId = ctx.user().getId();
@@ -119,6 +120,7 @@ public class DailyUpdatePermissionService {
     @Transactional(readOnly = true)
     public boolean canReviewDailyUpdate(AccessContext ctx, DailyUpdate update) {
         if (ctx == null || update == null) return false;
+        if (update.isPersonalCheckin()) return false;
         if (!Objects.equals(ctx.organization().getId(), update.getOrganization().getId())) return false;
 
         UUID callerId = ctx.user().getId();

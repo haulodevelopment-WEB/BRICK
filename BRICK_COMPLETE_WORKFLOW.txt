@@ -253,6 +253,235 @@ C. Automatic Project Health Engine (com.brick.project.health):
   * api.js (.brick-ui-dropdown) enhances <select> controls globally while
     org-management.js and profile-utils.js defer cleanly to avoid duplicates.
 
+
+10. PERSONAL WORKSPACE PHASE 1A (GUARDS, PRIVACY & WORKSPACE SETTINGS)
+--------------------------------------------------------------------------------
+- Migration V11__workspace_working_hours.sql:
+  * Adds working_hours_start ('09:00') and working_hours_end ('18:00') to
+    workspace_settings.
+- PersonalWorkspaceGuardInterceptor:
+  * Runs before @Valid/@RequestBody so restricted routes return 403 Forbidden
+    even on empty/invalid payloads.
+  * Reads organization account_type live from the DB ONLY for requests matching
+    RESTRICTED_ROUTES (zero DB overhead on unrelated routes).
+  * Covers employees/departments/teams mutations, project access/team/members/
+    assign/lead/unassigned routes, access-levels/roles/org-roles/permissions,
+    user access/role/override routes, org settings mutations, and timesheet
+    approval.
+- GET/PUT /api/me/workspace-settings:
+  * Allows PERSONAL users to update workspaceName, timezone (synced to
+    user_preferences.timezone), workingHoursStart, and workingHoursEnd.
+  * Returns 403 Forbidden for ORGANIZATION workspaces.
+- /api/auth/me & UI Privacy:
+  * Nulls role, accessLevelCode, accessLevelName, and roleTitle for PERSONAL
+    accounts only; ORGANIZATION accounts are unchanged.
+  * Hides role labels, Workspace & Insights nav items, task assignee picker,
+    and org-only Settings tabs; direct URLs to hidden pages render a clean
+    blocked-state panel with a "Back to Today" action.
+  * Does not add sidebar links or + Create options for unbuilt modules yet
+    (Notes in Phase 2, Checklists in Phase 3, Time in Phase 4a, My Overview
+    in Phase 4b).
+
+11. PERSONAL WORKSPACE PHASE 1B (LIFECYCLE, TIMEZONE, PRIVACY & ANTI-FLASH)
+--------------------------------------------------------------------------------
+- Migration V12__task_source_columns.sql:
+  * Adds source_type (VARCHAR(30)), source_id (UUID), and idx_tasks_source on
+    tasks for origin tracking (MANUAL, MEETING_AGENDA, and upcoming modules).
+- UserTimezoneResolver:
+  * Single fallback chain: user_preferences.timezone -> workspace_settings.timezone
+    -> UTC. PERSONAL registration populates both timezone columns and leaves
+    employee.jobTitle null unless user-supplied (never defaults to "Owner").
+- PERSONAL-only Task & Project Rules (ORGANIZATION unchanged):
+  * Enforces spec 6.3 transition matrix, required blockerReason on BLOCKED,
+    optional send-back reason in task_status_history.note, progressPercent=100
+    on COMPLETED, promptCompleteTask=true when all subtasks finish (no
+    auto-complete), past due date warning, and forced assignee=caller across
+    create, update, and meeting action-item conversion.
+  * Project close-out (COMPLETED) returns non-blocking warnings when open or
+    IN_REVIEW tasks remain.
+- Role Views, Profile Sharing & Anti-Flash Privacy:
+  * Hides Role Views tabs (clean blocked state on direct URL), strips
+    role/department/hierarchy fields from ProfileSharingService (card/doc
+    previews, exports, and shared viewer), hides Access & Teams / Team Lead /
+    Department / Team labels & Project Team rail on project pages, and hides
+    assignee pickers on universal create, dashboard modal, standalone create,
+    project task drawer, and meeting follow-up form.
+  * Anti-flash CSS in theme.css + cached brick-account-type in auth.js keep
+    role/level labels hidden until account_type is confirmed ORGANIZATION.
+
+12. PERSONAL WORKSPACE PHASE 2 (NOTES MODULE & PURGE SCHEDULER)
+--------------------------------------------------------------------------------
+- Migration V13__notes_module.sql:
+  * Creates notes (with @Version optimistic lock, soft-delete deleted_at,
+    ON DELETE SET NULL project_id/task_id) and note_tags.
+- Notes API (/api/notes, com.brick.note):
+  * Strictly owner-scoped (organization_id + owner_user_id) with NO
+    account_type check so notes stay accessible and private post-conversion.
+  * Validates 100 KB max body, rejects unsupported control chars, allows up to
+    10 lowercase tags (<=40 chars), derives blank title from first line.
+  * Returns 409 Conflict with { latest } on stale expectedVersion.
+  * Soft delete moves to Trash (30 days); /restore restores.
+  * /convert-to-task creates a task with sourceType=NOTE_LINE, sourceId=note.id.
+- Shared Maintenance Scheduler (PersonalWorkspaceMaintenanceScheduler):
+  * Gated by brick.scheduler.enabled (matchIfMissing=true); idempotent daily
+    purge of notes soft-deleted more than 30 days ago.
+- Global Search & UI:
+  * GlobalSearchService includes owner-scoped NOTES (excluding trash).
+  * /pages/notes/notes.html works for any account type opened directly;
+    sidebar #nav-notes and + Create #type-card-note are PERSONAL-only and
+    hidden by default via theme.css (no flash).
+  * safe-markdown.js escapes all HTML first, allows only http/https/mailto
+    links with rel="noopener noreferrer", renders read-only checkboxes, and
+    blocks raw HTML/images (tested by safe-markdown.test.js via node --test).
+
+13. PERSONAL WORKSPACE PHASE 3 (CHECKLISTS MODULE & RECURRING RESETS)
+--------------------------------------------------------------------------------
+- Migration V14__checklists_module.sql:
+  * Adds user_preferences.welcome_checklist_dismissed.
+  * Creates checklists, checklist_items (ON DELETE SET NULL converted_task_id),
+    and checklist_runs (UNIQUE (checklist_id, run_date) uq_checklist_runs_day).
+- Checklists API (/api/checklists, com.brick.checklist):
+  * Strictly owner-scoped (organization_id + owner_user_id) with NO
+    account_type gate so checklists remain reachable and private post-conversion.
+  * Templates: PROJECT_KICKOFF, PROJECT_HANDOVER, WEEKLY_REVIEW, DAILY_START.
+  * Limits: max 50 active lists, max 100 items/list, trimmed text 1..300 chars.
+  * /items/{itemId}/convert-to-task creates a task (sourceType=CHECKLIST_ITEM,
+    sourceId=item.id) and returns 409 Conflict if already converted.
+  * /welcome computes hasProject, hasTask, hasNote, hasMeetingOrCalendarConnected
+    live from real data; /welcome/dismiss persists dismissal permanently.
+- Recurring Reset & Concurrency Logic:
+  * last_reset_date initializes to today (UserTimezoneResolver) on creation.
+  * WEEKLY compares ISO week-based year AND week number (Dec/Jan safe).
+  * Conditional UPDATE claim (claimResetDate) guarantees at most one caller
+    snapshots and unchecks items; snapshot run_date uses PREVIOUS
+    last_reset_date (skipped if null) with ON CONFLICT DO NOTHING (PG) /
+    WHERE NOT EXISTS (H2). Manual reset snapshots under today once.
+  * Never catches DataIntegrityViolationException inside transactions; methods
+    calling ensureResetIfDue are read/write @Transactional.
+- Scheduler, Search, Close-out & UI:
+  * PersonalWorkspaceMaintenanceScheduler purges checklists trashed > 30 days
+    and runs hourly reset backstop (runDueChecklistResets).
+  * GlobalSearchService adds owner-scoped CHECKLISTS (excludes trash).
+  * ProjectService close-out warnings for PERSONAL include active linked
+    checklist counts.
+  * /pages/checklists/checklists.html works for any account type opened
+    directly; #nav-checklists and #type-card-checklist are PERSONAL-only and
+    hidden by default in theme.css (no flash).
+
+14. PERSONAL WORKSPACE PHASE 4A (TODAY DASHBOARD & MANUAL TIME LOG)
+--------------------------------------------------------------------------------
+- Migration V15__time_entries_and_today_prefs.sql:
+  * Adds start_time/end_time (TIME) and idx_time_entries_user_date on time_entries.
+  * Adds review_nudge_days (DEFAULT 3) and weekly_review_dismissed_week on
+    user_preferences (plus idempotent welcome_checklist_dismissed).
+- Manual Time Log API (/api/time-entries, com.brick.time):
+  * Owner-scoped with NO account_type gate so entries remain private and
+    accessible after converting PERSONAL -> ORGANIZATION.
+  * GET ?view=day|week&date=YYYY-MM-DD returns entries grouped by project
+    ("No project" last) with daily and grand totals.
+  * Acquires pessimistic write lock on caller's users row (findByIdForUpdate)
+    before checking overlap and 1440-minute daily cap.
+  * Rejects future dates (in user timezone), duration outside 1..1440,
+    one-sided start/end, and cross-midnight entries (endTime <= startTime).
+  * Publishes ProjectHealthRecalcEvent on create/update/delete for linked projects.
+- Today Dashboard Enhancements (PERSONAL only; ORGANIZATION unchanged):
+  * Uses UserTimezoneResolver for today's date.
+  * Attention items: overdue, due today, BLOCKED, IN_REVIEW > review_nudge_days
+    ("Waiting for your review", no inbox notification), AT_RISK/CRITICAL projects.
+  * Hides empty cards (Your day, Needs attention, Today's checklists, Pinned notes).
+  * Triggers lazy recurring checklist resets when loading Today (max 5 daily/pinned).
+  * Shows Pinned Notes (max 5), computed Welcome Checklist (dismissible),
+    NOW > 7 soft hint, and Sunday/Monday Weekly Review prompt
+    (POST /api/dashboard/weekly-review/dismiss).
+- UI:
+  * /pages/time/time.html works for any account type opened directly;
+    #nav-time and #type-card-time are PERSONAL-only and hidden by default in
+    theme.css (no flash). Task cards on PERSONAL Today expose a "+ Time" link.
+
+15. PERSONAL WORKSPACE PHASE 4B (CHECK-IN, HEALTH, WEEKLY REVIEW & SETTINGS)
+--------------------------------------------------------------------------------
+- Migration V16__daily_checkin_preferences.sql:
+  * Adds user_preferences.daily_checkin_enabled (DEFAULT FALSE) and
+    daily_checkin_reminder_time (VARCHAR(5) DEFAULT '17:00').
+- Optional Solo Daily Check-in (/api/check-ins, com.brick.checkin):
+  * Strictly PERSONAL-only (403 for ORGANIZATION); legacy org-wide standup
+    /api/daily-updates and /api/projects/{id}/daily-updates remain unchanged.
+  * One entry/user/day with project_id=NULL, states DRAFT & SUBMITTED only,
+    editable anytime, no cutoff, never late/missed, no reviewer.
+  * /blockers/to-task creates a BLOCKED task (sourceType=CHECKIN_BLOCKER).
+  * PersonalWorkspaceMaintenanceScheduler fires DAILY_CHECKIN_REMINDER once/day
+    in the user's timezone only if enabled and no check-in exists yet.
+  * Today hides check-in UI when dailyCheckinEnabled=false for PERSONAL.
+- Project Health Solo Adjustments:
+  * PERSONAL Activity factor excludes daily updates unless daily_checkin_enabled=true.
+  * Missing deadline/milestones drop and reweight to 100%; 0 active tasks ->
+    INSUFFICIENT_DATA; IN_REVIEW keeps 90% progress. ORGANIZATION unchanged.
+- Weekly Review & My Overview (/api/me/overview/*, pages/my-overview/):
+  * GET /weekly-review?week=YYYY-Www uses Monday start in user's timezone,
+    returns completed tasks, hours per project, health changes (from
+    project_health_history), carried-over tasks, checklist_runs completion
+    (by run_date), and next week's deadlines. POST /weekly-review/dismiss.
+  * GET /personal-stats?period=week|30d returns solo KPIs & upcoming deadlines.
+  * pages/my-overview/my-overview.html provides Overview & Weekly Review tabs
+    with NOW/NEXT/LATER drag/move planning. #nav-my-overview is PERSONAL-only.
+  * brick.dashboard.weekly-review-prompt.enabled switched to true.
+- Settings & Inbox:
+  * Personal Settings adds check-in toggle/time (HH:mm), review nudge days
+    (1..14), and notification toggle via PUT /api/me/workspace-settings (no
+    Convert to Organization CTA until Phase 5).
+  * InboxEventService suppresses mentions, approvals, access requests, and
+    review/clarification items for PERSONAL workspaces.
+
+16. PERSONAL WORKSPACE PHASE 5 (CONVERT TO ORGANIZATION & PRIVACY)
+--------------------------------------------------------------------------------
+- Migration V17__personal_checkin_privacy_and_reminder_dedupe.sql:
+  * Adds daily_updates.personal_checkin (DEFAULT FALSE) + partial index
+    idx_daily_updates_personal_checkin.
+  * Adds partial unique index uq_inbox_items_checkin_dedupe on inbox_items
+    for multi-instance DB-enforced DAILY_CHECKIN_REMINDER idempotency.
+- Shared Company Details DTO & Validator:
+  * Extracted CompanyDetailsRequest and CompanyDetailsValidator reused
+    identically by POST /api/setup/register and POST /api/organization/convert.
+- Conversion Service (POST /api/organization/convert, OrganizationConversionService):
+  * Single @Transactional flow with pessimistic write lock (findByIdForUpdate)
+    on organizations row, active OWNER check (403), PERSONAL-only check (409).
+  * Updates company fields + optional OrganizationAddress + WorkspaceSetting,
+    seeds standard OrgRoles/ORG_OWNER idempotently, leaves jobTitle blank
+    unless explicitly provided, writes ORGANIZATION_CONVERTED audit entry,
+    and returns the refreshed ORGANIZATION /api/auth/me profile DTO.
+  * Session & CSRF remain valid with no re-login; guard interceptor immediately
+    reads account_type = ORGANIZATION from DB on restricted routes.
+- Post-Conversion Privacy:
+  * daily_updates.personal_checkin=true rows are excluded from org/team/dept/
+    project queries, review queues, and org health calculations; owner retains
+    GET /api/check-ins/history.
+  * Notes, checklists, and individual time entries stay strictly owner-private.
+- Settings UI (settings.html / settings.js?v=6):
+  * PERSONAL-only "Convert to organization" card opens a 2-step wizard modal
+    with permanent-conversion confirmation. On success refreshes /api/auth/me,
+    updates data-account-type, refreshes sidebar/navbar, and shows next steps.
+
+17. CHECKLISTS HARDENING (PASS 1 BACKEND + PASS 2 UI, V14 UNCHANGED)
+--------------------------------------------------------------------------------
+- WeeklyReviewService.getWeeklyReview is non-read-only and resets all active
+  recurring checklists for the user before reading checklist_runs.
+- Changing recurrence or unarchiving/restoring a recurring list sets
+  last_reset_date = today (user timezone) to prevent immediate resets.
+- Validation rejects control chars and NUL with 400 field errors (title/item
+  text disallow newlines; description allows \n, \r, \t).
+- GET /api/checklists supports q (title search) and recurrence filters and
+  orders pinned -> incomplete before complete -> updatedAt DESC (shared by
+  Today). Reorder rejects foreign/duplicate IDs (400 field error) and appends
+  omitted IDs in existing order.
+- GlobalSearchService matches title AND item text and excludes ARCHIVED/trash
+  by default. Welcome checklist returns 404 for ORGANIZATION accounts. Project
+  close-out warning counts only active, non-trashed, incomplete checklists.
+- UI (checklists.html, checklists.css?v=2, checklists.js?v=2): New Checklist
+  title modal, editable description, search/recurrence/project filters, inline
+  item edit (Enter/Escape), per-item due date + Overdue badge, Convert-to-Task
+  modal (project/due date/priority), recurring-only History button, focus &
+  scroll preservation, accessible labels, 360px responsive, dark mode.
+
 ================================================================================
 END OF BRICK WORKFLOW REFERENCE
 ================================================================================

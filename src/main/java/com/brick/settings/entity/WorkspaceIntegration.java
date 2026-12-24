@@ -47,9 +47,6 @@ public class WorkspaceIntegration {
     @Builder.Default
     private boolean connected = false;
 
-    @Column(name = "connection_details", columnDefinition = "TEXT")
-    private String connectionDetails;
-
     @CreationTimestamp
     @Column(name = "created_at", nullable = false, updatable = false)
     private Instant createdAt;

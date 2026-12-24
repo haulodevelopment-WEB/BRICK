@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>brick — checklists.</title>
+  <link rel="icon" type="image/png" href="/assets/bric-icon.png" data-company="icon">
+  <script>
+    (function () {
+      var t = localStorage.getItem('brick-theme') || 'light';
+      document.documentElement.dataset.theme = t;
+      try {
+        var acct = localStorage.getItem('brick-account-type');
+        if (acct === 'PERSONAL' || acct === 'ORGANIZATION') {
+          document.documentElement.dataset.accountType = acct;
+        }
+      } catch (_) {}
+      if (localStorage.getItem('brick-sidebar-collapsed') === 'true') {
+        document.documentElement.classList.add('sidebar-collapsed');
+      }
+    })();
+  </script>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap">
+  <link rel="stylesheet" href="/fragments/fonts/fonts.css?v=12">
+  <link rel="stylesheet" href="/fragments/theme/theme.css?v=20">
+  <link rel="stylesheet" href="/fragments/theme/reset.css">
+  <link rel="stylesheet" href="/fragments/sidebar/sidebar.css?v=16">
+  <link rel="stylesheet" href="/fragments/navbar/navbar.css?v=16">
+  <link rel="stylesheet" href="checklists.css?v=2">
+</head>
+<body class="dashboard-body">
+  <div class="dash-master-wrapper">
+    <div id="sidebar-mount" class="sidebar-mount-area"></div>
+    <div class="dash-main-area">
+      <div id="navbar-mount" class="navbar-mount-area"></div>
+
+      <main class="cl-page-wrap">
+        <header class="cl-header">
+          <div>
+            <div class="cl-eyebrow">ROUTINES &amp; REPEATABLE LISTS</div>
+            <h1 class="cl-title">checklists<span class="cl-title-dot">.</span></h1>
+            <p class="cl-subtitle">Standalone private checklists with recurring resets and run history.</p>
+          </div>
+          <div class="cl-header-actions">
+            <button type="button" class="cl-btn" id="btn-open-templates">From Template</button>
+            <button type="button" class="cl-btn cl-btn--primary" id="btn-new-checklist">+ New Checklist</button>
+          </div>
+        </header>
+
+        <div class="cl-layout">
+          <aside class="cl-card" aria-label="Checklist navigation">
+            <div class="cl-filters">
+              <div class="cl-tabs" role="tablist" aria-label="Checklist status filter">
+                <button type="button" class="cl-tab active" role="tab" aria-selected="true" data-cl-view="ACTIVE">Active</button>
+                <button type="button" class="cl-tab" role="tab" aria-selected="false" data-cl-view="PINNED">Pinned</button>
+                <button type="button" class="cl-tab" role="tab" aria-selected="false" data-cl-view="ARCHIVED">Archived</button>
+                <button type="button" class="cl-tab" role="tab" aria-selected="false" data-cl-view="TRASH">Trash (30d)</button>
+              </div>
+              <input type="search" class="cl-input" id="cl-search-input" placeholder="Search checklists by title..." aria-label="Search checklists by title">
+              <div class="cl-filter-row">
+                <select class="cl-select" id="cl-filter-recurrence" aria-label="Filter by recurrence">
+                  <option value="">All recurrences</option>
+                  <option value="NONE">One-off</option>
+                  <option value="DAILY">Daily</option>
+                  <option value="WEEKLY">Weekly</option>
+                  <option value="MONTHLY">Monthly</option>
+                </select>
+                <select class="cl-select" id="cl-filter-project" aria-label="Filter by project">
+                  <option value="">All projects</option>
+                </select>
+              </div>
+            </div>
+            <div class="cl-list" id="cl-list"></div>
+          </aside>
+
+          <section class="cl-card" aria-label="Checklist details">
+            <div class="cl-empty" id="cl-empty">
+              <h2 class="cl-empty-title">Select or create a checklist</h2>
+              <p class="cl-empty-copy">Start blank or pick a built-in template. Use Alt+&uarr; / Alt+&darr; or drag to reorder items.</p>
+              <div class="cl-header-actions">
+                <button type="button" class="cl-btn" id="btn-empty-templates">Browse Templates</button>
+                <button type="button" class="cl-btn cl-btn--primary" id="btn-empty-new">Create Blank</button>
+              </div>
+            </div>
+
+            <div id="cl-detail-shell" class="cl-detail-shell" style="display:none;">
+              <div class="cl-detail-head">
+                <input type="text" class="cl-detail-title-input" id="cl-title-input" maxlength="200" placeholder="Checklist title..." aria-label="Checklist title">
+                <textarea class="cl-desc-input" id="cl-desc-input" maxlength="1000" rows="2" placeholder="Optional description (up to 1,000 characters)..." aria-label="Checklist description"></textarea>
+                <div class="cl-meta-row">
+                  <select class="cl-select" id="cl-recurrence-select" aria-label="Recurrence">
+                    <option value="NONE">One-off</option>
+                    <option value="DAILY">Daily reset</option>
+                    <option value="WEEKLY">Weekly reset</option>
+                    <option value="MONTHLY">Monthly reset</option>
+                  </select>
+                  <select class="cl-select" id="cl-project-select" aria-label="Linked project">
+                    <option value="">No project</option>
+                  </select>
+                  <button type="button" class="cl-btn" id="btn-cl-pin">Pin</button>
+                  <button type="button" class="cl-btn" id="btn-cl-duplicate">Duplicate</button>
+                  <button type="button" class="cl-btn" id="btn-cl-reset">Reset</button>
+                  <button type="button" class="cl-btn" id="btn-cl-history" style="display:none;">History</button>
+                  <button type="button" class="cl-btn" id="btn-cl-archive">Archive</button>
+                  <button type="button" class="cl-btn" id="btn-cl-restore" style="display:none;">Restore</button>
+                  <button type="button" class="cl-btn cl-btn--danger" id="btn-cl-delete">Move to Trash</button>
+                </div>
+                <div class="cl-progress-track"><div class="cl-progress-fill" id="cl-detail-progress" style="width:0%;"></div></div>
+                <div class="cl-progress-label" id="cl-progress-label">0 / 0 completed</div>
+              </div>
+
+              <div class="cl-complete-banner" id="cl-complete-banner" style="display:none;">
+                <span>All items completed! Archive this checklist?</span>
+                <button type="button" class="cl-btn cl-btn--primary" id="btn-banner-archive">Archive</button>
+              </div>
+
+              <div class="cl-items-wrap" id="cl-items-list"></div>
+
+              <form class="cl-add-row" id="cl-add-item-form">
+                <input type="text" class="cl-input" id="cl-new-item-input" maxlength="300" placeholder="Add checklist item (Enter to add)..." aria-label="New checklist item">
+                <button type="submit" class="cl-btn cl-btn--primary">Add</button>
+              </form>
+            </div>
+          </section>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <!-- Create Checklist Modal -->
+  <div class="cl-modal-backdrop" id="cl-create-modal" role="dialog" aria-modal="true" aria-labelledby="cl-create-modal-title">
+    <div class="cl-modal-card">
+      <div class="cl-modal-head">
+        <h3 id="cl-create-modal-title">New Checklist</h3>
+        <button type="button" class="cl-btn" id="btn-close-create" aria-label="Close create checklist dialog">Close</button>
+      </div>
+      <form id="cl-create-form" class="cl-modal-form" novalidate>
+        <div class="cl-field">
+          <label for="cl-create-title">Title *</label>
+          <input type="text" id="cl-create-title" class="cl-input" maxlength="200" required placeholder="e.g. Morning Launch Routine">
+        </div>
+        <div class="cl-field">
+          <label for="cl-create-desc">Description (optional)</label>
+          <textarea id="cl-create-desc" class="cl-desc-input" maxlength="1000" rows="2" placeholder="What is this checklist for?"></textarea>
+        </div>
+        <div class="cl-field-row">
+          <div class="cl-field">
+            <label for="cl-create-recurrence">Recurrence</label>
+            <select id="cl-create-recurrence" class="cl-select">
+              <option value="NONE">One-off</option>
+              <option value="DAILY">Daily reset</option>
+              <option value="WEEKLY">Weekly reset</option>
+              <option value="MONTHLY">Monthly reset</option>
+            </select>
+          </div>
+          <div class="cl-field">
+            <label for="cl-create-project">Project (optional)</label>
+            <select id="cl-create-project" class="cl-select">
+              <option value="">No project</option>
+            </select>
+          </div>
+        </div>
+        <div class="cl-form-error" id="cl-create-error" role="alert" style="display:none;"></div>
+        <div class="cl-modal-actions">
+          <button type="button" class="cl-btn" id="btn-cancel-create">Cancel</button>
+          <button type="submit" class="cl-btn cl-btn--primary" id="btn-submit-create">Create Checklist</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Convert Item to Task Modal -->
+  <div class="cl-modal-backdrop" id="cl-convert-modal" role="dialog" aria-modal="true" aria-labelledby="cl-convert-modal-title">
+    <div class="cl-modal-card">
+      <div class="cl-modal-head">
+        <h3 id="cl-convert-modal-title">Convert item to task</h3>
+        <button type="button" class="cl-btn" id="btn-close-convert" aria-label="Close convert dialog">Close</button>
+      </div>
+      <form id="cl-convert-form" class="cl-modal-form" novalidate>
+        <div class="cl-convert-item-preview" id="cl-convert-item-text"></div>
+        <div class="cl-field">
+          <label for="cl-convert-project">Project (optional)</label>
+          <select id="cl-convert-project" class="cl-select">
+            <option value="">No project</option>
+          </select>
+        </div>
+        <div class="cl-field-row">
+          <div class="cl-field">
+            <label for="cl-convert-due">Due date (optional)</label>
+            <input type="date" id="cl-convert-due" class="cl-input">
+          </div>
+          <div class="cl-field">
+            <label for="cl-convert-priority">Priority</label>
+            <select id="cl-convert-priority" class="cl-select">
+              <option value="LOW">Low</option>
+              <option value="MEDIUM" selected>Medium</option>
+              <option value="HIGH">High</option>
+              <option value="URGENT">Urgent</option>
+            </select>
+          </div>
+        </div>
+        <div class="cl-form-error" id="cl-convert-error" role="alert" style="display:none;"></div>
+        <div class="cl-modal-actions">
+          <button type="button" class="cl-btn" id="btn-cancel-convert">Cancel</button>
+          <button type="submit" class="cl-btn cl-btn--lime" id="btn-submit-convert">Create Task</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Templates Modal -->
+  <div class="cl-modal-backdrop" id="cl-templates-modal" role="dialog" aria-modal="true" aria-labelledby="cl-tpl-modal-title">
+    <div class="cl-modal-card">
+      <div class="cl-modal-head">
+        <h3 id="cl-tpl-modal-title">Start from Template</h3>
+        <button type="button" class="cl-btn" id="btn-close-templates" aria-label="Close templates dialog">Close</button>
+      </div>
+      <div class="cl-tpl-grid" id="cl-tpl-grid"></div>
+    </div>
+  </div>
+
+  <!-- History Modal -->
+  <div class="cl-modal-backdrop" id="cl-history-modal" role="dialog" aria-modal="true" aria-labelledby="cl-hist-modal-title">
+    <div class="cl-modal-card">
+      <div class="cl-modal-head">
+        <h3 id="cl-hist-modal-title">Last 30 Runs</h3>
+        <button type="button" class="cl-btn" id="btn-close-history" aria-label="Close history dialog">Close</button>
+      </div>
+      <div id="cl-history-list"></div>
+    </div>
+  </div>
+
+  <div class="cl-toast" id="cl-toast" role="status" aria-live="polite"></div>
+
+  <script src="/shared/js/api.js?v=10"></script>
+  <script src="/shared/js/auth.js?v=11"></script>
+  <script src="/fragments/sidebar/sidebar.js?v=23"></script>
+  <script src="/fragments/navbar/navbar.js?v=18"></script>
+  <script src="checklists.js?v=2"></script>
+</body>
+</html>

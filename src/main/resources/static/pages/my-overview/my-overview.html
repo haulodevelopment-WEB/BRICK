@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>brick — my overview.</title>
+  <link rel="icon" type="image/png" href="/assets/bric-icon.png" data-company="icon">
+  <script>
+    (function () {
+      var t = localStorage.getItem('brick-theme') || 'light';
+      document.documentElement.dataset.theme = t;
+      try {
+        var acct = localStorage.getItem('brick-account-type');
+        if (acct === 'PERSONAL' || acct === 'ORGANIZATION') {
+          document.documentElement.dataset.accountType = acct;
+        }
+      } catch (_) {}
+      if (localStorage.getItem('brick-sidebar-collapsed') === 'true') {
+        document.documentElement.classList.add('sidebar-collapsed');
+      }
+    })();
+  </script>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap">
+  <link rel="stylesheet" href="/fragments/fonts/fonts.css?v=12">
+  <link rel="stylesheet" href="/fragments/theme/theme.css?v=20">
+  <link rel="stylesheet" href="/fragments/theme/reset.css">
+  <link rel="stylesheet" href="/fragments/sidebar/sidebar.css?v=17">
+  <link rel="stylesheet" href="/fragments/navbar/navbar.css?v=17">
+  <link rel="stylesheet" href="my-overview.css?v=1">
+</head>
+<body class="dashboard-body">
+  <div class="dash-master-wrapper">
+    <div id="sidebar-mount" class="sidebar-mount-area"></div>
+    <div class="dash-main-area">
+      <div id="navbar-mount" class="navbar-mount-area"></div>
+
+      <main class="mo-page-wrap">
+        <header class="mo-header">
+          <div>
+            <div class="mo-eyebrow">PERSONAL OVERVIEW</div>
+            <h1 class="mo-title">my overview<span class="mo-title-dot">.</span></h1>
+            <p class="mo-subtitle">Your progress, time, routines, and weekly plan at a glance.</p>
+          </div>
+        </header>
+
+        <div class="mo-tabs" role="tablist">
+          <button type="button" class="mo-tab active" data-tab="overview" id="tab-overview">My Overview</button>
+          <button type="button" class="mo-tab" data-tab="weekly" id="tab-weekly">Weekly Review</button>
+        </div>
+
+        <!-- TAB 1: MY OVERVIEW STATS -->
+        <section id="pane-overview">
+          <div class="mo-toolbar">
+            <div class="mo-tabs" style="margin:0;">
+              <button type="button" class="mo-tab active" data-period="week" id="btn-period-week">This week</button>
+              <button type="button" class="mo-tab" data-period="30d" id="btn-period-30d">Last 30 days</button>
+            </div>
+            <span id="mo-stats-range" style="font-size:0.78rem;font-weight:700;color:var(--dash-text-muted,#666);"></span>
+          </div>
+
+          <div class="mo-kpi-grid" id="mo-stats-kpis"></div>
+
+          <div class="mo-section-grid">
+            <div class="mo-card">
+              <h2 class="mo-card-title">Time Logged per Project</h2>
+              <div id="mo-stats-time"></div>
+            </div>
+            <div class="mo-card">
+              <h2 class="mo-card-title">Projects at Risk</h2>
+              <div id="mo-stats-risk"></div>
+            </div>
+          </div>
+
+          <div class="mo-card">
+            <h2 class="mo-card-title">Upcoming Deadlines (14 days)</h2>
+            <div id="mo-stats-deadlines"></div>
+          </div>
+        </section>
+
+        <!-- TAB 2: WEEKLY REVIEW -->
+        <section id="pane-weekly" style="display:none;">
+          <div class="mo-toolbar">
+            <div style="display:flex;align-items:center;gap:0.5rem;flex-wrap:wrap;">
+              <button type="button" class="mo-btn" id="btn-prev-week">&larr; Prev week</button>
+              <strong id="wr-week-label" style="font-size:0.9rem;">—</strong>
+              <button type="button" class="mo-btn" id="btn-next-week">Next week &rarr;</button>
+            </div>
+            <button type="button" class="mo-btn mo-btn--primary" id="btn-dismiss-review">Mark reviewed</button>
+          </div>
+
+          <div class="mo-kpi-grid" id="wr-kpis"></div>
+
+          <div class="mo-section-grid">
+            <div class="mo-card">
+              <h2 class="mo-card-title">1. Completed Tasks</h2>
+              <div id="wr-completed-tasks"></div>
+            </div>
+            <div class="mo-card">
+              <h2 class="mo-card-title">2. Hours per Project</h2>
+              <div id="wr-hours"></div>
+            </div>
+          </div>
+
+          <div class="mo-section-grid">
+            <div class="mo-card">
+              <h2 class="mo-card-title">3. Project Health Changes</h2>
+              <div id="wr-health-changes"></div>
+            </div>
+            <div class="mo-card">
+              <h2 class="mo-card-title">4. Next Week&rsquo;s Deadlines</h2>
+              <div id="wr-deadlines"></div>
+            </div>
+          </div>
+
+          <div class="mo-card">
+            <h2 class="mo-card-title">5. Plan Next Week (Drag or Move Carried-Over Tasks)</h2>
+            <div class="mo-plan-grid" id="wr-plan-board">
+              <div class="mo-plan-col" data-col="NOW">
+                <div class="mo-plan-col-head"><span>NOW</span><span id="wr-cnt-now">0</span></div>
+                <div id="wr-col-now"></div>
+              </div>
+              <div class="mo-plan-col" data-col="NEXT">
+                <div class="mo-plan-col-head"><span>NEXT</span><span id="wr-cnt-next">0</span></div>
+                <div id="wr-col-next"></div>
+              </div>
+              <div class="mo-plan-col" data-col="LATER">
+                <div class="mo-plan-col-head"><span>LATER</span><span id="wr-cnt-later">0</span></div>
+                <div id="wr-col-later"></div>
+              </div>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <div class="mo-toast" id="mo-toast"></div>
+
+  <script src="/fragments/company-data/company-data.js?v=2"></script>
+  <script src="/shared/js/api.js?v=10"></script>
+  <script src="/shared/js/auth.js?v=11"></script>
+  <script src="/fragments/sidebar/sidebar.js?v=23"></script>
+  <script src="/fragments/navbar/navbar.js?v=18"></script>
+  <script src="my-overview.js?v=1"></script>
+</body>
+</html>

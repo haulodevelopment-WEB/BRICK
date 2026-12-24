@@ -20,7 +20,7 @@
   <link rel="stylesheet"
     href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Inter+Tight:wght@400;500;600;700;800;900&family=Montserrat:ital,wght@0,300;0,400;0,500;0,600;0,700;0,800;0,900;1,400;1,600;1,700&family=Unbounded:wght@800;900&display=swap">
   <link rel="stylesheet" href="/fragments/fonts/fonts.css?v=12">
-  <link rel="stylesheet" href="/fragments/theme/theme.css?v=15">
+  <link rel="stylesheet" href="/fragments/theme/theme.css?v=20">
   <link rel="stylesheet" href="/fragments/theme/reset.css">
 
   <!-- Shared Fragment Styles -->
@@ -41,7 +41,7 @@
 <body class="dashboard-body project-body">
 
   <div class="dash-master-wrapper">
-    <!-- Modular Sidebar Mount (Loaded dynamically from /fragments/sidebar/sidebar.html?v=17) -->
+    <!-- Modular Sidebar Mount (Loaded dynamically from /fragments/sidebar/sidebar.html?v=23) -->
     <div id="sidebar-mount" class="sidebar-mount-area"></div>
 
     <!-- Main Workspace Container -->
@@ -101,7 +101,7 @@
 
               <!-- Project Metadata Strip (Single vertical column aligned to right) -->
               <div class="project-meta-strip">
-                <div class="meta-field-block">
+                <div class="meta-field-block" id="meta-field-team-lead">
                   <span class="meta-field-label">TEAM LEAD</span>
                   <span class="meta-field-val" id="meta-owner-val">—</span>
                 </div>
@@ -111,7 +111,7 @@
                   <span class="meta-field-val" id="meta-due-val">—</span>
                 </div>
 
-                <div class="meta-field-block">
+                <div class="meta-field-block" id="meta-field-dept-team">
                   <span class="meta-field-label">DEPARTMENT · TEAM</span>
                   <span class="meta-field-val" id="meta-type-val">—</span>
                 </div>
@@ -158,6 +158,26 @@
               <div id="project-overview-mount">
                 <!-- Dynamically populated from project-overview/ -->
               </div>
+              <section id="project-linked-notes-card" style="display:none;margin-top:1.25rem;background:var(--dash-surface-card,#fff);border:1px solid var(--dash-border,#e5e2d9);border-radius:16px;padding:1.15rem 1.35rem;">
+                <div style="display:flex;justify-content:space-between;align-items:center;gap:0.75rem;margin-bottom:0.7rem;">
+                  <div>
+                    <div style="font-size:0.68rem;font-weight:800;letter-spacing:0.1em;text-transform:uppercase;color:var(--dash-text-muted,#666);">PRIVATE NOTES</div>
+                    <h3 style="margin:0.1rem 0 0;font-size:1rem;font-weight:800;">Linked Notes</h3>
+                  </div>
+                  <a id="btn-add-project-note" href="/pages/notes/notes.html" style="padding:0.4rem 0.85rem;border-radius:999px;background:#111;color:#fff;font-size:0.75rem;font-weight:700;text-decoration:none;">+ Add Note</a>
+                </div>
+                <div id="project-linked-notes-list" style="display:flex;flex-direction:column;gap:0.45rem;"></div>
+              </section>
+              <section id="project-linked-checklists-card" style="display:none;margin-top:1.25rem;background:var(--dash-surface-card,#fff);border:1px solid var(--dash-border,#e5e2d9);border-radius:16px;padding:1.15rem 1.35rem;">
+                <div style="display:flex;justify-content:space-between;align-items:center;gap:0.75rem;margin-bottom:0.7rem;">
+                  <div>
+                    <div style="font-size:0.68rem;font-weight:800;letter-spacing:0.1em;text-transform:uppercase;color:var(--dash-text-muted,#666);">ROUTINES</div>
+                    <h3 style="margin:0.1rem 0 0;font-size:1rem;font-weight:800;">Linked Checklists</h3>
+                  </div>
+                  <a id="btn-add-project-checklist" href="/pages/checklists/checklists.html" style="padding:0.4rem 0.85rem;border-radius:999px;background:#111;color:#fff;font-size:0.75rem;font-weight:700;text-decoration:none;">+ Add Checklist</a>
+                </div>
+                <div id="project-linked-checklists-list" style="display:flex;flex-direction:column;gap:0.45rem;"></div>
+              </section>
             </div>
 
             <!-- TAB 2: TASKS PANE (Mounts project-tasks component) -->
@@ -564,9 +584,9 @@
   <!-- Shared Fragment & Utility Scripts -->
   <script src="/fragments/company-data/company-data.js?v=2"></script>
   <script src="/shared/js/api.js?v=10"></script>
-  <script src="/shared/js/auth.js?v=10"></script>
-  <script src="/fragments/sidebar/sidebar.js?v=17"></script>
-  <script src="/fragments/navbar/navbar.js?v=17"></script>
+  <script src="/shared/js/auth.js?v=11"></script>
+  <script src="/fragments/sidebar/sidebar.js?v=23"></script>
+  <script src="/fragments/navbar/navbar.js?v=18"></script>
 
   <!-- Project Overview Component Script -->
   <script src="/pages/projects/project-tabs/project-overview/project-overview.js?v=5"></script>
@@ -586,7 +606,7 @@
   <script src="/pages/projects/project-tabs/project-access/project-access.js?v=6"></script>
 
   <!-- Project Page Controller -->
-  <script src="project-detail.js?v=9"></script>
+  <script src="project-detail.js?v=13"></script>
 </body>
 
 </html>

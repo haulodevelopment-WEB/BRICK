@@ -458,3 +458,64 @@ body.dark-theme {
   }
 }
 
+/* ==========================================================================
+   ANTI-FLASH PERSONAL WORKSPACE & ROLE-PRIVACY RULES
+   Hide role/level text and org-only surfaces by default until account type is
+   explicitly confirmed as ORGANIZATION.
+   ========================================================================== */
+html:not([data-account-type="ORGANIZATION"]) #sidebar-user-role,
+html:not([data-account-type="ORGANIZATION"]) #nav-workspace,
+html:not([data-account-type="ORGANIZATION"]) #nav-insights {
+  display: none !important;
+}
+
+/* Personal-only modules: hidden by default so ORG users never see a flash */
+html:not([data-account-type="PERSONAL"]) #nav-notes,
+html:not([data-account-type="PERSONAL"]) #nav-checklists,
+html:not([data-account-type="PERSONAL"]) #nav-time,
+html:not([data-account-type="PERSONAL"]) #nav-my-overview,
+html:not([data-account-type="PERSONAL"]) #type-card-note,
+html:not([data-account-type="PERSONAL"]) #type-card-checklist,
+html:not([data-account-type="PERSONAL"]) #type-card-time {
+  display: none !important;
+}
+
+html[data-account-type="PERSONAL"] #tab-btn-access,
+html[data-account-type="PERSONAL"] #pane-access,
+html[data-account-type="PERSONAL"] #prop-card-assignee,
+html[data-account-type="PERSONAL"] #task-assignee-field-group,
+html[data-account-type="PERSONAL"] #task-assignee-group,
+html[data-account-type="PERSONAL"] #dash-task-assignee-group,
+html[data-account-type="PERSONAL"] #dash-project-owner-group,
+html[data-account-type="PERSONAL"] #md-followup-assignee,
+html[data-account-type="PERSONAL"] #project-dept-team-row,
+html[data-account-type="PERSONAL"] #project-visibility-policy-group,
+html[data-account-type="PERSONAL"] #project-visibility-summary,
+html[data-account-type="PERSONAL"] #meta-field-team-lead,
+html[data-account-type="PERSONAL"] #meta-field-dept-team,
+html[data-account-type="PERSONAL"] #project-team-widget,
+html[data-account-type="PERSONAL"] #meta-inline-dept,
+html[data-account-type="PERSONAL"] #meta-inline-dept + .meta-inline-dot,
+html[data-account-type="PERSONAL"] #meta-inline-team,
+html[data-account-type="PERSONAL"] #meta-inline-team + .meta-inline-dot,
+html[data-account-type="PERSONAL"] .settings-nav-item[data-section="people"],
+html[data-account-type="PERSONAL"] .settings-nav-item[data-section="roles"],
+html[data-account-type="PERSONAL"] .profile-tab-btn[data-profile-tab="my-team"],
+html[data-account-type="PERSONAL"] .profile-tab-btn[data-profile-tab="my-department"],
+html[data-account-type="PERSONAL"] .profile-tab-btn[data-profile-tab="organization"],
+html[data-account-type="PERSONAL"] .profile-tab-btn[data-profile-tab="hr-overview"],
+html[data-account-type="PERSONAL"] #filter-project-dept,
+html[data-account-type="PERSONAL"] #filter-project-team,
+html[data-account-type="PERSONAL"] #projects-modal-dept-team-row,
+html[data-account-type="PERSONAL"] #projects-modal-owner-group,
+html[data-account-type="PERSONAL"] .project-card-dept-team-row,
+html[data-account-type="PERSONAL"] #featured-team-meta,
+html[data-account-type="PERSONAL"] #team-dropdown-wrap,
+html[data-account-type="PERSONAL"] .team-availability-card,
+html[data-account-type="PERSONAL"] #dl-filter-dept,
+html[data-account-type="PERSONAL"] #dl-filter-team,
+html[data-account-type="PERSONAL"] #dl-filter-assignee {
+  display: none !important;
+}
+
+

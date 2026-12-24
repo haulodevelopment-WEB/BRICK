@@ -71,7 +71,7 @@
 
     _loadPromise = (async () => {
       try {
-        const res = await fetch('/fragments/create/universal-create.html?v=7');
+        const res = await fetch('/fragments/create/universal-create.html?v=8');
         if (res.ok) {
           const html = await res.text();
           const wrapper = document.createElement('div');
@@ -156,6 +156,13 @@
       const teamSelect = document.getElementById('project-team-select');
       if (deptSelect) deptSelect.value = '';
       if (teamSelect) teamSelect.value = '';
+    }
+
+    const assigneeGroup = document.getElementById('task-assignee-field-group');
+    if (assigneeGroup) {
+      assigneeGroup.style.display = isPersonal ? 'none' : '';
+      const row = assigneeGroup.closest('.form-fields-row-two');
+      if (row) row.style.gridTemplateColumns = isPersonal ? '1fr' : '';
     }
   }
 
@@ -434,7 +441,7 @@
         <div class="assignee-avatar-badge">${escapeHtml(initials)}</div>
         <div class="option-text">
           <span class="option-name">${escapeHtml(assignee.name || 'Unnamed')}</span>
-          ${assignee.role ? `<span class="option-sub">${escapeHtml(assignee.role)}</span>` : ''}
+          ${!_isPersonalWorkspace() && assignee.role ? `<span class="option-sub">${escapeHtml(assignee.role)}</span>` : ''}
         </div>
       `;
 
@@ -494,6 +501,33 @@
   function switchType(type) {
     if (!type) return;
     const targetType = type.toUpperCase();
+    if (targetType === 'NOTE') {
+      const projId = (_selectedProject && _selectedProject.id) || '';
+      const url = projId
+        ? `/pages/notes/notes.html?newForProject=${encodeURIComponent(projId)}`
+        : '/pages/notes/notes.html?new=1';
+      close();
+      window.location.href = url;
+      return;
+    }
+    if (targetType === 'CHECKLIST') {
+      const projId = (_selectedProject && _selectedProject.id) || '';
+      const url = projId
+        ? `/pages/checklists/checklists.html?newForProject=${encodeURIComponent(projId)}`
+        : '/pages/checklists/checklists.html?new=1';
+      close();
+      window.location.href = url;
+      return;
+    }
+    if (targetType === 'TIME') {
+      const projId = (_selectedProject && _selectedProject.id) || '';
+      const url = projId
+        ? `/pages/time/time.html?new=1&projectId=${encodeURIComponent(projId)}`
+        : '/pages/time/time.html?new=1';
+      close();
+      window.location.href = url;
+      return;
+    }
 
     // 1. Save current form inputs into memory draft
     _saveDraft(_currentType);

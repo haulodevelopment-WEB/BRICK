@@ -37,7 +37,7 @@
 
   async function initPage() {
     await Promise.all([
-      loadFragment('/fragments/sidebar/sidebar.html?v=17', 'sidebar-mount'),
+      loadFragment('/fragments/sidebar/sidebar.html?v=23', 'sidebar-mount'),
       loadFragment('/fragments/navbar/navbar.html', 'navbar-mount')
     ]);
     await loadUserProfile();

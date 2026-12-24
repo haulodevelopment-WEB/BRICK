@@ -46,6 +46,194 @@ public class ManagementDashboardService {
         userRepository.save(user);
     }
 
+    @Transactional
+    public void deleteOrganizationAndAllData(UUID orgId) {
+        if (!organizationRepository.existsById(orgId)) {
+            throw new ResourceNotFoundException("Organization not found: " + orgId);
+        }
+
+        List<UUID> memberUserIds = jdbcTemplate.query(
+                "SELECT DISTINCT user_id FROM organization_memberships WHERE organization_id = ?",
+                (rs, rowNum) -> toUuid(rs.getObject("user_id")),
+                orgId);
+
+        Set<String> existingTables = getExistingTableNames();
+
+        // Break nullable circular references before topological deletes
+        if (existingTables.contains("inbox_actions")) jdbcTemplate.update("UPDATE inbox_actions SET inbox_item_id = NULL WHERE organization_id = ?", orgId);
+        if (existingTables.contains("inbox_items")) jdbcTemplate.update("UPDATE inbox_items SET inbox_action_id = NULL WHERE organization_id = ?", orgId);
+        if (existingTables.contains("meetings")) jdbcTemplate.update("UPDATE meetings SET calendar_event_id = NULL WHERE organization_id = ?", orgId);
+        if (existingTables.contains("calendar_events")) jdbcTemplate.update("UPDATE calendar_events SET meeting_id = NULL WHERE organization_id = ?", orgId);
+        if (existingTables.contains("calendar_commitments")) jdbcTemplate.update("UPDATE calendar_commitments SET target_event_id = NULL WHERE organization_id = ?", orgId);
+        if (existingTables.contains("departments")) {
+            jdbcTemplate.update(
+                    "UPDATE departments SET head_employee_id = NULL, " +
+                    "assistant_department_head_id = NULL, department_head_id = NULL WHERE organization_id = ?", orgId);
+        }
+        if (existingTables.contains("employees")) {
+            jdbcTemplate.update("UPDATE employees SET department_id = NULL, reporting_manager_id = NULL WHERE organization_id = ?", orgId);
+        }
+
+        if (existingTables.contains("meeting_comment_recipients") && existingTables.contains("meeting_comments")) {
+            jdbcTemplate.update(
+                    "DELETE FROM meeting_comment_recipients WHERE comment_id IN (SELECT id FROM meeting_comments WHERE organization_id = ?)",
+                    orgId);
+        }
+
+        String[] orgScopedDeletes = {
+                "project_document_history",
+                "project_document_comments",
+                "project_document_resources",
+                "project_activity_comments",
+                "project_activity_reads",
+                "project_activity_mentions",
+                "user_project_activity_cursors",
+                "profile_share_history",
+                "profile_share_links",
+                "profile_share_cards",
+                "profile_share_documents",
+                "profile_share_preferences",
+                "role_change_history",
+                "user_role_assignments",
+                "user_permission_overrides",
+                "org_roles",
+                "user_login_events",
+                "user_login_failures",
+                "user_security_events",
+                "user_sessions",
+                "personal_message_attachments",
+                "personal_message_requests",
+                "personal_messages",
+                "personal_conversation_members",
+                "personal_conversations",
+                "deadline_reminders",
+                "inbox_items",
+                "inbox_actions",
+                "notifications",
+                "meeting_reschedule_requests",
+                "meeting_invitation_history",
+                "meeting_reminders",
+                "meeting_mentions",
+                "meeting_comments",
+                "meeting_attachments",
+                "meeting_agenda_items",
+                "meeting_activity",
+                "meeting_participants",
+                "time_entries",
+                "timesheets",
+                "task_status_history",
+                "task_assignments",
+                "task_linked_documents",
+                "task_subtasks",
+                "calendar_commitments",
+                "calendar_needs_scheduling",
+                "calendar_event_sync",
+                "calendar_events",
+                "calendar_sync_logs",
+                "calendar_team_availability",
+                "calendar_sources",
+                "calendar_integrations",
+                "calendar_oauth_states",
+                "calendar_provider_configs",
+                "meetings",
+                "activity_events",
+                "audit_logs",
+                "daily_update_attachments",
+                "daily_update_blockers",
+                "daily_update_comments",
+                "daily_update_policies",
+                "daily_update_reminders",
+                "daily_update_reviews",
+                "daily_update_tasks",
+                "daily_update_versions",
+                "daily_updates",
+                "attendance_records",
+                "tasks",
+                "project_milestones",
+                "project_specifications",
+                "project_decisions",
+                "checklist_runs",
+                "checklists",
+                "notes",
+                "project_document_collaborators",
+                "project_documents",
+                "project_members",
+                "project_team_assignments",
+                "user_pinned_projects",
+                "projects",
+                "employee_shared_documents",
+                "employee_collaborations",
+                "employee_responsibilities",
+                "reporting_relationships",
+                "employee_transfers",
+                "team_transfers",
+                "team_activity",
+                "team_permissions",
+                "team_lead_assignments",
+                "team_members",
+                "department_activity",
+                "department_head_assignments",
+                "department_members",
+                "teams",
+                "employees",
+                "departments",
+                "organization_memberships",
+                "workspace_role_permissions",
+                "workspace_roles",
+                "workspace_security_policies",
+                "workspace_integrations",
+                "workspace_settings",
+                "organization_addresses",
+                "legal_acceptances",
+                "custom_operational_tiers"
+        };
+        for (String table : orgScopedDeletes) {
+            if (existingTables.contains(table)) {
+                jdbcTemplate.update("DELETE FROM " + table + " WHERE organization_id = ?", orgId);
+            }
+        }
+
+        jdbcTemplate.update("DELETE FROM organizations WHERE id = ?", orgId);
+
+        // Remove orphaned users who no longer belong to any organization
+        for (UUID userId : memberUserIds) {
+            if (userId == null) continue;
+            Long remaining = jdbcTemplate.queryForObject(
+                    "SELECT COUNT(*) FROM organization_memberships WHERE user_id = ?", Long.class, userId);
+            if (remaining != null && remaining == 0L) {
+                String[] userScopedDeletes = {
+                        "user_skills",
+                        "user_languages",
+                        "user_certifications",
+                        "user_work_experience",
+                        "user_work_experiences",
+                        "user_education",
+                        "user_educations",
+                        "user_preferences",
+                        "user_profiles",
+                        "user_login_events",
+                        "user_login_failures",
+                        "user_security_events",
+                        "user_sessions",
+                        "legal_acceptances"
+                };
+                for (String table : userScopedDeletes) {
+                    if (existingTables.contains(table)) {
+                        jdbcTemplate.update("DELETE FROM " + table + " WHERE user_id = ?", userId);
+                    }
+                }
+                jdbcTemplate.update("DELETE FROM users WHERE id = ?", userId);
+            }
+        }
+    }
+
+    private Set<String> getExistingTableNames() {
+        List<String> names = jdbcTemplate.queryForList(
+                "SELECT LOWER(table_name) FROM information_schema.tables WHERE table_type IN ('BASE TABLE', 'TABLE')",
+                String.class);
+        return new HashSet<>(names);
+    }
+
     @Transactional(readOnly = true)
     public ManagementDashboardDto getDashboard() {
         long totalUsers = queryLong("SELECT COUNT(*) FROM users");

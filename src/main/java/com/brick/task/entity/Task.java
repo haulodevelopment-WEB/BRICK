@@ -107,6 +107,12 @@ public class Task {
     @Column(name = "approved_due_date_extension", nullable = false)
     private boolean approvedDueDateExtension = false;
 
+    @Column(name = "source_type", length = 30)
+    private String sourceType;
+
+    @Column(name = "source_id")
+    private UUID sourceId;
+
     @CreationTimestamp
     @Column(name = "created_at", nullable = false, updatable = false)
     private Instant createdAt;

@@ -47,9 +47,6 @@ public class CalendarIntegration {
     @Builder.Default
     private CalendarProvider provider = CalendarProvider.GOOGLE;
 
-    @Column(name = "provider_account_id", length = 255)
-    private String providerAccountId;
-
     @Column(name = "account_email", length = 255)
     private String accountEmail;
 

@@ -116,6 +116,8 @@ public class SettingsService {
                 .timezone(setting.getTimezone())
                 .language(setting.getLanguage())
                 .weekStartsOn(setting.getWeekStartsOn())
+                .workingHoursStart(setting.getWorkingHoursStart())
+                .workingHoursEnd(setting.getWorkingHoursEnd())
                 .build();
 
         // 1. Members List
@@ -228,6 +230,8 @@ public class SettingsService {
                 .timezone(saved.getTimezone())
                 .language(saved.getLanguage())
                 .weekStartsOn(saved.getWeekStartsOn())
+                .workingHoursStart(saved.getWorkingHoursStart())
+                .workingHoursEnd(saved.getWorkingHoursEnd())
                 .build();
     }
 

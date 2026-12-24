@@ -11,15 +11,22 @@
     } catch (_) {}
   }
 
+  let currentUserAccountType = '';
+
+  function isPersonalWorkspace() {
+    return String(currentUserAccountType || document.documentElement.dataset.accountType || '').toUpperCase() === 'PERSONAL';
+  }
+
   async function init() {
     await Promise.all([
-      loadFragment('/fragments/sidebar/sidebar.html?v=17', 'sidebar-mount'),
+      loadFragment('/fragments/sidebar/sidebar.html?v=23', 'sidebar-mount'),
       loadFragment('/fragments/navbar/navbar.html', 'navbar-mount')
     ]);
     try {
       const res = await fetch('/api/auth/me', { credentials: 'same-origin' });
       const raw = res.ok ? await res.json() : null;
       const user = raw?.data ?? raw;
+      currentUserAccountType = user?.accountType || '';
       if (window.Sidebar) Sidebar.init(user);
       if (window.Navbar) Navbar.init(user);
     } catch (_) {
@@ -27,7 +34,14 @@
       if (window.Navbar) Navbar.init(null);
     }
 
-    await loadDropdownFilters();
+    if (isPersonalWorkspace()) {
+      ['dl-filter-dept', 'dl-filter-team', 'dl-filter-assignee'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) { el.value = ''; el.style.display = 'none'; }
+      });
+    } else {
+      await loadDropdownFilters();
+    }
     bindFilters();
     await loadDeadlines();
   }
@@ -95,11 +109,12 @@
   }
 
   async function loadDeadlines() {
+    const isPersonal = isPersonalWorkspace();
     const params = {
       entityType: document.getElementById('dl-filter-type')?.value || 'ALL',
-      departmentId: document.getElementById('dl-filter-dept')?.value || '',
-      teamId: document.getElementById('dl-filter-team')?.value || '',
-      assigneeId: document.getElementById('dl-filter-assignee')?.value || '',
+      departmentId: isPersonal ? '' : (document.getElementById('dl-filter-dept')?.value || ''),
+      teamId: isPersonal ? '' : (document.getElementById('dl-filter-team')?.value || ''),
+      assigneeId: isPersonal ? '' : (document.getElementById('dl-filter-assignee')?.value || ''),
       priority: document.getElementById('dl-filter-priority')?.value || 'ALL',
       statusGroup: document.getElementById('dl-filter-group')?.value || 'ALL',
       startDate: document.getElementById('dl-filter-start')?.value || '',

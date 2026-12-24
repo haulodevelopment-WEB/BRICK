@@ -7,6 +7,6 @@ import java.util.List;
 import java.util.UUID;
 
 public interface CalendarCommitmentRepository extends JpaRepository<CalendarCommitment, UUID> {
-    List<CalendarCommitment> findByOrganizationIdOrderByDisplayOrderAsc(UUID organizationId);
+    List<CalendarCommitment> findByOrganizationIdOrderByCreatedAtAsc(UUID organizationId);
     long countByOrganizationId(UUID organizationId);
 }

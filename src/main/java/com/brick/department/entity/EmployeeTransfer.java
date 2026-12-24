@@ -64,16 +64,6 @@ public class EmployeeTransfer {
     @Builder.Default
     private String teamAction = "REMOVE_OLD_TEAMS";
 
-    @Column(name = "affected_teams_json", columnDefinition = "TEXT")
-    private String affectedTeamsJson;
-
-    @Column(name = "affected_projects_json", columnDefinition = "TEXT")
-    private String affectedProjectsJson;
-
-    @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "approved_by_id")
-    private User approvedBy;
-
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "transferred_by_id")
     private User transferredBy;

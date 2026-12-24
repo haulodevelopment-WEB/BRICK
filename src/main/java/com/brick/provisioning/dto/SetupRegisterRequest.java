@@ -1,5 +1,6 @@
 package com.brick.provisioning.dto;
 
+import com.brick.organization.dto.CompanyDetailsRequest;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.AssertTrue;
 import jakarta.validation.constraints.Email;
@@ -37,7 +38,7 @@ public class SetupRegisterRequest {
 
     @NotNull(groups = ValidationGroups.Organization.class, message = "Company details are required")
     @Valid
-    private CompanySection company;
+    private CompanyDetailsRequest company;
 
     @Valid
     private AddressSection address;
@@ -103,36 +104,6 @@ public class SetupRegisterRequest {
 
         @Size(max = 500, message = "Workspace description must not exceed 500 characters")
         private String description;
-    }
-
-    @Data
-    @Builder
-    @NoArgsConstructor
-    @AllArgsConstructor
-    public static class CompanySection {
-        @NotBlank(groups = ValidationGroups.Organization.class, message = "Company name is required")
-        @Size(max = 150, message = "Company name must not exceed 150 characters")
-        private String name;
-
-        @Size(max = 200, message = "Legal name must not exceed 200 characters")
-        private String legalName;
-
-        @Size(max = 100, message = "Industry must not exceed 100 characters")
-        private String industry;
-
-        @Min(value = 1800, message = "Year established must be 1800 or later")
-        @Max(value = 2100, message = "Year established is invalid")
-        private Integer yearEstablished;
-
-        @Email(message = "Valid organization email address is required")
-        @Size(max = 180, message = "Organization email must not exceed 180 characters")
-        private String email;
-
-        @Size(max = 50, message = "Contact number must not exceed 50 characters")
-        private String contactNumber;
-
-        @Size(max = 100, message = "Time zone must not exceed 100 characters")
-        private String timezone;
     }
 
     @Data

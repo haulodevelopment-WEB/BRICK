@@ -53,6 +53,10 @@ public class InboxEventService {
             return;
         }
         Organization org = orgOpt.get();
+        if ("PERSONAL".equalsIgnoreCase(org.getAccountType()) && isSuppressedForPersonal(event)) {
+            log.debug("Suppressed collaborative notification '{}' for PERSONAL workspace {}", event.notificationType(), org.getId());
+            return;
+        }
         User actor = event.actorUserId() != null ? userRepository.findById(event.actorUserId()).orElse(null) : null;
         Project project = event.projectId() != null ? projectRepository.findByIdAndOrganizationId(event.projectId(), org.getId()).orElse(null) : null;
 
@@ -265,6 +269,29 @@ public class InboxEventService {
         return recipients;
     }
 
+    public static boolean isSuppressedForPersonal(InboxNotificationEvent event) {
+        if (event == null) return false;
+        String itemType = nonBlankOrDefault(event.itemType(), "").toUpperCase(Locale.ROOT);
+        String nType = nonBlankOrDefault(event.notificationType(), "").toUpperCase(Locale.ROOT);
+        String actionType = nonBlankOrDefault(event.actionType(), "").toUpperCase(Locale.ROOT);
+        String category = nonBlankOrDefault(event.structuredCategory(), "").toUpperCase(Locale.ROOT);
+
+        if ("MENTION".equals(itemType) || nType.contains("MENTION") || "MENTIONS".equals(category)) {
+            return true;
+        }
+        if ("APPROVAL".equals(itemType) || "APPROVAL".equals(actionType) || nType.contains("APPROVAL") || "APPROVALS".equals(category)) {
+            return true;
+        }
+        if (nType.contains("ACCESS_REQUEST") || nType.contains("ACCESS_GRANT") || "ACCESS_REQUEST".equals(actionType)) {
+            return true;
+        }
+        if (nType.contains("REVIEW_REQUESTED") || nType.contains("DAILY_UPDATE_REVIEW")
+                || nType.contains("CLARIFICATION") || "REVIEW".equals(actionType)) {
+            return true;
+        }
+        return false;
+    }
+
     private boolean isThreadMuted(UUID orgId, UUID userId, UUID threadId, Instant now) {
         if (threadId == null) return false;
         Optional<InboxMute> muteOpt = inboxMuteRepository.findByOrganizationIdAndUserIdAndThreadId(orgId, userId, threadId);
@@ -317,7 +344,7 @@ public class InboxEventService {
         };
     }
 
-    private String nonBlankOrDefault(String val, String fallback) {
+    private static String nonBlankOrDefault(String val, String fallback) {
         return (val != null && !val.isBlank()) ? val.trim() : fallback;
     }
 

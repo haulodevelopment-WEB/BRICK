@@ -52,9 +52,6 @@ public class TeamTransfer {
     @Builder.Default
     private Boolean crossDeptLeadApproved = false;
 
-    @Column(name = "consequences_json", columnDefinition = "TEXT")
-    private String consequencesJson;
-
     @Column(name = "reason", length = 500)
     private String reason;
 

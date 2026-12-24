@@ -63,7 +63,7 @@ public class CalendarService {
                 .filter(s -> !s.isEmpty())
                 .collect(Collectors.toSet());
 
-        List<CalendarCommitment> commitments = calendarCommitmentRepository.findByOrganizationIdOrderByDisplayOrderAsc(org.getId())
+        List<CalendarCommitment> commitments = calendarCommitmentRepository.findByOrganizationIdOrderByCreatedAtAsc(org.getId())
                 .stream()
                 .filter(c -> c.getTargetEvent() == null || accessService.canViewCalendarEvent(ctx, c.getTargetEvent()))
                 .toList();
@@ -78,7 +78,7 @@ public class CalendarService {
                 .build()).collect(Collectors.toList());
 
         boolean isOrgWideViewer = ctx.role() == MembershipRole.OWNER || ctx.role() == MembershipRole.ADMIN;
-        List<CalendarNeedsScheduling> schedulingList = calendarNeedsSchedulingRepository.findByOrganizationIdAndIsResolvedFalse(org.getId())
+        List<CalendarNeedsScheduling> schedulingList = calendarNeedsSchedulingRepository.findByOrganizationIdOrderByCreatedAtAsc(org.getId())
                 .stream()
                 .filter(s -> isOrgWideViewer || s.getProject() == null || s.getProject().isBlank()
                         || visibleProjectNames.contains(s.getProject().trim().toLowerCase(Locale.ROOT)))
@@ -102,7 +102,7 @@ public class CalendarService {
                 .isDefault(src.getIsDefault())
                 .build()).collect(Collectors.toList());
 
-        List<CalendarTeamAvailability> teamList = calendarTeamAvailabilityRepository.findByOrganizationIdOrderByDisplayOrderAsc(org.getId())
+        List<CalendarTeamAvailability> teamList = calendarTeamAvailabilityRepository.findByOrganizationIdOrderByCreatedAtAsc(org.getId())
                 .stream()
                 .filter(t -> isOrgWideViewer
                         || (t.getUser() != null && accessService.canViewUserInHierarchy(ctx, t.getUser())))
@@ -615,7 +615,7 @@ public class CalendarService {
         AccessContext ctx = accessService.requireAuthenticatedContext();
         Organization org = ctx.organization();
         boolean isOrgWideViewer = ctx.role() == MembershipRole.OWNER || ctx.role() == MembershipRole.ADMIN;
-        return calendarTeamAvailabilityRepository.findByOrganizationIdOrderByDisplayOrderAsc(org.getId())
+        return calendarTeamAvailabilityRepository.findByOrganizationIdOrderByCreatedAtAsc(org.getId())
                 .stream()
                 .filter(t -> isOrgWideViewer
                         || (t.getUser() != null && accessService.canViewUserInHierarchy(ctx, t.getUser())))

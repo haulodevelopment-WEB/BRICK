@@ -33,7 +33,7 @@ const OrgUI = (() => {
       if (res.ok) target.innerHTML = await res.text();
     };
     await Promise.all([
-      loadFrag('/fragments/sidebar/sidebar.html?v=17', 'sidebar-mount'),
+      loadFrag('/fragments/sidebar/sidebar.html?v=23', 'sidebar-mount'),
       loadFrag('/fragments/navbar/navbar.html?v=15', 'navbar-mount')
     ]);
 

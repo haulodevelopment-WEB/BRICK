@@ -6,6 +6,7 @@
 
   function render(container, pro, handlers = {}) {
     if (!container || !pro) return;
+    const isPersonal = String(document.documentElement.dataset.accountType || window.Auth?.getCurrentUser?.()?.accountType || '').toUpperCase() === 'PERSONAL';
     const h = pro.hierarchy || {};
     const teams = pro.teams || [];
     const skills = pro.skills || [];
@@ -15,6 +16,7 @@
     const langs = pro.languages || [];
 
     container.innerHTML = `
+      ${isPersonal ? '' : `
       <div class="profile-two-col">
         <section class="profile-card">
           <div class="profile-card-head">
@@ -81,6 +83,7 @@
           </div>
         </section>
       </div>
+      `}
 
       <!-- Employee-Editable Skills & Languages -->
       <div class="profile-two-col">

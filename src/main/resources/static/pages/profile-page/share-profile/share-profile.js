@@ -84,7 +84,7 @@
     try {
       const sb = document.getElementById('sidebar-mount');
       if (sb) {
-        const r = await fetch('/fragments/sidebar/sidebar.html?v=17');
+        const r = await fetch('/fragments/sidebar/sidebar.html?v=23');
         if (r.ok) { sb.innerHTML = await r.text(); window.Sidebar?.init(user); }
       }
       const nb = document.getElementById('navbar-mount');
@@ -319,9 +319,14 @@
     mount.querySelector('#btn-goto-share-step')?.addEventListener('click', () => switchTab('share'));
   }
 
+  function isPersonalShareMode() {
+    return String(document.documentElement.dataset.accountType || window.Auth?.getCurrentUser?.()?.accountType || '').toUpperCase() === 'PERSONAL';
+  }
+
   function renderCardPreviewHtml(card) {
     if (!card) return '';
-    const sub = [card.jobTitle, card.departmentName, card.organizationName].filter(Boolean).join(' · ');
+    const isPersonal = isPersonalShareMode();
+    const sub = (isPersonal ? [card.jobTitle, card.organizationName] : [card.jobTitle, card.departmentName, card.organizationName]).filter(Boolean).join(' · ');
     const avatarHtml = card.avatarUrl
       ? `<img src="${esc(card.avatarUrl)}" alt="${esc(card.fullName)}" />`
       : esc(card.initials || 'BR');
@@ -368,6 +373,7 @@
 
   function renderDocumentPreviewHtml(doc) {
     if (!doc) return '';
+    const isPersonal = isPersonalShareMode();
     return `
       <div class="sp-panel">
         <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:0.85rem;">
@@ -378,7 +384,7 @@
           <div class="sp-doc-banner sp-doc-banner--${esc(state.docTheme)}">
             <h2 style="margin:0;font-size:1.3rem;">${esc(doc.fullName)}</h2>
             <div style="font-size:0.86rem;opacity:0.9;margin-top:0.2rem;">
-              ${esc([doc.jobTitle, doc.departmentName, doc.organizationName].filter(Boolean).join(' · '))}
+              ${esc((isPersonal ? [doc.jobTitle, doc.organizationName] : [doc.jobTitle, doc.departmentName, doc.organizationName]).filter(Boolean).join(' · '))}
             </div>
           </div>
           <div class="sp-doc-body">
@@ -389,12 +395,12 @@
                 <ul>
                   ${doc.workEmail ? `<li>Email: ${esc(doc.workEmail)}</li>` : ''}
                   ${doc.phoneNumber ? `<li>Phone: ${esc(doc.phoneNumber)}</li>` : ''}
-                  ${doc.organizationName ? `<li>Organization: ${esc(doc.organizationName)}</li>` : ''}
+                  ${doc.organizationName ? `<li>${isPersonal ? 'Workspace' : 'Organization'}: ${esc(doc.organizationName)}</li>` : ''}
                   ${doc.workLocation ? `<li>Location: ${esc(doc.workLocation)}</li>` : ''}
                 </ul>
               </div>
             ` : ''}
-            ${(doc.employmentType || doc.joiningDate || doc.departmentName) ? `
+            ${!isPersonal && (doc.employmentType || doc.joiningDate || doc.departmentName) ? `
               <div class="sp-doc-sec">
                 <h4>03. Employment Information</h4>
                 <ul>
@@ -405,7 +411,7 @@
                 </ul>
               </div>
             ` : ''}
-            ${(doc.accessRoleName || doc.reportingManagerName) ? `
+            ${!isPersonal && (doc.accessRoleName || doc.reportingManagerName) ? `
               <div class="sp-doc-sec">
                 <h4>04. Organizational Position</h4>
                 <ul>

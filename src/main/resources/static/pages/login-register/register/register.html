@@ -237,11 +237,6 @@
                   <div class="field-error-msg d-none" id="err-org-name" aria-live="polite">Please enter your organization name.</div>
                 </div>
                 <div class="field-cell">
-                  <label for="org-legal-name" class="input-label">Legal Name <span class="optional-hint">(optional)</span></label>
-                  <input type="text" id="org-legal-name" class="brick-control" placeholder="e.g. HAULO Technologies Pvt. Ltd.">
-                  <div class="field-error-msg d-none" id="err-org-legal-name" aria-live="polite"></div>
-                </div>
-                <div class="field-cell">
                   <label for="org-email" class="input-label">Organization Email <span class="required-asterisk">*</span></label>
                   <input type="email" id="org-email" class="brick-control" placeholder="e.g. admin@haulo.com">
                   <div class="field-error-msg d-none" id="err-org-email" aria-live="polite">Please enter a valid organization email.</div>
@@ -249,28 +244,6 @@
                 <div class="field-cell">
                   <label for="org-phone" class="input-label">Contact Number <span class="optional-hint">(optional)</span></label>
                   <input type="tel" id="org-phone" class="brick-control" placeholder="e.g. +91 98765 43210">
-                </div>
-                <div class="field-cell">
-                  <label for="org-industry" class="input-label">Industry <span class="required-asterisk">*</span></label>
-                  <select id="org-industry" class="brick-control">
-                    <option value="">Select industry...</option>
-                    <option value="Information Technology">Information Technology</option>
-                    <option value="Design & Creative">Design &amp; Creative</option>
-                    <option value="Marketing & Media">Marketing &amp; Media</option>
-                    <option value="Finance & Banking">Finance &amp; Banking</option>
-                    <option value="Healthcare">Healthcare</option>
-                    <option value="Education">Education</option>
-                    <option value="E-commerce & Retail">E-commerce &amp; Retail</option>
-                    <option value="Manufacturing">Manufacturing</option>
-                    <option value="Consulting & Services">Consulting &amp; Services</option>
-                    <option value="Other">Other</option>
-                  </select>
-                  <div class="field-error-msg d-none" id="err-org-industry">Please select an industry.</div>
-                </div>
-                <div class="field-cell">
-                  <label for="org-year-established" class="input-label">Year Established <span class="optional-hint">(optional)</span></label>
-                  <input type="number" id="org-year-established" class="brick-control" min="1800" max="2100" placeholder="e.g. 2021">
-                  <div class="field-error-msg d-none" id="err-org-year" aria-live="polite">Please enter a valid year.</div>
                 </div>
               </div>
             </div>
@@ -290,11 +263,6 @@
                   <label for="user-full-name" class="input-label" id="lbl-full-name">Full Name <span class="required-asterisk">*</span></label>
                   <input type="text" id="user-full-name" class="brick-control" placeholder="e.g. Siva Surya">
                   <div class="field-error-msg d-none" id="err-full-name">Please enter your full name.</div>
-                </div>
-                <div class="field-cell personal-only-field" id="personal-workspace-name-cell">
-                  <label for="ws-name" class="input-label">Workspace Name <span class="required-asterisk">*</span></label>
-                  <input type="text" id="ws-name" class="brick-control" placeholder="e.g. Siva's Workspace">
-                  <div class="field-error-msg d-none" id="err-ws-name" aria-live="polite">Please enter a workspace name.</div>
                 </div>
                 <div class="field-cell">
                   <label for="user-email" class="input-label" id="lbl-email">Email Address <span class="required-asterisk">*</span></label>
@@ -332,22 +300,6 @@
                   <label for="user-phone" class="input-label">Phone <span class="optional-hint">(optional)</span></label>
                   <input type="tel" id="user-phone" class="brick-control" placeholder="e.g. +91 98765 43210">
                   <div class="field-error-msg d-none" id="err-phone" aria-live="polite"></div>
-                </div>
-                <div class="field-cell span-2">
-                  <label class="input-label" id="lbl-avatar">Profile Picture <span class="optional-hint">(optional)</span></label>
-                  <div class="logo-upload-dropzone" id="avatar-dropzone" tabindex="0">
-                    <input type="file" id="avatar-input" accept="image/png,image/jpeg,image/webp,image/gif" hidden>
-                    <div class="upload-idle-state" id="avatar-idle">
-                      <div class="upload-copy"><span class="upload-link-text">Upload Profile Picture</span> <span class="upload-hint">PNG, JPG, WEBP up to 2MB</span></div>
-                    </div>
-                    <div class="upload-preview-state d-none" id="avatar-preview-wrap">
-                      <img id="avatar-preview" class="logo-preview-thumb" alt="Profile picture preview">
-                      <div class="preview-meta">
-                        <span class="file-name-label" id="avatar-filename">avatar.png</span>
-                        <button type="button" class="btn-remove-logo" id="btn-remove-avatar">Remove</button>
-                      </div>
-                    </div>
-                  </div>
                 </div>
               </div>
               <div class="auto-meta-pills d-none" id="timezone-pill-wrap" hidden>
@@ -433,8 +385,8 @@
   </main>
 
   <script src="/shared/js/api.js?v=10"></script>
-  <script src="/shared/js/auth.js?v=10"></script>
-  <script src="/pages/login-register/register/register-helpers.js?v=5"></script>
-  <script src="/pages/login-register/register/register.js?v=14"></script>
+  <script src="/shared/js/auth.js?v=11"></script>
+  <script src="/pages/login-register/register/register-helpers.js?v=8"></script>
+  <script src="/pages/login-register/register/register.js?v=17"></script>
 </body>
 </html>

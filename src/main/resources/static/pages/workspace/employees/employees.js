@@ -69,7 +69,7 @@
 
       const sidebarMount = document.getElementById('sidebar-mount');
       if (sidebarMount) {
-        const res = await fetch('/fragments/sidebar/sidebar.html?v=17&t=' + Date.now());
+        const res = await fetch('/fragments/sidebar/sidebar.html?v=23&t=' + Date.now());
         if (res.ok) {
           sidebarMount.innerHTML = await res.text();
           if (window.Sidebar && typeof window.Sidebar.init === 'function') {

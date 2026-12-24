@@ -73,6 +73,14 @@ public class WorkspaceSetting {
     @Builder.Default
     private String weekStartsOn = "Monday";
 
+    @Column(name = "working_hours_start", nullable = false, length = 5)
+    @Builder.Default
+    private String workingHoursStart = "09:00";
+
+    @Column(name = "working_hours_end", nullable = false, length = 5)
+    @Builder.Default
+    private String workingHoursEnd = "18:00";
+
     @Column(name = "project_reminder_days", nullable = false, length = 64)
     @Builder.Default
     private String projectReminderDays = "14,7,3,1,0";

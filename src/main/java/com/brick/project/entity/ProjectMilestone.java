@@ -51,9 +51,6 @@ public class ProjectMilestone {
     @Column(name = "status_label", length = 50)
     private String statusLabel;
 
-    @Column(name = "planned_start_date")
-    private LocalDate plannedStartDate;
-
     @Column(name = "due_date")
     private LocalDate dueDate;
 

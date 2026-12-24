@@ -87,6 +87,7 @@ public class DailyUpdateWorkflowIntegrationTest {
     @Autowired private AttendanceRecordRepository attendanceRepository;
     @Autowired private DailyUpdateVersionRepository versionRepository;
     @Autowired private DailyUpdateBlockerRepository blockerRepository;
+    @Autowired private com.brick.dailyupdate.service.DailyUpdateWorkflowService workflowService;
 
     private MockMvc mockMvc;
 
@@ -109,6 +110,9 @@ public class DailyUpdateWorkflowIntegrationTest {
 
     @BeforeEach
     void setUp() throws Exception {
+        java.time.ZoneId zone = java.time.ZoneId.systemDefault();
+        workflowService.setClock(java.time.Clock.fixed(
+                java.time.LocalDate.now(zone).atTime(10, 0).atZone(zone).toInstant(), zone));
         mockMvc = MockMvcBuilders.webAppContextSetup(context)
                 .apply(SecurityMockMvcConfigurers.springSecurity())
                 .build();
@@ -262,6 +266,47 @@ public class DailyUpdateWorkflowIntegrationTest {
     }
 
     @Test
+    @DisplayName("Fixed clock verifies before-cutoff submits as SUBMITTED and after-cutoff submits as LATE")
+    void testSubmitBeforeAndAfterCutoffWithFixedClock() throws Exception {
+        ZoneId zone = ZoneId.systemDefault();
+        LocalDate today = LocalDate.now(zone);
+
+        // 1. Before 17:31 cutoff (10:00) -> SUBMITTED
+        workflowService.setClock(java.time.Clock.fixed(today.atTime(10, 0).atZone(zone).toInstant(), zone));
+        MvcResult earlyDraft = mockMvc.perform(post("/api/projects/" + backendProject.getId() + "/daily-updates")
+                        .session(empSession).with(csrf())
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"completedSummary\":\"Morning work\",\"progressSummary\":\"On track\",\"hasBlockers\":false,\"status\":\"DRAFT\",\"autosave\":true}"))
+                .andExpect(status().isCreated())
+                .andReturn();
+        String earlyId = com.fasterxml.jackson.databind.json.JsonMapper.builder().build()
+                .readTree(earlyDraft.getResponse().getContentAsString()).get("id").asText();
+        mockMvc.perform(post("/api/daily-updates/" + earlyId + "/submit")
+                        .session(empSession).with(csrf())
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"hasBlockers\":false}"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.status").value("SUBMITTED"));
+
+        // 2. After 17:31 cutoff (19:00) -> LATE (using leadUser for a separate update row)
+        workflowService.setClock(java.time.Clock.fixed(today.atTime(19, 0).atZone(zone).toInstant(), zone));
+        MvcResult lateDraft = mockMvc.perform(post("/api/projects/" + backendProject.getId() + "/daily-updates")
+                        .session(leadSession).with(csrf())
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"completedSummary\":\"Evening work\",\"progressSummary\":\"Wrapping up\",\"hasBlockers\":false,\"status\":\"DRAFT\",\"autosave\":true}"))
+                .andExpect(status().isCreated())
+                .andReturn();
+        String lateId = com.fasterxml.jackson.databind.json.JsonMapper.builder().build()
+                .readTree(lateDraft.getResponse().getContentAsString()).get("id").asText();
+        mockMvc.perform(post("/api/daily-updates/" + lateId + "/submit")
+                        .session(leadSession).with(csrf())
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"hasBlockers\":false}"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.status").value("LATE"));
+    }
+
+    @Test
     @DisplayName("Full employee submit workflow: draft autosave, task completion validation, immutable versioning, and weighted project progress")
     void testDraftSubmitTaskValidationAndVersioning() throws Exception {
         // Ensure on-time cutoff window regardless of wall-clock hour when tests run
@@ -390,8 +435,8 @@ public class DailyUpdateWorkflowIntegrationTest {
     @Test
     @DisplayName("Review, clarification, resubmission preserving late flag, RBAC isolation, and overwrite protection")
     void testClarificationLateFlagAndReviewRbac() throws Exception {
-        // Set policy late cutoff to 1 minute ago so submission triggers LATE
-        LocalTime pastCutoff = LocalTime.now(ZoneId.systemDefault()).minusMinutes(2);
+        // Set policy late cutoff to 09:00 (before the pinned 10:00 test clock) so submission deterministically triggers LATE
+        LocalTime pastCutoff = LocalTime.of(9, 0);
         String policyPayload = """
                 {
                   "reportingFrequency": "DAILY",
@@ -592,6 +637,7 @@ public class DailyUpdateWorkflowIntegrationTest {
 
     @AfterEach
     void tearDown() {
+        workflowService.setClock(java.time.Clock.systemDefaultZone());
         cleanDatabase();
     }
 

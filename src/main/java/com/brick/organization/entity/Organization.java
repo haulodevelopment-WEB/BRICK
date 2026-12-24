@@ -33,9 +33,6 @@ public class Organization {
     @Column(name = "industry", length = 100)
     private String industry;
 
-    @Column(name = "industry_other", length = 150)
-    private String industryOther;
-
     @Column(name = "company_size", length = 50)
     private String companySize;
 

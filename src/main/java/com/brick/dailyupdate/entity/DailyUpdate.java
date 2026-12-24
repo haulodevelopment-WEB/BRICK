@@ -75,13 +75,13 @@ public class DailyUpdate {
     @Builder.Default
     private boolean hasBlockers = false;
 
+    @Column(name = "personal_checkin", nullable = false)
+    @Builder.Default
+    private boolean personalCheckin = false;
+
     @Column(name = "is_late", nullable = false)
     @Builder.Default
     private boolean isLate = false;
-
-    @Column(name = "autosave_enabled", nullable = false)
-    @Builder.Default
-    private boolean autosaveEnabled = true;
 
     @Column(name = "reference_image_url", columnDefinition = "TEXT")
     private String referenceImageUrl;

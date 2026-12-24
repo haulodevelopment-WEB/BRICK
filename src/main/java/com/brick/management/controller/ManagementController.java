@@ -9,6 +9,7 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.context.annotation.Profile;
 import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -55,5 +56,11 @@ public class ManagementController {
     public ResponseEntity<ApiResponse<Void>> unsuspendUser(@PathVariable UUID userId) {
         managementDashboardService.setUserStatus(userId, UserStatus.ACTIVE);
         return ResponseEntity.ok(ApiResponse.success("User unsuspended", null));
+    }
+
+    @DeleteMapping("/organizations/{orgId}")
+    public ResponseEntity<ApiResponse<Void>> deleteOrganization(@PathVariable UUID orgId) {
+        managementDashboardService.deleteOrganizationAndAllData(orgId);
+        return ResponseEntity.ok(ApiResponse.success("Organization and all related data deleted", null));
     }
 }

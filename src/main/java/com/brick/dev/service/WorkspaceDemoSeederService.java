@@ -998,14 +998,14 @@ public class WorkspaceDemoSeederService {
                     .organization(org).dayText(d.format(dayFmt))
                     .title(projects.get(c).getName() + " Review")
                     .subtitle(projects.get(c).getProjectCode() + " · " + projects.get(c).getTeamName())
-                    .theme(themes[c % themes.length]).icon("flag").commitmentDate(d).displayOrder(c + 1)
+                    .theme(themes[c % themes.length]).icon("flag")
                     .build());
         }
         for (int ns = 1; ns <= 4; ns++) {
             calendarNeedsSchedulingRepository.save(CalendarNeedsScheduling.builder()
                     .organization(org).title("Post-Mortem & Sprint Retro #" + ns)
                     .description("Find a shared 45-minute slot with department leads.")
-                    .project(projects.get(ns).getName()).actionLabel("Find a time").isResolved(false)
+                    .project(projects.get(ns).getName()).actionLabel("Find a time")
                     .build());
         }
         entityManager.flush();

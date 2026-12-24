@@ -35,4 +35,5 @@ public class ProjectItemDto {
     private int blockersCount;
     private List<String> avatars;       // ["PK", "AR", "SK"]
     private String avatarOverflow;      // "+2"
+    private List<String> warnings;
 }

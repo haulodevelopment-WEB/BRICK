@@ -94,12 +94,17 @@ const Sidebar = (() => {
     const initialsEl = document.getElementById('sidebar-user-initials');
     const imgEl = document.getElementById('sidebar-user-avatar-img');
 
-    const fullName = userData.fullName || userData.name || (userData.email ? userData.email.split('@')[0] : 'Employee');
-    const roleLabel = resolveDisplayRole(userData);
+    const fullName = userData.fullName || userData.name || (userData.email ? userData.email.split('@')[0] : 'User');
+    const accountType = String(userData.accountType || document.documentElement.dataset.accountType || 'ORGANIZATION').toUpperCase();
+    const isPersonal = accountType === 'PERSONAL';
+    const roleLabel = isPersonal ? '' : resolveDisplayRole(userData);
     const initials = userData.initials || computeUserInitials(fullName);
 
     if (nameEl) nameEl.textContent = fullName;
-    if (roleEl) roleEl.textContent = roleLabel;
+    if (roleEl) {
+      roleEl.textContent = roleLabel;
+      roleEl.style.display = isPersonal ? 'none' : '';
+    }
     if (initialsEl) initialsEl.textContent = initials;
 
     if (imgEl && initialsEl) {
@@ -118,9 +123,11 @@ const Sidebar = (() => {
     }
 
     if (cardEl) {
-      const tooltip = userData.jobTitle
-        ? `${fullName} · ${roleLabel} (${userData.jobTitle})`
-        : `${fullName} · ${roleLabel}`;
+      const tooltip = isPersonal
+        ? fullName
+        : (userData.jobTitle
+            ? `${fullName} · ${roleLabel} (${userData.jobTitle})`
+            : `${fullName} · ${roleLabel}`);
       cardEl.setAttribute('data-tooltip', tooltip);
       cardEl.setAttribute('title', tooltip);
     }
@@ -130,15 +137,16 @@ const Sidebar = (() => {
       wsNameEl.textContent = userData.activeOrganizationName;
     }
 
-    const accountType = String(userData.accountType || 'ORGANIZATION').toUpperCase();
     document.documentElement.dataset.accountType = accountType;
-    const isPersonal = accountType === 'PERSONAL';
+    try { localStorage.setItem('brick-account-type', accountType); } catch (_) {}
 
     if (isPersonal) {
       const path = (window.location.pathname || '').toLowerCase();
-      if (path.includes('/pages/workspace/') || path.startsWith('/workspace/')) {
-        window.location.replace('/pages/dashboard/dashboard.html');
-        return;
+      const isHiddenOrgPage = path.includes('/pages/workspace/')
+        || path.startsWith('/workspace/')
+        || path.includes('/pages/overview/insights/');
+      if (isHiddenOrgPage) {
+        renderPersonalBlockedState(path);
       }
     }
 
@@ -151,6 +159,26 @@ const Sidebar = (() => {
     const workspaceNav = document.getElementById('nav-workspace');
     if (workspaceNav) {
       workspaceNav.style.display = isPersonal ? 'none' : '';
+    }
+    const notesNav = document.getElementById('nav-notes');
+    if (notesNav) {
+      notesNav.style.display = isPersonal ? '' : 'none';
+    }
+    const checklistsNav = document.getElementById('nav-checklists');
+    if (checklistsNav) {
+      checklistsNav.style.display = isPersonal ? '' : 'none';
+    }
+    const timeNav = document.getElementById('nav-time');
+    if (timeNav) {
+      timeNav.style.display = isPersonal ? '' : 'none';
+    }
+    const myOverviewNav = document.getElementById('nav-my-overview');
+    if (myOverviewNav) {
+      myOverviewNav.style.display = isPersonal ? '' : 'none';
+    }
+    const insightsNav = document.getElementById('nav-insights');
+    if (insightsNav) {
+      insightsNav.style.display = isPersonal ? 'none' : '';
     }
     const mobilePeopleLink = document.querySelector('#mobile-bottom-nav a[href="/pages/workspace/workspace.html"]');
     if (mobilePeopleLink) {
@@ -166,6 +194,34 @@ const Sidebar = (() => {
       }
       seq++;
     });
+  }
+
+  function renderPersonalBlockedState(path) {
+    if (document.getElementById('personal-blocked-state')) return;
+    const isInsights = path.includes('/pages/overview/insights/');
+    const heading = isInsights
+      ? 'Executive insights aren\u2019t available here.'
+      : 'Workspace management isn\u2019t available for personal accounts.';
+    const desc = isInsights
+      ? 'Organization-wide executive insights are designed for multi-member organization workspaces.'
+      : 'Employees, departments, teams, and roles are only available in organization workspaces.';
+
+    const overlay = document.createElement('div');
+    overlay.id = 'personal-blocked-state';
+    overlay.setAttribute('role', 'alert');
+    overlay.style.cssText = 'position:fixed;inset:0;z-index:9999;display:flex;align-items:center;justify-content:center;padding:2rem;background:var(--dash-bg, #f7f6f2);color:var(--dash-text-primary, #111);';
+    overlay.innerHTML = `
+      <div style="max-width:460px;width:100%;background:var(--dash-surface-card, #fff);border:1px solid var(--dash-border, #e5e5e0);border-radius:16px;padding:2rem;text-align:center;box-shadow:0 12px 32px rgba(0,0,0,0.06);">
+        <div style="font-size:0.7rem;font-weight:800;letter-spacing:0.12em;text-transform:uppercase;color:var(--dash-text-muted, #666);margin-bottom:0.75rem;">PERSONAL WORKSPACE</div>
+        <h1 style="font-size:1.35rem;font-weight:800;line-height:1.25;margin:0 0 0.65rem;">${escapeHtml(heading)}</h1>
+        <p style="font-size:0.875rem;line-height:1.5;color:var(--dash-text-muted, #555);margin:0 0 1.5rem;">${escapeHtml(desc)}</p>
+        <div style="display:flex;gap:0.75rem;justify-content:center;flex-wrap:wrap;">
+          <a href="/pages/dashboard/dashboard.html" style="display:inline-flex;align-items:center;padding:0.65rem 1.2rem;border-radius:999px;background:#111;color:#fff;font-size:0.82rem;font-weight:700;text-decoration:none;">Back to Today</a>
+          <a href="/pages/settings/settings.html" style="display:inline-flex;align-items:center;padding:0.65rem 1.2rem;border-radius:999px;border:1px solid var(--dash-border, #d4d4ce);color:var(--dash-text-primary, #111);font-size:0.82rem;font-weight:700;text-decoration:none;">Workspace Settings</a>
+        </div>
+      </div>
+    `;
+    document.body.appendChild(overlay);
   }
 
   function init(user) {
@@ -211,7 +267,7 @@ const Sidebar = (() => {
     if (user && (user.fullName || user.name || user.email)) {
       updateUserIdentity(user);
     }
-    if (!user || !user.accessLevelName) {
+    if (!user || (!user.accessLevelName && String(user.accountType || '').toUpperCase() !== 'PERSONAL')) {
       fetch('/api/auth/me', { credentials: 'same-origin' })
         .then(res => res.ok ? res.json() : null)
         .then(payload => {
@@ -315,6 +371,10 @@ const Sidebar = (() => {
     const currentPath = window.location.pathname || '';
     const todayNav = document.getElementById('nav-today');
     const projectsNav = document.getElementById('nav-projects');
+    const notesNavEl = document.getElementById('nav-notes');
+    const checklistsNavEl = document.getElementById('nav-checklists');
+    const timeNavEl = document.getElementById('nav-time');
+    const myOverviewNavEl = document.getElementById('nav-my-overview');
     const workspaceNav = document.getElementById('nav-workspace');
     const calendarNav = document.getElementById('nav-calendar');
     const overviewNav = document.getElementById('nav-overview');
@@ -323,12 +383,20 @@ const Sidebar = (() => {
     const settingsNav = document.getElementById('nav-settings');
 
     // Remove active from all first
-    [todayNav, projectsNav, workspaceNav, calendarNav, overviewNav, insightsNav, inboxNav, settingsNav].forEach(el => {
+    [todayNav, projectsNav, notesNavEl, checklistsNavEl, timeNavEl, myOverviewNavEl, workspaceNav, calendarNav, overviewNav, insightsNav, inboxNav, settingsNav].forEach(el => {
       if (el) el.classList.remove('active');
     });
 
     if (currentPath.includes('/pages/settings/')) {
       if (settingsNav) settingsNav.classList.add('active');
+    } else if (currentPath.includes('/pages/notes/')) {
+      if (notesNavEl) notesNavEl.classList.add('active');
+    } else if (currentPath.includes('/pages/checklists/')) {
+      if (checklistsNavEl) checklistsNavEl.classList.add('active');
+    } else if (currentPath.includes('/pages/time/')) {
+      if (timeNavEl) timeNavEl.classList.add('active');
+    } else if (currentPath.includes('/pages/my-overview/')) {
+      if (myOverviewNavEl) myOverviewNavEl.classList.add('active');
     } else if (currentPath.includes('/pages/inbox/')) {
       if (inboxNav) inboxNav.classList.add('active');
     } else if (currentPath.includes('/pages/overview/insights/')) {

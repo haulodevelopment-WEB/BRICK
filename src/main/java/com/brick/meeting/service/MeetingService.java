@@ -677,11 +677,14 @@ public class MeetingService {
         }
 
         User assignee = ctx.user();
-        if (req != null && req.getAssigneeUserId() != null) {
-            assignee = permissionService.requireActiveOrgUsers(org.getId(), List.of(req.getAssigneeUserId()))
-                    .get(req.getAssigneeUserId());
-        } else if (item.getOwner() != null) {
-            assignee = item.getOwner();
+        boolean isPersonalOrg = "PERSONAL".equalsIgnoreCase(org.getAccountType());
+        if (!isPersonalOrg) {
+            if (req != null && req.getAssigneeUserId() != null) {
+                assignee = permissionService.requireActiveOrgUsers(org.getId(), List.of(req.getAssigneeUserId()))
+                        .get(req.getAssigneeUserId());
+            } else if (item.getOwner() != null) {
+                assignee = item.getOwner();
+            }
         }
 
         Project project = null;
@@ -724,6 +727,8 @@ public class MeetingService {
                 .startDate(LocalDate.now())
                 .dueDate(dueDate)
                 .taskCode("MT-" + UUID.randomUUID().toString().substring(0, 4).toUpperCase(Locale.ROOT))
+                .sourceType("MEETING_AGENDA")
+                .sourceId(item.getId())
                 .build());
 
         item.setLinkedTask(task);

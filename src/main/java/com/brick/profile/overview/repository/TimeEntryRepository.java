@@ -7,6 +7,7 @@ import org.springframework.data.repository.query.Param;
 
 import java.time.LocalDate;
 import java.util.List;
+import java.util.Optional;
 import java.util.UUID;
 
 public interface TimeEntryRepository extends JpaRepository<TimeEntry, UUID> {
@@ -45,4 +46,31 @@ public interface TimeEntryRepository extends JpaRepository<TimeEntry, UUID> {
     List<TimeEntry> findByTimesheetIdOrderByEntryDateAscCreatedAtAsc(UUID timesheetId);
 
     List<TimeEntry> findByOrganizationIdAndProjectIdOrderByEntryDateDescCreatedAtDesc(UUID organizationId, UUID projectId);
+
+    @Query("""
+            SELECT te FROM TimeEntry te
+            LEFT JOIN FETCH te.project
+            LEFT JOIN FETCH te.task
+            WHERE te.id = :id
+              AND te.organization.id = :orgId
+              AND te.user.id = :userId
+            """)
+    Optional<TimeEntry> findByIdAndOrgAndUser(
+            @Param("id") UUID id,
+            @Param("orgId") UUID orgId,
+            @Param("userId") UUID userId);
+
+    @Query("""
+            SELECT te FROM TimeEntry te
+            LEFT JOIN FETCH te.project
+            LEFT JOIN FETCH te.task
+            WHERE te.organization.id = :orgId
+              AND te.user.id = :userId
+              AND te.entryDate = :entryDate
+            ORDER BY te.startTime ASC NULLS LAST, te.createdAt ASC
+            """)
+    List<TimeEntry> findByOrgAndUserAndDate(
+            @Param("orgId") UUID orgId,
+            @Param("userId") UUID userId,
+            @Param("entryDate") LocalDate entryDate);
 }

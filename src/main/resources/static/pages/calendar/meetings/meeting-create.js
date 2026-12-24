@@ -38,10 +38,11 @@
     sel.innerHTML = '<option value="">Loading...</option>';
     try {
       let rows = [];
+      const isPersonal = String(document.documentElement.dataset.accountType || '').toUpperCase() === 'PERSONAL';
       if (type === 'PROJECT') rows = await window.Api.get('/api/projects');
       else if (type === 'TASK') rows = await window.Api.get('/api/tasks');
-      else if (type === 'TEAM') rows = await window.Api.get('/api/teams');
-      else if (type === 'DEPARTMENT') rows = await window.Api.get('/api/departments');
+      else if (!isPersonal && type === 'TEAM') rows = await window.Api.get('/api/teams');
+      else if (!isPersonal && type === 'DEPARTMENT') rows = await window.Api.get('/api/departments');
 
       const list = Array.isArray(rows) ? rows : (rows && rows.items ? rows.items : []);
       sel.innerHTML = '<option value="">Choose related record</option>' +
@@ -53,7 +54,7 @@
 
   async function init() {
     await Promise.all([
-      loadFragment('/fragments/sidebar/sidebar.html?v=17', 'sidebar-mount'),
+      loadFragment('/fragments/sidebar/sidebar.html?v=23', 'sidebar-mount'),
       loadFragment('/fragments/navbar/navbar.html', 'navbar-mount')
     ]);
     if (window.Sidebar && typeof window.Sidebar.init === 'function') window.Sidebar.init();
@@ -91,11 +92,22 @@
       document.getElementById('mc-agenda-mentions')
     );
 
-    // Load active employees, teams, and departments for Required / Optional selection
+    const isPersonal = String(user.accountType || document.documentElement.dataset.accountType || '').toUpperCase() === 'PERSONAL';
+    if (isPersonal) {
+      const relSel = document.getElementById('mc-related-type');
+      if (relSel) {
+        relSel.querySelector('option[value="TEAM"]')?.remove();
+        relSel.querySelector('option[value="DEPARTMENT"]')?.remove();
+      }
+    }
+
+    // Load active employees, teams, and departments for Required / Optional selection (ORGANIZATION only)
     let inviteOptions = { employees: [], teams: [], departments: [] };
-    try {
-      inviteOptions = await window.MeetingApi.getInviteOptions();
-    } catch (_) {}
+    if (!isPersonal) {
+      try {
+        inviteOptions = await window.MeetingApi.getInviteOptions();
+      } catch (_) {}
+    }
     const attendeeSelector = window.AttendeeSelector.create(
       document.getElementById('mc-attendee-selector'),
       inviteOptions.employees || [],

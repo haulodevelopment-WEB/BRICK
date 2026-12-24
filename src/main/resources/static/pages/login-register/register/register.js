@@ -5,21 +5,16 @@
   const STORAGE_KEY = 'brick-register-draft-v1';
 
   const PERSISTED_FIELD_IDS = [
-    'org-name', 'org-legal-name', 'org-email', 'org-phone',
-    'org-industry', 'org-year-established',
-    'user-full-name', 'user-email', 'user-job-title', 'user-phone',
-    'ws-name'
+    'org-name', 'org-email', 'org-phone',
+    'user-full-name', 'user-email', 'user-job-title', 'user-phone'
   ];
 
   const ORG_ONLY_FIELD_IDS = [
-    'org-name', 'org-legal-name', 'org-email', 'org-phone',
-    'org-industry', 'org-year-established',
+    'org-name', 'org-email', 'org-phone',
     'user-job-title', 'user-phone'
   ];
 
-  const PERSONAL_ONLY_FIELD_IDS = [
-    'ws-name'
-  ];
+  const PERSONAL_ONLY_FIELD_IDS = [];
 
   document.addEventListener('DOMContentLoaded', async () => {
     const themeBtn = document.getElementById('register-theme-btn');
@@ -56,7 +51,6 @@
       maxReachedStep: 0,
       returnToReview: false,
       isSubmitting: false,
-      profilePictureData: null,
       passwordRules: H.DEFAULT_PASSWORD_RULES,
       turnstileEnabled: false,
       turnstileSiteKey: '',
@@ -120,18 +114,14 @@
       return {
         timezone: detectedTz,
         orgName: document.getElementById('org-name')?.value || '',
-        orgLegalName: document.getElementById('org-legal-name')?.value || '',
         orgEmail: document.getElementById('org-email')?.value || '',
         orgPhone: document.getElementById('org-phone')?.value || '',
-        orgIndustry: document.getElementById('org-industry')?.value || '',
-        yearEstablished: document.getElementById('org-year-established')?.value || '',
         fullName: document.getElementById('user-full-name')?.value || '',
         email: document.getElementById('user-email')?.value || '',
         password: document.getElementById('user-password')?.value || '',
         confirmPassword: document.getElementById('user-confirm-password')?.value || '',
         jobTitle: document.getElementById('user-job-title')?.value || '',
         phoneNumber: document.getElementById('user-phone')?.value || '',
-        workspaceName: document.getElementById('ws-name')?.value || '',
         acceptTerms: Boolean(document.getElementById('accept-terms')?.checked),
         acceptPrivacy: Boolean(document.getElementById('accept-privacy')?.checked),
         honeypot: document.getElementById('register-honeypot')?.value || '',
@@ -311,49 +301,6 @@
       }, 400);
     });
 
-    function bindImageUpload(dropzoneId, inputId, idleId, previewWrapId, previewImgId, filenameId, removeBtnId, onSet) {
-      const dz = document.getElementById(dropzoneId);
-      const inp = document.getElementById(inputId);
-      const idle = document.getElementById(idleId);
-      const wrap = document.getElementById(previewWrapId);
-      const img = document.getElementById(previewImgId);
-      const fname = document.getElementById(filenameId);
-      const rm = document.getElementById(removeBtnId);
-      if (!dz || !inp) return;
-
-      dz.addEventListener('click', (e) => {
-        if (e.target === rm) return;
-        inp.click();
-      });
-      inp.addEventListener('change', () => {
-        const file = inp.files && inp.files[0];
-        if (!file) return;
-        if (file.size > 2 * 1024 * 1024) {
-          showAlert('Image must be 2MB or smaller.', 'danger');
-          inp.value = '';
-          return;
-        }
-        const reader = new FileReader();
-        reader.onload = () => {
-          onSet(String(reader.result || ''));
-          if (img) img.src = String(reader.result || '');
-          if (fname) fname.textContent = file.name;
-          idle?.classList.add('d-none');
-          wrap?.classList.remove('d-none');
-        };
-        reader.readAsDataURL(file);
-      });
-      rm?.addEventListener('click', (e) => {
-        e.stopPropagation();
-        inp.value = '';
-        onSet(null);
-        wrap?.classList.add('d-none');
-        idle?.classList.remove('d-none');
-      });
-    }
-
-    bindImageUpload('avatar-dropzone', 'avatar-input', 'avatar-idle', 'avatar-preview-wrap', 'avatar-preview', 'avatar-filename', 'btn-remove-avatar', (v) => { state.profilePictureData = v; });
-
     function clearFieldsForOtherType(nextType) {
       const toClear = nextType === 'PERSONAL' ? ORG_ONLY_FIELD_IDS : PERSONAL_ONLY_FIELD_IDS;
       toClear.forEach((id) => {
@@ -365,8 +312,6 @@
           el.value = '';
         }
       });
-      const wsName = document.getElementById('ws-name');
-      if (wsName) wsName.value = '';
       state.maxReachedStep = 0;
       state.returnToReview = false;
     }
@@ -386,47 +331,24 @@
       });
     });
 
-    document.getElementById('user-full-name')?.addEventListener('blur', () => {
-      if (state.accountType !== 'PERSONAL') return;
-      const wsNameInput = document.getElementById('ws-name');
-      const fullNameInput = document.getElementById('user-full-name');
-      if (wsNameInput && !wsNameInput.value.trim() && fullNameInput?.value.trim()) {
-        const first = fullNameInput.value.trim().split(/\s+/)[0];
-        wsNameInput.value = `${first}'s Workspace`;
-        saveDraftToSession();
-      }
-    });
-
     function syncContextualLabels() {
       const isPersonal = state.accountType === 'PERSONAL';
       const credsTitle = document.getElementById('creds-card-title');
       const credsSub = document.getElementById('creds-card-sub');
       const lblName = document.getElementById('lbl-full-name');
       const lblEmail = document.getElementById('lbl-email');
-      const lblAvatar = document.getElementById('lbl-avatar');
-      const personalWsCell = document.getElementById('personal-workspace-name-cell');
-      const wsNameInput = document.getElementById('ws-name');
-      const fullNameInput = document.getElementById('user-full-name');
 
       if (isPersonal) {
         if (credsTitle) credsTitle.textContent = 'Personal Details & Credentials';
-        if (credsSub) credsSub.textContent = 'Your personal account credentials and workspace name.';
+        if (credsSub) credsSub.textContent = 'Your personal account credentials.';
         if (lblName) lblName.innerHTML = 'Full Name <span class="required-asterisk">*</span>';
         if (lblEmail) lblEmail.innerHTML = 'Email Address <span class="required-asterisk">*</span>';
-        if (lblAvatar) lblAvatar.innerHTML = 'Profile Picture <span class="optional-hint">(optional)</span>';
-        personalWsCell?.classList.remove('d-none');
-        if (wsNameInput && !wsNameInput.value.trim() && fullNameInput?.value.trim()) {
-          const first = fullNameInput.value.trim().split(/\s+/)[0];
-          wsNameInput.value = `${first}'s Workspace`;
-        }
         document.querySelectorAll('.org-admin-extra').forEach((el) => el.classList.add('d-none'));
       } else {
         if (credsTitle) credsTitle.textContent = 'Organization Admin Details';
         if (credsSub) credsSub.textContent = 'Set up the Organization Owner account.';
         if (lblName) lblName.innerHTML = 'Admin Full Name <span class="required-asterisk">*</span>';
         if (lblEmail) lblEmail.innerHTML = 'Admin Email <span class="required-asterisk">*</span>';
-        if (lblAvatar) lblAvatar.innerHTML = 'Admin Profile Picture <span class="optional-hint">(optional)</span>';
-        personalWsCell?.classList.add('d-none');
         document.querySelectorAll('.org-admin-extra').forEach((el) => el.classList.remove('d-none'));
       }
     }
@@ -444,8 +366,7 @@
           stepId: 'step-org-details',
           items: [
             ['Organization Name', H.trimOrNull(v.orgName) || '—'],
-            ['Organization Email', H.trimOrNull(v.orgEmail) || '—'],
-            ['Industry', H.trimOrNull(v.orgIndustry) || '—']
+            ['Organization Email', H.trimOrNull(v.orgEmail) || '—']
           ]
         });
       }
@@ -456,7 +377,7 @@
           ['Email', H.trimOrNull(v.email) || '—']
         ];
         if (state.accountType === 'PERSONAL') {
-          accountItems.push(['Workspace Name', H.trimOrNull(v.workspaceName) || '—']);
+          accountItems.push(['Workspace Name', H.trimOrNull(v.fullName) || '—']);
         }
         sections.push({
           title: state.accountType === 'PERSONAL' ? 'Account' : 'Admin Account',
@@ -746,7 +667,6 @@
             organizationName: H.trimOrNull(v.orgName),
             organizationEmail: H.trimOrNull(v.orgEmail),
             contactNumber: H.trimOrNull(v.orgPhone),
-            industry: H.trimOrNull(v.orgIndustry),
             workspaceName: H.trimOrNull(v.orgName),
             workspaceColor: 'Purple',
             timeZone: detectedTz,

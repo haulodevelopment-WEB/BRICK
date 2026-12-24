@@ -151,25 +151,31 @@
     }
   }
 
+  function isPersonalWorkspace() {
+    return String(document.documentElement.dataset.accountType || window.Auth?.getCurrentUser?.()?.accountType || '').toUpperCase() === 'PERSONAL';
+  }
+
   function configureRoleTabs(tabs) {
+    const isPersonal = isPersonalWorkspace();
     const t = tabs || {};
     const teamBtn = document.querySelector('[data-profile-tab="my-team"]');
     const teamLabel = document.getElementById('tab-label-my-team');
     if (teamBtn) {
-      teamBtn.classList.toggle('d-none', !t.showMyTeamTab);
+      teamBtn.classList.toggle('d-none', isPersonal || !t.showMyTeamTab);
       if (teamLabel) teamLabel.textContent = t.myTeamTabLabel || 'My Team';
     }
-    document.querySelector('[data-profile-tab="my-department"]')?.classList.toggle('d-none', !t.showMyDepartmentTab);
-    document.querySelector('[data-profile-tab="organization"]')?.classList.toggle('d-none', !t.showOrganizationPerformanceTab);
-    document.querySelector('[data-profile-tab="hr-overview"]')?.classList.toggle('d-none', !t.showHrTab);
+    document.querySelector('[data-profile-tab="my-department"]')?.classList.toggle('d-none', isPersonal || !t.showMyDepartmentTab);
+    document.querySelector('[data-profile-tab="organization"]')?.classList.toggle('d-none', isPersonal || !t.showOrganizationPerformanceTab);
+    document.querySelector('[data-profile-tab="hr-overview"]')?.classList.toggle('d-none', isPersonal || !t.showHrTab);
   }
 
   function isTabAllowed(key) {
+    const isPersonal = isPersonalWorkspace();
     const t = state.profile?.tabs || {};
-    if (key === 'my-team') return Boolean(t.showMyTeamTab);
-    if (key === 'my-department') return Boolean(t.showMyDepartmentTab);
-    if (key === 'organization') return Boolean(t.showOrganizationPerformanceTab);
-    if (key === 'hr-overview') return Boolean(t.showHrTab);
+    if (key === 'my-team') return !isPersonal && Boolean(t.showMyTeamTab);
+    if (key === 'my-department') return !isPersonal && Boolean(t.showMyDepartmentTab);
+    if (key === 'organization') return !isPersonal && Boolean(t.showOrganizationPerformanceTab);
+    if (key === 'hr-overview') return !isPersonal && Boolean(t.showHrTab);
     return VALID_TABS.has(key);
   }
 
@@ -373,40 +379,64 @@
   }
 
   async function switchTab(tabKey) {
-    let key = VALID_TABS.has(tabKey) ? tabKey : 'overview';
-    if (state.profile && !isTabAllowed(key)) {
-      key = 'overview';
+    const key = VALID_TABS.has(tabKey) ? tabKey : 'overview';
+    const isRoleViewTab = key === 'my-team' || key === 'my-department' || key === 'organization' || key === 'hr-overview';
+    if (isPersonalWorkspace() && isRoleViewTab) {
+      document.querySelectorAll('.profile-tab-btn').forEach((btn) => {
+        btn.classList.remove('active');
+        btn.setAttribute('aria-selected', 'false');
+      });
+      document.querySelectorAll('.profile-tab-pane').forEach((pane) => pane.classList.remove('active'));
+      const blockedPane = document.getElementById(`tab-${key}`);
+      if (blockedPane) {
+        blockedPane.innerHTML = `
+          <section class="profile-card" role="alert" style="text-align:center;padding:2.5rem 2rem;">
+            <div class="profile-card-eyebrow" style="margin-bottom:0.4rem;">PERSONAL WORKSPACE</div>
+            <h2 class="profile-card-title" style="margin-bottom:0.5rem;">This view isn\u2019t available for personal accounts.</h2>
+            <p class="profile-item-sub" style="margin:0 0 1.25rem;">Team, department, organization, and HR views are only available in organization workspaces.</p>
+            <button type="button" class="profile-btn-primary" id="btn-back-to-profile-overview">Back to Overview</button>
+          </section>
+        `;
+        blockedPane.classList.add('active');
+        document.getElementById('btn-back-to-profile-overview')?.addEventListener('click', () => switchTab('overview'));
+      }
+      return;
     }
-    state.activeTab = key;
+
+    let resolvedKey = key;
+    if (state.profile && !isTabAllowed(resolvedKey)) {
+      resolvedKey = 'overview';
+    }
+    state.activeTab = resolvedKey;
 
     document.querySelectorAll('.profile-tab-btn').forEach((btn) => {
-      const active = btn.dataset.profileTab === key;
+      const active = btn.dataset.profileTab === resolvedKey;
       btn.classList.toggle('active', active);
       btn.setAttribute('aria-selected', active ? 'true' : 'false');
     });
     document.querySelectorAll('.profile-tab-pane').forEach((pane) => {
-      pane.classList.toggle('active', pane.id === `tab-${key}`);
+      pane.classList.toggle('active', pane.id === `tab-${resolvedKey}`);
     });
 
-    if (window.location.hash !== `#${key}`) {
-      history.replaceState(null, '', `#${key}`);
+    if (window.location.hash !== `#${resolvedKey}`) {
+      history.replaceState(null, '', `#${resolvedKey}`);
     }
     if (window.Navbar && typeof window.Navbar.refreshBreadcrumb === 'function') {
       window.Navbar.refreshBreadcrumb();
     }
 
     try {
-      if (key === 'overview' && !state.overview) await loadOverviewTab();
-      if (key === 'professional' && !state.professional) await loadProfessionalTab();
-      if (key === 'activity' && !state.projects) await loadActivityTab();
-      if (key === 'my-team' && !state.roleTeam) await loadTeamRoleTab();
-      if (key === 'my-department' && !state.roleDept) await loadDepartmentRoleTab();
-      if (key === 'organization' && !state.roleOrg) await loadOrganizationRoleTab();
-      if (key === 'hr-overview' && !state.roleHr) await loadHrRoleTab();
-      if (key === 'security' && !state.security) await loadSecurityTab();
-      if (key === 'preferences' && !state.preferences) await loadPreferencesTab();
+      if (resolvedKey === 'overview' && !state.overview) await loadOverviewTab();
+      if (resolvedKey === 'professional' && !state.professional) await loadProfessionalTab();
+      if (resolvedKey === 'activity' && !state.projects) await loadActivityTab();
+      if (resolvedKey === 'my-team' && !state.roleTeam) await loadTeamRoleTab();
+      if (resolvedKey === 'my-department' && !state.roleDept) await loadDepartmentRoleTab();
+      if (resolvedKey === 'organization' && !state.roleOrg) await loadOrganizationRoleTab();
+      if (resolvedKey === 'hr-overview' && !state.roleHr) await loadHrRoleTab();
+      if (resolvedKey === 'security' && !state.security) await loadSecurityTab();
+      if (resolvedKey === 'preferences' && !state.preferences) await loadPreferencesTab();
     } catch (err) {
-      showToast(err.message || `Failed to load ${key} tab.`, true);
+      showToast(err.message || `Failed to load ${resolvedKey} tab.`, true);
     }
   }
 
@@ -415,7 +445,7 @@
     if (!user) return null;
 
     const [sidebarHtml, navbarHtml] = await Promise.all([
-      fetch('/fragments/sidebar/sidebar.html?v=17').then((r) => r.text()),
+      fetch('/fragments/sidebar/sidebar.html?v=23').then((r) => r.text()),
       fetch('/fragments/navbar/navbar.html?v=16').then((r) => r.text())
     ]);
     document.getElementById('sidebar-mount').innerHTML = sidebarHtml;
@@ -430,6 +460,9 @@
     setupModalClose();
     const user = await mountShell();
     if (!user) return;
+    if (user.accountType) {
+      document.documentElement.dataset.accountType = String(user.accountType).toUpperCase();
+    }
 
     document.querySelectorAll('.profile-tab-btn').forEach((btn) => {
       btn.addEventListener('click', () => switchTab(btn.dataset.profileTab));

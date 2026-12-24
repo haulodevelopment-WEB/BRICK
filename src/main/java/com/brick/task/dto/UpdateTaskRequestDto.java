@@ -16,4 +16,6 @@ public class UpdateTaskRequestDto {
     private UUID assigneeId;
     private String milestone;
     private Integer columnOrder;
+    private String blockerReason;
+    private String reason;
 }

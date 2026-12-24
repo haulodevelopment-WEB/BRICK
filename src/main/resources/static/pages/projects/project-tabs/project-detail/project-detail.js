@@ -549,6 +549,22 @@
             titleDisplay.dataset.projectTitle = sum.projectName;
             titleDisplay.dataset.projectStatus = sum.status || 'ACTIVE';
           }
+          const isPersonalAcct = String(currentUser?.accountType || document.documentElement.dataset.accountType || '').toUpperCase() === 'PERSONAL';
+          if (isPersonalAcct) {
+            const accessBtn = document.getElementById('tab-btn-access');
+            if (accessBtn) accessBtn.style.display = 'none';
+            if (effectiveInitialTab === 'access') {
+              effectiveInitialTab = 'overview';
+              const paneArea = document.getElementById('project-tab-content-area');
+              if (paneArea) {
+                const blocked = document.createElement('div');
+                blocked.setAttribute('role', 'alert');
+                blocked.style.cssText = 'padding:1.25rem 1.5rem;margin-bottom:1rem;border-radius:14px;background:var(--dash-surface-card,#fff);border:1px solid var(--dash-border,#e5e5e0);';
+                blocked.innerHTML = '<strong>Personal workspace:</strong> Access &amp; Teams is only available in organization workspaces.';
+                paneArea.prepend(blocked);
+              }
+            }
+          }
           if (sum.callerAccessMode === 'LIMITED_TASK_ONLY') {
             ['tab-btn-overview', 'tab-btn-activity', 'tab-btn-daily-updates', 'tab-btn-access'].forEach(tid => {
               const btn = document.getElementById(tid);
@@ -573,7 +589,7 @@
 
     // 3. Mount Sidebar and Navbar fragments from /fragments/
     await Promise.all([
-      loadFragment('/fragments/sidebar/sidebar.html?v=17', 'sidebar-mount'),
+      loadFragment('/fragments/sidebar/sidebar.html?v=23', 'sidebar-mount'),
       loadFragment('/fragments/navbar/navbar.html', 'navbar-mount')
     ]);
 
@@ -605,6 +621,74 @@
     ProjectTabController.init(effectiveInitialTab);
     bindHeaderEvents();
     initFollowControl();
+    loadProjectLinkedNotes();
+    loadProjectLinkedChecklists();
+  }
+
+  async function loadProjectLinkedNotes() {
+    const card = document.getElementById('project-linked-notes-card');
+    const list = document.getElementById('project-linked-notes-list');
+    const addBtn = document.getElementById('btn-add-project-note');
+    if (!card || !list || !currentProjectId || !/^[0-9a-f-]{36}$/i.test(currentProjectId)) return;
+    if (addBtn) {
+      addBtn.href = `/pages/notes/notes.html?newForProject=${encodeURIComponent(currentProjectId)}`;
+    }
+    const isPersonal = String(currentUser?.accountType || document.documentElement.dataset.accountType || '').toUpperCase() === 'PERSONAL';
+    try {
+      const res = await fetch(`/api/notes?projectId=${encodeURIComponent(currentProjectId)}&archived=false`, { credentials: 'same-origin' });
+      if (!res.ok) return;
+      const json = await res.json();
+      const notes = json.data || [];
+      if (!isPersonal && notes.length === 0) {
+        card.style.display = 'none';
+        return;
+      }
+      card.style.display = 'block';
+      if (!notes.length) {
+        list.innerHTML = '<div style="font-size:0.82rem;color:var(--dash-text-muted,#666);">No linked notes yet.</div>';
+        return;
+      }
+      const esc = (s) => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+      list.innerHTML = notes.map(n => `
+        <a href="/pages/notes/notes.html?id=${encodeURIComponent(n.id)}" style="display:flex;justify-content:space-between;align-items:center;padding:0.55rem 0.75rem;border:1px solid var(--dash-border,#ece9e0);border-radius:10px;text-decoration:none;color:var(--dash-text-primary,#111);">
+          <span style="font-weight:700;font-size:0.85rem;">${n.pinned ? '&#128204; ' : ''}${esc(n.title)}</span>
+          <span style="font-size:0.72rem;color:var(--dash-text-muted,#666);">${(n.tags || []).slice(0, 2).map(t => '#' + esc(t)).join(' ')}</span>
+        </a>
+      `).join('');
+    } catch (_) {}
+  }
+
+  async function loadProjectLinkedChecklists() {
+    const card = document.getElementById('project-linked-checklists-card');
+    const list = document.getElementById('project-linked-checklists-list');
+    const addBtn = document.getElementById('btn-add-project-checklist');
+    if (!card || !list || !currentProjectId || !/^[0-9a-f-]{36}$/i.test(currentProjectId)) return;
+    if (addBtn) {
+      addBtn.href = `/pages/checklists/checklists.html?newForProject=${encodeURIComponent(currentProjectId)}`;
+    }
+    const isPersonal = String(currentUser?.accountType || document.documentElement.dataset.accountType || '').toUpperCase() === 'PERSONAL';
+    try {
+      const res = await fetch(`/api/checklists?projectId=${encodeURIComponent(currentProjectId)}&status=ACTIVE`, { credentials: 'same-origin' });
+      if (!res.ok) return;
+      const json = await res.json();
+      const items = json.data || [];
+      if (!isPersonal && items.length === 0) {
+        card.style.display = 'none';
+        return;
+      }
+      card.style.display = 'block';
+      if (!items.length) {
+        list.innerHTML = '<div style="font-size:0.82rem;color:var(--dash-text-muted,#666);">No linked checklists yet.</div>';
+        return;
+      }
+      const esc = (s) => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+      list.innerHTML = items.map(c => `
+        <a href="/pages/checklists/checklists.html?id=${encodeURIComponent(c.id)}" style="display:flex;justify-content:space-between;align-items:center;padding:0.55rem 0.75rem;border:1px solid var(--dash-border,#ece9e0);border-radius:10px;text-decoration:none;color:var(--dash-text-primary,#111);">
+          <span style="font-weight:700;font-size:0.85rem;">${esc(c.title)}</span>
+          <span style="font-size:0.72rem;color:var(--dash-text-muted,#666);">${c.completedItems}/${c.totalItems} · ${esc(c.recurrence)}</span>
+        </a>
+      `).join('');
+    } catch (_) {}
   }
 
   async function initFollowControl() {

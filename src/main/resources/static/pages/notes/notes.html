@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>brick — notes.</title>
+  <link rel="icon" type="image/png" href="/assets/bric-icon.png" data-company="icon">
+  <script>
+    (function () {
+      var t = localStorage.getItem('brick-theme') || 'light';
+      document.documentElement.dataset.theme = t;
+      try {
+        var acct = localStorage.getItem('brick-account-type');
+        if (acct === 'PERSONAL' || acct === 'ORGANIZATION') {
+          document.documentElement.dataset.accountType = acct;
+        }
+      } catch (_) {}
+      if (localStorage.getItem('brick-sidebar-collapsed') === 'true') {
+        document.documentElement.classList.add('sidebar-collapsed');
+      }
+    })();
+  </script>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap">
+  <link rel="stylesheet" href="/fragments/fonts/fonts.css?v=12">
+  <link rel="stylesheet" href="/fragments/theme/theme.css?v=20">
+  <link rel="stylesheet" href="/fragments/theme/reset.css">
+  <link rel="stylesheet" href="/fragments/sidebar/sidebar.css?v=16">
+  <link rel="stylesheet" href="/fragments/navbar/navbar.css?v=16">
+  <link rel="stylesheet" href="notes.css?v=1">
+</head>
+<body class="dashboard-body">
+  <div class="dash-master-wrapper">
+    <div id="sidebar-mount" class="sidebar-mount-area"></div>
+    <div class="dash-main-area">
+      <div id="navbar-mount" class="navbar-mount-area"></div>
+
+      <main class="notes-page-wrap">
+        <header class="notes-header">
+          <div>
+            <div class="notes-eyebrow">PRIVATE QUICK CAPTURE</div>
+            <h1 class="notes-title">notes<span class="notes-title-dot">.</span></h1>
+            <p class="notes-subtitle">Private Markdown notes, visible only to you.</p>
+          </div>
+          <div class="notes-header-actions">
+            <button type="button" class="notes-btn notes-btn--primary" id="btn-new-note">+ New Note</button>
+          </div>
+        </header>
+
+        <div class="notes-layout">
+          <!-- Left: list & filters -->
+          <aside class="notes-sidebar-card">
+            <div class="notes-filters">
+              <input type="search" class="notes-search-input" id="notes-search-input" placeholder="Search notes or tags...">
+              <div class="notes-filter-tabs" role="tablist">
+                <button type="button" class="notes-filter-pill active" data-notes-view="active">All</button>
+                <button type="button" class="notes-filter-pill" data-notes-view="pinned">Pinned</button>
+                <button type="button" class="notes-filter-pill" data-notes-view="archived">Archived</button>
+                <button type="button" class="notes-filter-pill" data-notes-view="trash">Trash (30d)</button>
+              </div>
+              <select class="notes-select" id="notes-tag-filter" aria-label="Filter by tag">
+                <option value="">All tags</option>
+              </select>
+            </div>
+            <div class="notes-list" id="notes-list"></div>
+          </aside>
+
+          <!-- Right: editor + live safe Markdown preview -->
+          <section class="notes-editor-card" id="notes-editor-card">
+            <div class="notes-empty-state" id="notes-empty-state">
+              <h2 style="margin:0 0 0.4rem;">Select or create a note</h2>
+              <p style="margin:0 0 1rem;font-size:0.86rem;">Notes autosave in Markdown with safe HTML escaping and conflict protection.</p>
+              <button type="button" class="notes-btn notes-btn--primary" id="btn-empty-new-note">Create your first note</button>
+            </div>
+
+            <div id="notes-editor-shell" style="display:none;flex:1;flex-direction:column;">
+              <div class="notes-editor-toolbar">
+                <div style="display:flex;align-items:center;gap:0.5rem;flex-wrap:wrap;">
+                  <span class="notes-save-badge" id="notes-save-badge">Saved</span>
+                  <button type="button" class="notes-btn" id="btn-note-pin">Pin</button>
+                  <button type="button" class="notes-btn" id="btn-note-archive">Archive</button>
+                  <button type="button" class="notes-btn notes-btn--lime" id="btn-note-convert-task">Convert line to Task</button>
+                </div>
+                <div style="display:flex;align-items:center;gap:0.5rem;">
+                  <button type="button" class="notes-btn" id="btn-note-restore" style="display:none;">Restore</button>
+                  <button type="button" class="notes-btn notes-btn--danger" id="btn-note-delete">Move to Trash</button>
+                </div>
+              </div>
+
+              <div class="notes-editor-fields">
+                <input type="text" class="notes-title-input" id="note-title-input" maxlength="200" placeholder="Title (defaults to first line)...">
+                <div class="notes-meta-row">
+                  <input type="text" class="notes-input" id="note-tags-input" placeholder="Tags (comma-separated, max 10)">
+                  <select class="notes-select" id="note-project-select" aria-label="Link project">
+                    <option value="">No project</option>
+                  </select>
+                  <select class="notes-select" id="note-color-select" aria-label="Note color">
+                    <option value="">Default color</option>
+                    <option value="sand">Sand</option>
+                    <option value="lime">Lime</option>
+                    <option value="blue">Blue</option>
+                    <option value="lavender">Lavender</option>
+                  </select>
+                </div>
+              </div>
+
+              <div class="notes-split-pane">
+                <textarea class="notes-textarea" id="note-body-input" placeholder="Write Markdown... Select any line to convert it into a task."></textarea>
+                <div class="notes-preview" id="note-preview"></div>
+              </div>
+            </div>
+          </section>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <!-- 409 Conflict Modal -->
+  <div class="notes-modal-backdrop" id="notes-conflict-modal" role="dialog" aria-modal="true">
+    <div class="notes-modal-card">
+      <h3 style="margin:0 0 0.5rem;">Note changed in another tab</h3>
+      <p style="margin:0 0 1rem;font-size:0.86rem;color:var(--dash-text-muted,#555);">Your changes weren’t saved so nothing gets overwritten silently. Choose how to proceed:</p>
+      <div style="display:flex;gap:0.6rem;justify-content:flex-end;">
+        <button type="button" class="notes-btn" id="btn-conflict-load-latest">Load latest</button>
+        <button type="button" class="notes-btn notes-btn--primary" id="btn-conflict-overwrite">Overwrite with mine</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="notes-toast" id="notes-toast" role="status"></div>
+
+  <script src="/shared/js/api.js?v=10"></script>
+  <script src="/shared/js/auth.js?v=11"></script>
+  <script src="/fragments/sidebar/sidebar.js?v=23"></script>
+  <script src="/fragments/navbar/navbar.js?v=18"></script>
+  <script src="safe-markdown.js?v=1"></script>
+  <script src="notes.js?v=1"></script>
+</body>
+</html>

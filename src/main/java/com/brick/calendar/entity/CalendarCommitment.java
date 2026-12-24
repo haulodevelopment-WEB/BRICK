@@ -6,7 +6,6 @@ import lombok.*;
 import org.hibernate.annotations.CreationTimestamp;
 
 import java.time.Instant;
-import java.time.LocalDate;
 import java.util.UUID;
 
 @Entity
@@ -46,13 +45,6 @@ public class CalendarCommitment {
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "target_event_id")
     private CalendarEvent targetEvent;
-
-    @Column(name = "commitment_date", nullable = false)
-    private LocalDate commitmentDate;
-
-    @Column(name = "display_order", nullable = false)
-    @Builder.Default
-    private Integer displayOrder = 0;
 
     @CreationTimestamp
     @Column(name = "created_at", nullable = false, updatable = false)

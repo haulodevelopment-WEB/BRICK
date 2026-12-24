@@ -10,6 +10,12 @@
     (function () {
       var t = localStorage.getItem('brick-theme') || 'light';
       document.documentElement.dataset.theme = t;
+      try {
+        var acct = localStorage.getItem('brick-account-type');
+        if (acct === 'PERSONAL' || acct === 'ORGANIZATION') {
+          document.documentElement.dataset.accountType = acct;
+        }
+      } catch (_) {}
       if (localStorage.getItem('brick-sidebar-collapsed') === 'true') {
         document.documentElement.classList.add('sidebar-collapsed');
       }
@@ -20,7 +26,7 @@
   <link rel="stylesheet"
     href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Inter+Tight:wght@400;500;600;700;800;900&family=Montserrat:ital,wght@0,300;0,400;0,500;0,600;0,700;0,800;0,900;1,400;1,600;1,700&family=Unbounded:wght@800;900&display=swap">
   <link rel="stylesheet" href="/fragments/fonts/fonts.css?v=12">
-  <link rel="stylesheet" href="/fragments/theme/theme.css?v=15">
+  <link rel="stylesheet" href="/fragments/theme/theme.css?v=21">
   <link rel="stylesheet" href="/fragments/theme/reset.css">
 
   <!-- Modular Fragment Styles (Called from fragments folder) -->
@@ -29,13 +35,13 @@
   <link rel="stylesheet" href="/fragments/utilities/utilities.css">
 
   <!-- Projects Page Styles -->
-  <link rel="stylesheet" href="projects.css?v=9">
+  <link rel="stylesheet" href="projects.css?v=10">
 </head>
 
 <body class="dashboard-body projects-body">
 
   <div class="dash-master-wrapper">
-    <!-- Modular Sidebar Mount (Loaded dynamically from /fragments/sidebar/sidebar.html?v=17) -->
+    <!-- Modular Sidebar Mount (Loaded dynamically from /fragments/sidebar/sidebar.html?v=23) -->
     <div id="sidebar-mount" class="sidebar-mount-area"></div>
 
     <!-- Main Workspace Container -->
@@ -320,8 +326,8 @@
             </select>
           </div>
         </div>
-        <div class="form-row" id="projects-modal-dept-team-row">
-          <div class="form-group col-half">
+        <div class="form-row">
+          <div class="form-group col-half" id="projects-modal-owner-group">
             <label for="select-project-owner" class="form-label">Project Lead / Owner</label>
             <select id="select-project-owner" class="form-control form-select">
               <option value="">Loading members...</option>
@@ -338,7 +344,7 @@
             </select>
           </div>
         </div>
-        <div class="form-row" id="projects-modal-dept-team-row">
+        <div class="form-row">
           <div class="form-group col-half">
             <label for="select-project-status" class="form-label">Initial Status</label>
             <select id="select-project-status" class="form-control form-select" disabled>
@@ -354,7 +360,7 @@
             </select>
           </div>
         </div>
-        <div class="form-row" id="projects-modal-dept-team-row">
+        <div class="form-row">
           <div class="form-group col-half">
             <label for="select-project-health" class="form-label">Health</label>
             <select id="select-project-health" class="form-control form-select">
@@ -379,12 +385,12 @@
   <!-- Shared Utility Scripts -->
   <script src="/fragments/company-data/company-data.js?v=2"></script>
   <script src="/shared/js/api.js?v=10"></script>
-  <script src="/shared/js/auth.js?v=10"></script>
-  <script src="/fragments/sidebar/sidebar.js?v=17"></script>
-  <script src="/fragments/navbar/navbar.js?v=17"></script>
+  <script src="/shared/js/auth.js?v=11"></script>
+  <script src="/fragments/sidebar/sidebar.js?v=23"></script>
+  <script src="/fragments/navbar/navbar.js?v=18"></script>
 
   <!-- Projects Page Script -->
-  <script src="projects.js?v=6"></script>
+  <script src="projects.js?v=7"></script>
 </body>
 
 </html>

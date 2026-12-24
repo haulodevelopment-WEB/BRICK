@@ -58,24 +58,6 @@ public class OrganizationAddress {
     @Builder.Default
     private Boolean billingSameAsRegistered = true;
 
-    @Column(name = "billing_address", length = 255)
-    private String billingAddress;
-
-    @Column(name = "billing_address_line2", length = 255)
-    private String billingAddressLine2;
-
-    @Column(name = "billing_city", length = 100)
-    private String billingCity;
-
-    @Column(name = "billing_state", length = 100)
-    private String billingState;
-
-    @Column(name = "billing_postal_code", length = 30)
-    private String billingPostalCode;
-
-    @Column(name = "billing_country", length = 100)
-    private String billingCountry;
-
     @CreationTimestamp
     @Column(name = "created_at", nullable = false, updatable = false)
     private Instant createdAt;

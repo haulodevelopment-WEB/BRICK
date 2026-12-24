@@ -45,6 +45,23 @@ public class ProjectHealthCalculator {
             ProjectHealthConfig config,
             ProjectHealthSnapshot previousSnapshot,
             LocalDate today) {
+        return calculate(project, allTasks, subtasksByTaskId, allMilestones, allBlockers,
+                dailyUpdates, timeEntries, config, previousSnapshot, today, false, true);
+    }
+
+    public CalculationResult calculate(
+            Project project,
+            List<Task> allTasks,
+            Map<UUID, List<TaskSubtask>> subtasksByTaskId,
+            List<ProjectMilestone> allMilestones,
+            List<DailyUpdateBlocker> allBlockers,
+            List<DailyUpdate> dailyUpdates,
+            List<TimeEntry> timeEntries,
+            ProjectHealthConfig config,
+            ProjectHealthSnapshot previousSnapshot,
+            LocalDate today,
+            boolean isPersonal,
+            boolean includeCheckins) {
 
         LocalDate refDate = today != null ? today : LocalDate.now(ZoneOffset.UTC);
         ProjectHealthConfig cfg = config != null ? config : ProjectHealthConfig.builder().build();
@@ -361,12 +378,19 @@ public class ProjectHealthCalculator {
                     : "All milestones on schedule (" + milestones.size() + " total)";
         }
 
-        // F. Team Activity & Updates (5%)
-        Instant lastActivity = findLatestMeaningfulActivity(eligibleTasks, allBlockers, dailyUpdates, timeEntries);
+        // F. Team Activity & Updates (5%) — always exclude personal_checkin rows from org health,
+        // and for PERSONAL, count check-ins only when enabled
+        List<DailyUpdate> nonNullUpdates = dailyUpdates != null ? dailyUpdates : List.of();
+        List<DailyUpdate> effectiveUpdates = (isPersonal && !includeCheckins)
+                ? List.of()
+                : nonNullUpdates.stream()
+                        .filter(du -> isPersonal || !du.isPersonalCheckin())
+                        .toList();
+        Instant lastActivity = findLatestMeaningfulActivity(eligibleTasks, allBlockers, effectiveUpdates, timeEntries);
         long daysInactive = lastActivity != null
                 ? Math.max(0L, ChronoUnit.DAYS.between(LocalDate.ofInstant(lastActivity, ZoneOffset.UTC), refDate))
                 : 999L;
-        int recentEvents = countRecentMeaningfulEvents(eligibleTasks, allBlockers, dailyUpdates, timeEntries, refDate);
+        int recentEvents = countRecentMeaningfulEvents(eligibleTasks, allBlockers, effectiveUpdates, timeEntries, refDate);
         long expectedEvents = Math.max(1L, Math.min(eligibleTasks.size(), 5L));
         double activityScore = clamp0100((recentEvents * 100.0) / expectedEvents);
         String activitySummary;

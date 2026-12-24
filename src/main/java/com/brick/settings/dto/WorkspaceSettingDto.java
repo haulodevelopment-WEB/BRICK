@@ -18,4 +18,6 @@ public class WorkspaceSettingDto {
     private String timezone;
     private String language;
     private String weekStartsOn;
+    private String workingHoursStart;
+    private String workingHoursEnd;
 }

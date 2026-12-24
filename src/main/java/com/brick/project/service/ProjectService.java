@@ -2,6 +2,7 @@ package com.brick.project.service;
 
 import com.brick.activity.entity.ActivityEvent;
 import com.brick.activity.entity.ActivityEventType;
+import com.brick.checklist.repository.ChecklistRepository;
 import com.brick.activity.repository.ActivityEventRepository;
 import com.brick.activity.service.AuditLogService;
 import com.brick.calendar.enums.SyncEntityType;
@@ -116,6 +117,9 @@ public class ProjectService {
 
     @Autowired(required = false)
     private ProjectHealthService projectHealthService;
+
+    @Autowired(required = false)
+    private ChecklistRepository checklistRepository;
 
     public ProjectService(ProjectRepository projectRepository,
             UserRepository userRepository,
@@ -272,9 +276,11 @@ public class ProjectService {
         List<Task> pTasks = taskRepository.findByProjectIdWithDetails(p.getId());
         long blockers = pTasks.stream().filter(t -> t != null && t.isBlocked() && t.getStatus() != TaskStatus.CANCELLED).count();
 
-        String ownerName = p.getOwner() != null ? p.getOwner().getFullName() : "Team";
+        boolean isPersonal = p.getOrganization() != null
+                && "PERSONAL".equalsIgnoreCase(p.getOrganization().getAccountType());
+        String ownerName = p.getOwner() != null ? p.getOwner().getFullName() : (isPersonal ? "You" : "Team");
         String initials = computeInitials(ownerName, "TM");
-        String deptName = p.getDepartmentId() != null ? deptNamesById.get(p.getDepartmentId()) : null;
+        String deptName = (!isPersonal && p.getDepartmentId() != null) ? deptNamesById.get(p.getDepartmentId()) : null;
 
         return ProjectItemDto.builder()
                 .id(p.getId().toString())
@@ -287,9 +293,9 @@ public class ProjectService {
                 .health(health)
                 .healthLabel(healthLbl)
                 .healthDotColor(healthDot)
-                .team(p.getTeamName() != null && !p.getTeamName().isBlank() ? p.getTeamName() : ownerName)
-                .teamId(p.getTeamId() != null ? p.getTeamId().toString() : null)
-                .departmentId(p.getDepartmentId() != null ? p.getDepartmentId().toString() : null)
+                .team(isPersonal ? null : (p.getTeamName() != null && !p.getTeamName().isBlank() ? p.getTeamName() : ownerName))
+                .teamId(isPersonal ? null : (p.getTeamId() != null ? p.getTeamId().toString() : null))
+                .departmentId(isPersonal ? null : (p.getDepartmentId() != null ? p.getDepartmentId().toString() : null))
                 .departmentName(deptName)
                 .visibilityScope(p.getVisibilityScope())
                 .dueDate(dueLbl)
@@ -395,6 +401,7 @@ public class ProjectService {
     public ProjectOptionsDto getProjectOptions() {
         AccessContext ctx = accessService.requireAuthenticatedContext();
         Organization organization = ctx.organization();
+        boolean isPersonal = organization != null && "PERSONAL".equalsIgnoreCase(organization.getAccountType());
 
         List<OrganizationMembership> memberships = organizationMembershipRepository
                 .findByOrganizationIdAndStatusWithUser(organization.getId(), MembershipStatus.ACTIVE);
@@ -408,7 +415,7 @@ public class ProjectService {
                             .id(u.getId())
                             .name(fullName)
                             .email(u.getEmail())
-                            .role(m.getRole() != null ? m.getRole().name() : "MEMBER")
+                            .role(isPersonal ? null : (m.getRole() != null ? m.getRole().name() : "MEMBER"))
                             .initials(computeInitials(fullName, "TM"))
                             .build();
                 })
@@ -423,44 +430,49 @@ public class ProjectService {
                             .id(u.getId())
                             .name(fullName)
                             .email(u.getEmail())
-                            .role(m.getRole() != null ? m.getRole().name() : "MEMBER")
+                            .role(isPersonal ? null : (m.getRole() != null ? m.getRole().name() : "MEMBER"))
                             .initials(computeInitials(fullName, "TM"))
                             .build();
                 })
                 .toList();
 
-        List<Department> departments = departmentRepository.findByOrganizationIdOrderBySortOrderAsc(organization.getId())
-                .stream()
-                .filter(d -> STATUS_ACTIVE.equalsIgnoreCase(d.getStatus()))
-                .filter(d -> accessService.canViewDepartment(ctx, d))
-                .toList();
+        List<ProjectOptionsDto.DepartmentOptionDto> deptDtos = List.of();
+        List<ProjectOptionsDto.TeamOptionDto> teamDtos = List.of();
+        List<ProjectOptionsDto.TeamOptionDto> allActiveTeamDtos = List.of();
+        if (!isPersonal) {
+            List<Department> departments = departmentRepository.findByOrganizationIdOrderBySortOrderAsc(organization.getId())
+                    .stream()
+                    .filter(d -> STATUS_ACTIVE.equalsIgnoreCase(d.getStatus()))
+                    .filter(d -> accessService.canViewDepartment(ctx, d))
+                    .toList();
 
-        List<ProjectOptionsDto.DepartmentOptionDto> deptDtos = departments.stream()
-                .map(d -> ProjectOptionsDto.DepartmentOptionDto.builder()
-                        .id(d.getId())
-                        .code(d.getDepartmentCode())
-                        .name(d.getName())
-                        .headUserId(d.getHeadEmployee() != null && d.getHeadEmployee().getUser() != null
-                                ? d.getHeadEmployee().getUser().getId()
-                                : (d.getDepartmentHead() != null ? d.getDepartmentHead().getId() : null))
-                        .headName(d.getHeadEmployee() != null
-                                ? d.getHeadEmployee().getFullName()
-                                : (d.getDepartmentHead() != null ? d.getDepartmentHead().getFullName() : null))
-                        .assignable(accessService.canAssignProjectToScope(ctx, d, null))
-                        .build())
-                .toList();
+            deptDtos = departments.stream()
+                    .map(d -> ProjectOptionsDto.DepartmentOptionDto.builder()
+                            .id(d.getId())
+                            .code(d.getDepartmentCode())
+                            .name(d.getName())
+                            .headUserId(d.getHeadEmployee() != null && d.getHeadEmployee().getUser() != null
+                                    ? d.getHeadEmployee().getUser().getId()
+                                    : (d.getDepartmentHead() != null ? d.getDepartmentHead().getId() : null))
+                            .headName(d.getHeadEmployee() != null
+                                    ? d.getHeadEmployee().getFullName()
+                                    : (d.getDepartmentHead() != null ? d.getDepartmentHead().getFullName() : null))
+                            .assignable(accessService.canAssignProjectToScope(ctx, d, null))
+                            .build())
+                    .toList();
 
-        List<Team> orgTeams = teamRepository.findByOrganizationIdWithDetails(organization.getId());
-        List<Team> visibleTeams = orgTeams.stream()
-                .filter(t -> STATUS_ACTIVE.equalsIgnoreCase(t.getStatus()))
-                .filter(t -> accessService.canViewTeam(ctx, t))
-                .toList();
+            List<Team> orgTeams = teamRepository.findByOrganizationIdWithDetails(organization.getId());
+            List<Team> visibleTeams = orgTeams.stream()
+                    .filter(t -> STATUS_ACTIVE.equalsIgnoreCase(t.getStatus()))
+                    .filter(t -> accessService.canViewTeam(ctx, t))
+                    .toList();
 
-        List<ProjectOptionsDto.TeamOptionDto> teamDtos = new ArrayList<>();
-        addTeamOptionsFromTeams(visibleTeams, teamDtos);
+            teamDtos = new ArrayList<>();
+            addTeamOptionsFromTeams(visibleTeams, teamDtos);
 
-        List<ProjectOptionsDto.TeamOptionDto> allActiveTeamDtos = new ArrayList<>();
-        addTeamOptionsFromTeams(orgTeams, allActiveTeamDtos);
+            allActiveTeamDtos = new ArrayList<>();
+            addTeamOptionsFromTeams(orgTeams, allActiveTeamDtos);
+        }
 
         List<String> clients = projectRepository.findByOrganizationIdWithDetails(organization.getId()).stream()
                 .filter(p -> accessService.canViewProject(ctx, p))
@@ -580,36 +592,41 @@ public class ProjectService {
             projectCode = String.format("PRJ-%03d", totalCount + 1);
         }
 
-        // Optional Team & Department allocation — projects can also be created directly with an employee lead
-        UUID requestedTeamId = req.getTeamId();
-        if (requestedTeamId == null && req.getTeamIds() != null && !req.getTeamIds().isEmpty()) {
-            requestedTeamId = req.getTeamIds().get(0);
-        }
-        Team primaryTeam = null;
-        if (requestedTeamId != null) {
-            primaryTeam = teamRepository.findByIdAndOrganizationIdWithDetails(requestedTeamId, organization.getId())
-                    .orElseThrow(() -> new BadRequestException("Selected team does not exist in this organization"));
-            if (!STATUS_ACTIVE.equalsIgnoreCase(primaryTeam.getStatus())) {
-                throw new BadRequestException("Cannot assign project to an archived team");
-            }
-        }
+        boolean isPersonalWorkspace = organization != null && "PERSONAL".equalsIgnoreCase(organization.getAccountType());
 
-        Department resolvedDept = primaryTeam != null ? primaryTeam.getDepartment() : null;
-        if (req.getDepartmentId() != null) {
-            Department requestedDept = departmentRepository.findByIdAndOrganizationId(req.getDepartmentId(), organization.getId())
-                    .orElseThrow(() -> new BadRequestException("Selected department does not exist in this organization"));
-            if (resolvedDept != null && !Objects.equals(resolvedDept.getId(), requestedDept.getId())) {
-                throw new BadRequestException("Selected team does not belong to the selected department");
+        // Optional Team & Department allocation — ignored for PERSONAL workspaces
+        Team primaryTeam = null;
+        Department resolvedDept = null;
+        if (!isPersonalWorkspace) {
+            UUID requestedTeamId = req.getTeamId();
+            if (requestedTeamId == null && req.getTeamIds() != null && !req.getTeamIds().isEmpty()) {
+                requestedTeamId = req.getTeamIds().get(0);
             }
-            resolvedDept = requestedDept;
-        }
-        if (resolvedDept != null && !STATUS_ACTIVE.equalsIgnoreCase(resolvedDept.getStatus())) {
-            throw new BadRequestException("Cannot assign project to an archived department");
+            if (requestedTeamId != null) {
+                primaryTeam = teamRepository.findByIdAndOrganizationIdWithDetails(requestedTeamId, organization.getId())
+                        .orElseThrow(() -> new BadRequestException("Selected team does not exist in this organization"));
+                if (!STATUS_ACTIVE.equalsIgnoreCase(primaryTeam.getStatus())) {
+                    throw new BadRequestException("Cannot assign project to an archived team");
+                }
+            }
+
+            resolvedDept = primaryTeam != null ? primaryTeam.getDepartment() : null;
+            if (req.getDepartmentId() != null) {
+                Department requestedDept = departmentRepository.findByIdAndOrganizationId(req.getDepartmentId(), organization.getId())
+                        .orElseThrow(() -> new BadRequestException("Selected department does not exist in this organization"));
+                if (resolvedDept != null && !Objects.equals(resolvedDept.getId(), requestedDept.getId())) {
+                    throw new BadRequestException("Selected team does not belong to the selected department");
+                }
+                resolvedDept = requestedDept;
+            }
+            if (resolvedDept != null && !STATUS_ACTIVE.equalsIgnoreCase(resolvedDept.getStatus())) {
+                throw new BadRequestException("Cannot assign project to an archived department");
+            }
         }
 
         accessService.requireCanAssignProjectToScope(ctx, resolvedDept, primaryTeam);
 
-        String teamName = primaryTeam != null ? primaryTeam.getName() : "General";
+        String teamName = isPersonalWorkspace ? null : (primaryTeam != null ? primaryTeam.getName() : "General");
         User effectiveOwner = projectOwner != null ? projectOwner : currentUser;
         User teamLead = (req.getTeamLeadId() != null)
                 ? resolveOrgMemberUser(req.getTeamLeadId(), organization.getId())
@@ -678,7 +695,7 @@ public class ProjectService {
                 .build();
 
         newProject = projectRepository.save(newProject);
-        if (primaryTeam != null || (req.getTeamIds() != null && !req.getTeamIds().isEmpty())) {
+        if (!isPersonalWorkspace && (primaryTeam != null || (req.getTeamIds() != null && !req.getTeamIds().isEmpty()))) {
             saveProjectTeamAssignments(newProject, primaryTeam, req.getTeamIds(), currentUser);
         }
         assignProjectMembers(newProject, req.getMemberIds(), teamLead, effectiveOwner);
@@ -1376,6 +1393,8 @@ public class ProjectService {
         long completedM = pMilestones.stream().filter(m -> m.getStatus() == MilestoneStatus.COMPLETED).count();
         String mLabel = computeMilestonesProgressLabel(pMilestones, completedM);
 
+        boolean isPersonalFeatured = p.getOrganization() != null
+                && "PERSONAL".equalsIgnoreCase(p.getOrganization().getAccountType());
         return ProjectItemDto.builder()
                 .id(p.getId().toString())
                 .indexNum(indexNum)
@@ -1387,9 +1406,9 @@ public class ProjectService {
                 .health(health)
                 .healthLabel(healthLbl)
                 .healthDotColor(healthDot)
-                .team(p.getTeamName() != null && !p.getTeamName().isBlank() ? p.getTeamName() : ownerName)
-                .teamId(p.getTeamId() != null ? p.getTeamId().toString() : null)
-                .departmentId(p.getDepartmentId() != null ? p.getDepartmentId().toString() : null)
+                .team(isPersonalFeatured ? null : (p.getTeamName() != null && !p.getTeamName().isBlank() ? p.getTeamName() : ownerName))
+                .teamId(isPersonalFeatured ? null : (p.getTeamId() != null ? p.getTeamId().toString() : null))
+                .departmentId(isPersonalFeatured ? null : (p.getDepartmentId() != null ? p.getDepartmentId().toString() : null))
                 .visibilityScope(p.getVisibilityScope())
                 .dueDate(dueLbl)
                 .priority(priorityLabel)
@@ -1524,12 +1543,14 @@ public class ProjectService {
         boolean fullAccess = accessService.canViewProject(ctx, project);
         if (!fullAccess) {
             String dueStr = project.getDueDate() != null ? project.getDueDate().format(DATE_FMT_D_MMM_YYYY) : DEFAULT_DUE_DATE;
+            boolean isPersonalOverview = project.getOrganization() != null
+                    && "PERSONAL".equalsIgnoreCase(project.getOrganization().getAccountType());
             return ProjectOverviewDto.builder()
                     .id(project.getId().toString())
                     .breadcrumb(BREADCRUMB_PROJECTS_PREFIX + project.getName().toUpperCase())
                     .title(project.getName())
                     .description("Limited task-level collaboration access")
-                    .owner(project.getTeamName() != null ? project.getTeamName() : DEFAULT_TEAM_NAME)
+                    .owner(isPersonalOverview ? null : (project.getTeamName() != null ? project.getTeamName() : DEFAULT_TEAM_NAME))
                     .dueDate(dueStr)
                     .projectType(project.getProjectType() != null ? project.getProjectType() : "")
                     .health("On Track")
@@ -2572,7 +2593,32 @@ public class ProjectService {
             ));
         }
 
-        return toProjectItemDto(project, "01");
+        ProjectItemDto resultDto = toProjectItemDto(project, "01");
+        if ("PERSONAL".equalsIgnoreCase(organization.getAccountType()) && nextStatus == ProjectStatus.COMPLETED) {
+            List<Task> projTasks = taskRepository.findByProjectIdWithDetails(project.getId());
+            long openCount = projTasks.stream()
+                    .filter(t -> t.getStatus() != TaskStatus.COMPLETED && t.getStatus() != TaskStatus.CANCELLED)
+                    .count();
+            long inReviewCount = projTasks.stream()
+                    .filter(t -> t.getStatus() == TaskStatus.IN_REVIEW)
+                    .count();
+            List<String> warnings = new ArrayList<>();
+            if (openCount > 0) {
+                warnings.add(openCount + " open task(s) remain on this project");
+            }
+            if (inReviewCount > 0) {
+                warnings.add(inReviewCount + " task(s) are still In review");
+            }
+            long activeIncompleteChecklists = checklistRepository != null
+                    ? checklistRepository.countActiveIncompleteByProjectId(project.getId()) : 0L;
+            if (activeIncompleteChecklists > 0) {
+                warnings.add(activeIncompleteChecklists + " active incomplete checklist(s) are still linked to this project");
+            }
+            if (!warnings.isEmpty()) {
+                resultDto.setWarnings(warnings);
+            }
+        }
+        return resultDto;
     }
 
     @Transactional(readOnly = true)

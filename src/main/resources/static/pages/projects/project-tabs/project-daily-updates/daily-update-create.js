@@ -92,7 +92,7 @@ async function mountDailyUpdateFragments() {
   try {
     const [user, sidebarRes, navbarRes] = await Promise.all([
       window.Auth && typeof Auth.checkSession === 'function' ? Auth.checkSession() : Promise.resolve(null),
-      fetch('/fragments/sidebar/sidebar.html?v=17'),
+      fetch('/fragments/sidebar/sidebar.html?v=23'),
       fetch('/fragments/navbar/navbar.html')
     ]);
     if (sidebarRes.ok) {

@@ -290,9 +290,17 @@ const Navbar = (() => {
     }
 
     if (dropdownUserNameEl) dropdownUserNameEl.textContent = name;
-    const roleLabel = userData.organizationRole || userData.role || 'Member';
+    const accountType = String(userData.accountType || document.documentElement.dataset.accountType || 'ORGANIZATION').toUpperCase();
+    const isPersonal = accountType === 'PERSONAL';
     const orgLabel = userData.organizationName || userData.activeOrganizationName || 'Brick';
-    if (dropdownUserRoleEl) dropdownUserRoleEl.textContent = `${roleLabel} · ${orgLabel}`;
+    if (dropdownUserRoleEl) {
+      if (isPersonal) {
+        dropdownUserRoleEl.textContent = orgLabel;
+      } else {
+        const roleLabel = userData.organizationRole || userData.role || 'Member';
+        dropdownUserRoleEl.textContent = `${roleLabel} · ${orgLabel}`;
+      }
+    }
     if (orgLabel && (userData.organizationName || userData.activeOrganizationName)) {
       cachedWorkspaceName = orgLabel;
       renderBreadcrumb();
@@ -362,7 +370,7 @@ const Navbar = (() => {
     if (!document.getElementById('universal-create-js')) {
       const script = document.createElement('script');
       script.id = 'universal-create-js';
-      script.src = '/fragments/create/universal-create.js?v=7';
+      script.src = '/fragments/create/universal-create.js?v=11';
       document.body.appendChild(script);
     }
   }

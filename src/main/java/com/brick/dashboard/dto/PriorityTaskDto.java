@@ -22,4 +22,6 @@ public class PriorityTaskDto {
     private String dueDateLabel;
     private String dotColor; // red, orange, blue, gray
     private boolean completed;
+    private String blockerReason;
+    private java.util.List<String> warnings;
 }

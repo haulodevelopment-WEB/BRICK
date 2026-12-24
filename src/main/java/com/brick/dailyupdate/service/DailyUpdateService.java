@@ -4,6 +4,7 @@ import com.brick.activity.entity.ActivityEvent;
 import com.brick.activity.entity.ActivityEventType;
 import com.brick.activity.repository.ActivityEventRepository;
 import com.brick.common.exception.BadRequestException;
+import com.brick.common.exception.ConflictException;
 import com.brick.common.exception.ForbiddenException;
 import com.brick.common.service.ImageStorageService;
 import com.brick.dailyupdate.dto.DailyUpdateRequestDto;
@@ -66,7 +67,7 @@ public class DailyUpdateService {
         LocalDate today = LocalDate.now();
 
         Optional<DailyUpdate> updateOpt = dailyUpdateRepository
-                .findByOrganizationIdAndUserIdAndUpdateDate(org.getId(), user.getId(), today);
+                .findOrgWideByOrganizationIdAndUserIdAndUpdateDate(org.getId(), user.getId(), today);
 
         if (updateOpt.isPresent()) {
             return toDto(updateOpt.get());
@@ -104,6 +105,9 @@ public class DailyUpdateService {
 
         Optional<DailyUpdate> existingOpt = dailyUpdateRepository
                 .findByOrganizationIdAndUserIdAndUpdateDate(org.getId(), user.getId(), today);
+        if (existingOpt.isPresent() && existingOpt.get().isPersonalCheckin()) {
+            throw new ConflictException("A private personal check-in already exists for today. Submit a project daily update instead.");
+        }
 
         DailyUpdate update;
         boolean isNew = existingOpt.isEmpty();

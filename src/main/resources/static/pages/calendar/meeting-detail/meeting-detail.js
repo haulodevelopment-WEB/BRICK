@@ -49,7 +49,7 @@
     } catch (_) {}
 
     const loads = [
-      loadFragment('/fragments/sidebar/sidebar.html?v=17', 'sidebar-mount'),
+      loadFragment('/fragments/sidebar/sidebar.html?v=23', 'sidebar-mount'),
       loadFragment('/fragments/navbar/navbar.html?v=16', 'navbar-mount'),
     ];
     await Promise.allSettled(loads);

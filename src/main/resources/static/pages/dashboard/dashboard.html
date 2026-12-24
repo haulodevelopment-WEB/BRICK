@@ -20,7 +20,7 @@
   <link rel="stylesheet"
     href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Inter+Tight:wght@400;500;600;700;800;900&family=Montserrat:ital,wght@0,300;0,400;0,500;0,600;0,700;0,800;0,900;1,400;1,600;1,700&family=Unbounded:wght@800;900&display=swap">
   <link rel="stylesheet" href="/fragments/fonts/fonts.css?v=12">
-  <link rel="stylesheet" href="/fragments/theme/theme.css?v=14">
+  <link rel="stylesheet" href="/fragments/theme/theme.css?v=20">
   <link rel="stylesheet" href="/fragments/theme/reset.css">
 
   <!-- Modular Fragment Styles (Called from fragments folder) -->
@@ -28,14 +28,14 @@
   <link rel="stylesheet" href="/fragments/navbar/navbar.css?v=17">
 
   <!-- Dashboard Page Styles -->
-  <link rel="stylesheet" href="dashboard.css?v=32">
+  <link rel="stylesheet" href="dashboard.css?v=33">
   <link rel="stylesheet" href="/shared/css/daily-update.css?v=1">
 </head>
 
 <body class="dashboard-body">
 
   <div class="dash-master-wrapper">
-    <!-- Modular Sidebar Mount (Loaded dynamically from /fragments/sidebar/sidebar.html?v=17) -->
+    <!-- Modular Sidebar Mount (Loaded dynamically from /fragments/sidebar/sidebar.html?v=23) -->
     <div id="sidebar-mount" class="sidebar-mount-area"></div>
 
     <!-- Main Workspace Container -->
@@ -99,6 +99,30 @@
               <span id="mobile-live-meta">Workspace</span>
             </span>
           </div>
+
+          <!-- Personal Weekly Review Prompt (Sun/Mon, dismissible) -->
+          <section class="dash-personal-banner" id="dash-weekly-review-banner" style="display:none;" aria-label="Weekly Review Prompt">
+            <div>
+              <div class="dpb-eyebrow">WEEKLY REVIEW</div>
+              <p class="dpb-text" id="dash-weekly-review-text">Ready for your weekly review?</p>
+            </div>
+            <div class="dpb-actions">
+              <a href="/pages/my-overview/my-overview.html#weekly-review" class="dpb-btn dpb-btn--primary">Start weekly review</a>
+              <button type="button" class="dpb-btn" id="btn-dismiss-weekly-review">Dismiss</button>
+            </div>
+          </section>
+
+          <!-- Personal Welcome Checklist (computed live, dismissible) -->
+          <section class="dash-welcome-card" id="dash-welcome-card" style="display:none;" aria-label="Welcome Checklist">
+            <div class="dwc-head">
+              <div>
+                <div class="dpb-eyebrow">GETTING STARTED</div>
+                <h2 class="dwc-title">Welcome checklist <span id="dwc-progress-label">0/4</span></h2>
+              </div>
+              <button type="button" class="dpb-btn" id="btn-dismiss-welcome">Dismiss</button>
+            </div>
+            <div class="dwc-grid" id="dwc-items-grid"></div>
+          </section>
 
           <!-- Ongoing Working Project Card (Matte Black) -->
           <section class="dash-hero-card" id="dash-hero-card" aria-label="Ongoing Working Project">
@@ -213,6 +237,8 @@
               </a>
             </div>
 
+            <div class="dash-now-hint" id="dash-now-soft-hint" style="display:none;" role="status"></div>
+
             <div class="kanban-grid-three">
               <!-- Column NOW -->
               <div class="kanban-column" id="kanban-col-now" data-col="NOW">
@@ -289,7 +315,7 @@
           <div class="rail-divider"></div>
 
           <!-- YOUR DAY Schedule -->
-          <div class="rail-section-block">
+          <div class="rail-section-block" id="rail-section-your-day">
             <div class="rail-section-head">
               <h3 class="rail-title">YOUR DAY</h3>
               <a href="#calendar" class="rail-link" onclick="window.openCalendarView(event)">View calendar →</a>
@@ -298,15 +324,35 @@
           </div>
 
           <!-- Divider -->
-          <div class="rail-divider"></div>
+          <div class="rail-divider" id="rail-divider-after-day"></div>
 
           <!-- NEEDS ATTENTION -->
-          <div class="rail-section-block">
+          <div class="rail-section-block" id="rail-section-attention">
             <div class="rail-section-head">
               <h3 class="rail-title">NEEDS ATTENTION</h3>
               <a href="#attention" class="rail-link" onclick="window.openAttentionSummaryModal(event)">View all →</a>
             </div>
             <div class="rail-attention-cards" id="rail-attention-list"></div>
+          </div>
+
+          <!-- Personal: Today's Checklists (max 5, hidden when empty) -->
+          <div class="rail-divider" id="rail-divider-checklists" style="display:none;"></div>
+          <div class="rail-section-block" id="rail-section-checklists" style="display:none;">
+            <div class="rail-section-head">
+              <h3 class="rail-title">TODAY&rsquo;S CHECKLISTS</h3>
+              <a href="/pages/checklists/checklists.html" class="rail-link">View all →</a>
+            </div>
+            <div class="rail-mini-list" id="rail-checklists-list"></div>
+          </div>
+
+          <!-- Personal: Pinned Notes (max 5, hidden when empty) -->
+          <div class="rail-divider" id="rail-divider-notes" style="display:none;"></div>
+          <div class="rail-section-block" id="rail-section-notes" style="display:none;">
+            <div class="rail-section-head">
+              <h3 class="rail-title">PINNED NOTES</h3>
+              <a href="/pages/notes/notes.html" class="rail-link">View all →</a>
+            </div>
+            <div class="rail-mini-list" id="rail-notes-list"></div>
           </div>
 
           <!-- Divider -->
@@ -346,14 +392,14 @@
   <!-- Shared Scripts -->
   <script src="/fragments/company-data/company-data.js?v=2"></script>
   <script src="/shared/js/api.js?v=10"></script>
-  <script src="/shared/js/auth.js?v=10"></script>
-  <script src="/fragments/sidebar/sidebar.js?v=17"></script>
-  <script src="/fragments/navbar/navbar.js?v=17"></script>
+  <script src="/shared/js/auth.js?v=11"></script>
+  <script src="/fragments/sidebar/sidebar.js?v=23"></script>
+  <script src="/fragments/navbar/navbar.js?v=18"></script>
 
   <!-- Shared Daily Update Modal -->
   <script src="/shared/components/daily-update-modal.js?v=1"></script>
   <!-- Dashboard Script -->
-  <script src="dashboard.js?v=26"></script>
+  <script src="dashboard.js?v=30"></script>
 </body>
 
 </html>

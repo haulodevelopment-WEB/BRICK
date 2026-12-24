@@ -106,8 +106,126 @@
     }
   }
 
-  async function loadSettingsData() {
+  function isPersonalWorkspace() {
+    const raw = String(currentUser?.accountType || document.documentElement.dataset.accountType || 'ORGANIZATION').toUpperCase();
+    return raw === 'PERSONAL';
+  }
+
+  function applyPersonalSettingsLayout() {
+    const personal = isPersonalWorkspace();
+    const subtitle = document.querySelector('.settings-subtitle');
+    if (subtitle) {
+      subtitle.textContent = personal
+        ? 'Personal workspace preferences, timezone, and working hours.'
+        : 'Organisation configuration and management.';
+    }
+    const label01 = document.querySelector('#section-general .settings-card-label');
+    if (label01) {
+      label01.textContent = personal ? '01 / WORKSPACE IDENTITY' : '01 / ORGANISATION IDENTITY';
+    }
+    const orgUrlLink = document.getElementById('org-url-display');
+    if (orgUrlLink) orgUrlLink.style.display = personal ? 'none' : '';
+    const langGroup = document.getElementById('select-language')?.closest('.org-selector-group');
+    if (langGroup) langGroup.style.display = personal ? 'none' : '';
+    const weekGroup = document.getElementById('select-week-starts')?.closest('.org-selector-group');
+    if (weekGroup) weekGroup.style.display = personal ? 'none' : '';
+    const whRow = document.getElementById('personal-working-hours-row');
+    if (whRow) whRow.style.display = personal ? '' : 'none';
+    const p4bCard = document.getElementById('personal-phase4b-card');
+    if (p4bCard) p4bCard.style.display = personal ? '' : 'none';
+    const convCard = document.getElementById('personal-convert-card');
+    if (convCard) convCard.style.display = personal ? '' : 'none';
+    const duPolicy = document.getElementById('section-daily-update-policy');
+    if (duPolicy) duPolicy.style.display = personal ? 'none' : '';
+
+    ['people', 'roles'].forEach((sec) => {
+      const btn = document.querySelector(`.settings-nav-item[data-section="${sec}"]`);
+      if (btn) btn.style.display = personal ? 'none' : '';
+    });
+
+    ['edit-org-type-group', 'edit-org-url-group', 'edit-org-initials-group'].forEach((id) => {
+      const el = document.getElementById(id);
+      if (el) el.style.display = personal ? 'none' : '';
+    });
+  }
+
+  async function savePersonalWorkspaceSettings(partial) {
     try {
+      const res = await fetch('/api/me/workspace-settings', {
+        method: 'PUT',
+        credentials: 'same-origin',
+        headers: csrfHeaders({ 'Content-Type': 'application/json' }),
+        body: JSON.stringify(partial)
+      });
+      const json = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        throw new Error(json.message || `HTTP ${res.status}`);
+      }
+      const data = json.data || json;
+      if (settingsData && settingsData.organization) {
+        settingsData.organization.name = data.workspaceName || settingsData.organization.name;
+        settingsData.organization.timezone = data.timezone || settingsData.organization.timezone;
+        settingsData.organization.workingHoursStart = data.workingHoursStart;
+        settingsData.organization.workingHoursEnd = data.workingHoursEnd;
+      }
+      renderOrgIdentity(settingsData.organization);
+      const wsNameEl = document.getElementById('sidebar-workspace-name');
+      if (wsNameEl && data.workspaceName) wsNameEl.textContent = data.workspaceName;
+      showToast('Workspace settings saved.');
+      return true;
+    } catch (err) {
+      showToast(err.message || 'Could not save workspace settings.');
+      return false;
+    }
+  }
+
+  async function loadSettingsData() {
+    applyPersonalSettingsLayout();
+    const personal = isPersonalWorkspace();
+    try {
+      if (personal) {
+        const [dataRes, personalWsRes] = await Promise.all([
+          fetch('/api/settings/data', { credentials: 'same-origin' }),
+          fetch('/api/me/workspace-settings', { credentials: 'same-origin' })
+        ]);
+        if (!dataRes.ok) throw new Error(`HTTP ${dataRes.status}`);
+        settingsData = await dataRes.json();
+        if (personalWsRes.ok) {
+          const pJson = await personalWsRes.json();
+          const pData = pJson.data || pJson;
+          if (settingsData.organization) {
+            settingsData.organization.name = pData.workspaceName || settingsData.organization.name;
+            settingsData.organization.type = 'Personal workspace';
+            settingsData.organization.timezone = pData.timezone || settingsData.organization.timezone;
+            settingsData.organization.workingHoursStart = pData.workingHoursStart || '09:00';
+            settingsData.organization.workingHoursEnd = pData.workingHoursEnd || '18:00';
+          }
+          const chkEl = document.getElementById('toggle-daily-checkin');
+          const remEl = document.getElementById('input-checkin-reminder-time');
+          const nudgeEl = document.getElementById('input-review-nudge-days');
+          const notifEl = document.getElementById('toggle-desktop-notifications');
+          if (chkEl) chkEl.checked = !!pData.dailyCheckinEnabled;
+          if (remEl && pData.dailyCheckinReminderTime) remEl.value = pData.dailyCheckinReminderTime;
+          if (nudgeEl && pData.reviewNudgeDays != null) nudgeEl.value = String(pData.reviewNudgeDays);
+          if (notifEl) notifEl.checked = pData.desktopNotifications !== false;
+          const savePrefsBtn = document.getElementById('btn-save-personal-prefs');
+          if (savePrefsBtn && !savePrefsBtn.dataset.bound) {
+            savePrefsBtn.dataset.bound = '1';
+            savePrefsBtn.addEventListener('click', () => {
+              const days = Math.max(1, Math.min(14, parseInt(nudgeEl?.value || '3', 10) || 3));
+              savePersonalWorkspaceSettings({
+                dailyCheckinEnabled: !!chkEl?.checked,
+                dailyCheckinReminderTime: remEl?.value || '17:00',
+                reviewNudgeDays: days,
+                desktopNotifications: !!notifEl?.checked
+              });
+            });
+          }
+        }
+        renderAllSettings();
+        return;
+      }
+
       const [res, hierarchyRes, accessLevelsRes] = await Promise.all([
         fetch('/api/settings/data', { credentials: 'same-origin' }),
         fetch('/api/settings/hierarchy-roles', { credentials: 'same-origin' }).catch(() => null),
@@ -133,9 +251,11 @@
   function renderAllSettings() {
     if (!settingsData) return;
     renderOrgIdentity(settingsData.organization);
-    renderMembers(settingsData.members);
-    renderRoles(settingsData.roles);
-    renderHierarchyWorkbench();
+    if (!isPersonalWorkspace()) {
+      renderMembers(settingsData.members);
+      renderRoles(settingsData.roles);
+      renderHierarchyWorkbench();
+    }
     renderIntegrations(settingsData.integrations);
     renderSecurityPolicies(settingsData.securityPolicies);
   }
@@ -165,6 +285,11 @@
     if (tzSelect && org.timezone) tzSelect.value = org.timezone;
     if (langSelect && org.language) langSelect.value = org.language;
     if (weekSelect && org.weekStartsOn) weekSelect.value = org.weekStartsOn;
+
+    const whStart = document.getElementById('input-working-hours-start');
+    const whEnd = document.getElementById('input-working-hours-end');
+    if (whStart && org.workingHoursStart) whStart.value = org.workingHoursStart;
+    if (whEnd && org.workingHoursEnd) whEnd.value = org.workingHoursEnd;
   }
 
   /* ── 2. People & Access ─────────────────────────────────────────────────── */
@@ -924,12 +1049,14 @@
   /* ── Tab Switching Helper ─────────────────────────────────────────────────── */
   function switchTab(sectionKey) {
     const validTabs = ['general', 'people', 'roles', 'integrations', 'security', 'notifications'];
-    const tab = validTabs.includes(sectionKey) ? sectionKey : 'general';
+    const personal = isPersonalWorkspace();
+    let tab = validTabs.includes(sectionKey) ? sectionKey : 'general';
+    const isBlockedPersonalTab = personal && (tab === 'people' || tab === 'roles');
 
     // 1. Update secondary nav buttons
     const navItems = document.querySelectorAll('.settings-nav-item');
     navItems.forEach(b => {
-      if (b.dataset.section === tab) {
+      if (b.dataset.section === tab && !isBlockedPersonalTab) {
         b.classList.add('active');
       } else {
         b.classList.remove('active');
@@ -942,6 +1069,24 @@
       p.classList.remove('active');
       p.style.display = 'none';
     });
+
+    if (isBlockedPersonalTab) {
+      const blockedPane = document.getElementById(`tab-pane-${tab}`);
+      if (blockedPane) {
+        blockedPane.innerHTML = `
+          <section class="settings-card" role="alert" style="text-align:center;padding:2.5rem 2rem;">
+            <div class="settings-card-label" style="margin-bottom:0.5rem;">PERSONAL WORKSPACE</div>
+            <h3 class="card-heading" style="margin-bottom:0.5rem;">This section isn\u2019t available for personal accounts.</h3>
+            <p style="font-size:0.875rem;color:var(--dash-text-muted);margin:0 0 1.25rem;">People, roles, and access controls are only available in organization workspaces.</p>
+            <button type="button" class="btn-submit-lime" id="btn-back-to-general-settings">Back to General Settings</button>
+          </section>
+        `;
+        blockedPane.style.display = 'block';
+        blockedPane.classList.add('active');
+        document.getElementById('btn-back-to-general-settings')?.addEventListener('click', () => switchTab('general'));
+      }
+      return;
+    }
 
     const activePane = document.getElementById(`tab-pane-${tab}`);
     if (activePane) {
@@ -958,7 +1103,7 @@
         });
       }
     }
-    if (tab === 'notifications') {
+    if (tab === 'notifications' && !personal) {
       loadDailyUpdatePolicyCard();
     }
 
@@ -986,9 +1131,29 @@
       switchTab(h);
     });
 
-    // 2. Organization Selectors Change Handlers
+    // 2. Organization / Personal Workspace Selectors Change Handlers
     const tzSelect = document.getElementById('select-timezone');
-    if (tzSelect) tzSelect.addEventListener('change', (e) => persistOrganizationField('timezone', e.target.value));
+    if (tzSelect) {
+      tzSelect.addEventListener('change', (e) => {
+        if (isPersonalWorkspace()) {
+          savePersonalWorkspaceSettings({ timezone: e.target.value });
+        } else {
+          persistOrganizationField('timezone', e.target.value);
+        }
+      });
+    }
+
+    const whStartInput = document.getElementById('input-working-hours-start');
+    const whEndInput = document.getElementById('input-working-hours-end');
+    const saveWorkingHours = () => {
+      if (!isPersonalWorkspace() || !whStartInput || !whEndInput) return;
+      savePersonalWorkspaceSettings({
+        workingHoursStart: whStartInput.value,
+        workingHoursEnd: whEndInput.value
+      });
+    };
+    if (whStartInput) whStartInput.addEventListener('change', saveWorkingHours);
+    if (whEndInput) whEndInput.addEventListener('change', saveWorkingHours);
 
     const langSelect = document.getElementById('select-language');
     if (langSelect) langSelect.addEventListener('change', (e) => persistOrganizationField('language', e.target.value));
@@ -1014,6 +1179,13 @@
     if (formEditOrg) {
       formEditOrg.addEventListener('submit', async (e) => {
         e.preventDefault();
+        if (isPersonalWorkspace()) {
+          const ok = await savePersonalWorkspaceSettings({
+            workspaceName: document.getElementById('input-org-name').value.trim()
+          });
+          if (ok) closeModal('modal-edit-org');
+          return;
+        }
         const payload = {
           name: document.getElementById('input-org-name').value.trim(),
           type: document.getElementById('input-org-type').value.trim(),
@@ -1441,7 +1613,7 @@
 
     // Mount fragments
     await Promise.all([
-      loadFragment('/fragments/sidebar/sidebar.html?v=17', 'sidebar-mount'),
+      loadFragment('/fragments/sidebar/sidebar.html?v=23', 'sidebar-mount'),
       loadFragment('/fragments/navbar/navbar.html', 'navbar-mount')
     ]);
 
@@ -1458,6 +1630,7 @@
     // Load data and bind events
     await loadSettingsData();
     bindEvents();
+    bindConvertWizard();
 
     // Check URL query param (?tab=...) or hash (#...) for initial tab
     const urlParams = new URLSearchParams(window.location.search);
@@ -1465,6 +1638,147 @@
     const hashTab = window.location.hash ? window.location.hash.substring(1) : null;
     const initialTab = queryTab || hashTab || 'general';
     switchTab(initialTab);
+  }
+
+  function bindConvertWizard() {
+    const openBtn = document.getElementById('btn-open-convert-modal');
+    const step1 = document.getElementById('conv-step-1');
+    const step2 = document.getElementById('conv-step-2');
+    const eyebrow = document.getElementById('conv-step-eyebrow');
+    const nextBtn = document.getElementById('btn-conv-next');
+    const backBtn = document.getElementById('btn-conv-back');
+    const form = document.getElementById('form-convert-org');
+    const err1 = document.getElementById('conv-error-1');
+    const err2 = document.getElementById('conv-error-2');
+
+    function showErr(el, msg) {
+      if (!el) return;
+      el.textContent = msg || '';
+      el.style.display = msg ? 'block' : 'none';
+    }
+
+    function setStep(num) {
+      if (step1) step1.style.display = num === 1 ? '' : 'none';
+      if (step2) step2.style.display = num === 2 ? '' : 'none';
+      if (eyebrow) eyebrow.textContent = num === 1
+        ? 'STEP 1 OF 2 — COMPANY DETAILS'
+        : 'STEP 2 OF 2 — ADDRESS, LEGAL & CONFIRMATION';
+    }
+
+    if (openBtn && !openBtn.dataset.bound) {
+      openBtn.dataset.bound = '1';
+      openBtn.addEventListener('click', () => {
+        showErr(err1, '');
+        showErr(err2, '');
+        setStep(1);
+        const nameInput = document.getElementById('conv-company-name');
+        if (nameInput && !nameInput.value && settingsData?.organization?.name) {
+          nameInput.value = settingsData.organization.name;
+        }
+        const tzInput = document.getElementById('conv-timezone');
+        if (tzInput && !tzInput.value && settingsData?.organization?.timezone) {
+          tzInput.value = settingsData.organization.timezone;
+        }
+        openModal('modal-convert-org');
+      });
+    }
+
+    if (nextBtn && !nextBtn.dataset.bound) {
+      nextBtn.dataset.bound = '1';
+      nextBtn.addEventListener('click', () => {
+        const companyName = (document.getElementById('conv-company-name')?.value || '').trim();
+        if (!companyName) {
+          showErr(err1, 'Company name is required.');
+          return;
+        }
+        showErr(err1, '');
+        setStep(2);
+      });
+    }
+
+    if (backBtn && !backBtn.dataset.bound) {
+      backBtn.dataset.bound = '1';
+      backBtn.addEventListener('click', () => setStep(1));
+    }
+
+    if (form && !form.dataset.bound) {
+      form.dataset.bound = '1';
+      form.addEventListener('submit', async (ev) => {
+        ev.preventDefault();
+        showErr(err2, '');
+
+        const confirmPerm = !!document.getElementById('conv-confirm-permanent')?.checked;
+        if (!confirmPerm) {
+          showErr(err2, 'Please confirm that converting to an organization is permanent.');
+          return;
+        }
+
+        const yearRaw = (document.getElementById('conv-year')?.value || '').trim();
+        const payload = {
+          company: {
+            name: (document.getElementById('conv-company-name')?.value || '').trim(),
+            legalName: (document.getElementById('conv-legal-name')?.value || '').trim() || null,
+            industry: (document.getElementById('conv-industry')?.value || '').trim() || null,
+            yearEstablished: yearRaw ? parseInt(yearRaw, 10) : null,
+            email: (document.getElementById('conv-org-email')?.value || '').trim() || null,
+            contactNumber: (document.getElementById('conv-contact')?.value || '').trim() || null,
+            timezone: (document.getElementById('conv-timezone')?.value || '').trim() || null
+          },
+          address: {
+            street: (document.getElementById('conv-street')?.value || '').trim() || null,
+            line2: (document.getElementById('conv-line2')?.value || '').trim() || null,
+            city: (document.getElementById('conv-city')?.value || '').trim() || null,
+            state: (document.getElementById('conv-state')?.value || '').trim() || null,
+            postalCode: (document.getElementById('conv-postal')?.value || '').trim() || null,
+            businessRegNo: (document.getElementById('conv-reg-no')?.value || '').trim() || null,
+            taxId: (document.getElementById('conv-tax-id')?.value || '').trim() || null
+          },
+          jobTitle: (document.getElementById('conv-job-title')?.value || '').trim() || null,
+          confirmPermanent: true,
+          acceptTerms: !!document.getElementById('conv-accept-terms')?.checked
+        };
+
+        const submitBtn = document.getElementById('btn-conv-submit');
+        if (submitBtn) submitBtn.disabled = true;
+        try {
+          const res = await fetch('/api/organization/convert', {
+            method: 'POST',
+            credentials: 'same-origin',
+            headers: csrfHeaders({ 'Content-Type': 'application/json' }),
+            body: JSON.stringify(payload)
+          });
+          const body = await res.json().catch(() => ({}));
+          if (!res.ok) {
+            const firstFieldErr = body.errors ? Object.values(body.errors)[0] : null;
+            showErr(err2, firstFieldErr || body.message || 'Conversion failed. Your workspace remains Personal.');
+            if (body.errors && Object.keys(body.errors).some(k => k.startsWith('company.'))) {
+              showErr(err1, firstFieldErr || body.message);
+              setStep(1);
+            }
+            return;
+          }
+
+          closeModal('modal-convert-org');
+          // Refresh /api/auth/me without re-login
+          const meRes = await fetch('/api/auth/me', { credentials: 'same-origin' });
+          const meJson = meRes.ok ? await meRes.json() : null;
+          const profile = (meJson && (meJson.data || meJson)) || body.data || currentUser;
+          currentUser = profile;
+          document.documentElement.dataset.accountType = 'ORGANIZATION';
+          try { localStorage.setItem('brick-account-type', 'ORGANIZATION'); } catch (_) {}
+          if (window.Sidebar && typeof Sidebar.init === 'function') Sidebar.init(profile);
+          if (window.Navbar && typeof Navbar.init === 'function') Navbar.init(profile);
+          await loadSettingsData();
+          const nextSteps = document.getElementById('org-converted-next-steps');
+          if (nextSteps) nextSteps.style.display = '';
+          showToast('Workspace converted to organization!');
+        } catch (err) {
+          showErr(err2, err.message || 'Network error during conversion.');
+        } finally {
+          if (submitBtn) submitBtn.disabled = false;
+        }
+      });
+    }
   }
 
   if (document.readyState === 'loading') {

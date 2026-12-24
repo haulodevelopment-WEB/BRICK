@@ -142,6 +142,7 @@ public class ProfileSharingService {
         List<String> cardFields = normalizeCardFields(
                 requestedCardFields != null && !requestedCardFields.isEmpty() ? requestedCardFields : prefs.getDefaultCardFields());
 
+        boolean personal = isPersonalOrg(ctx.organization());
         return ProfileSharePreviewDTO.builder()
                 .canShareOwnProfile(true)
                 .canShareExternal(canShareExternal(ctx))
@@ -150,8 +151,8 @@ public class ProfileSharingService {
                 .cardPreview(filterForCard(source, cardFields))
                 .selectedDocumentFields(docFields)
                 .selectedCardFields(cardFields)
-                .documentFieldOptions(buildDocFieldOptions(source, docFields))
-                .cardFieldOptions(buildCardFieldOptions(source, cardFields))
+                .documentFieldOptions(buildDocFieldOptions(source, docFields, personal))
+                .cardFieldOptions(buildCardFieldOptions(source, cardFields, personal))
                 .preferences(prefs)
                 .build();
     }
@@ -905,18 +906,21 @@ public class ProfileSharingService {
                 : (int) taskRepository.countByOrganizationIdAndAssigneeIdAndStatusIn(org.getId(), user.getId(), List.of(TaskStatus.COMPLETED));
         Integer onTimePct = (ws != null && ws.getOnTimeCompletionRate() != null) ? (int) Math.round(ws.getOnTimeCompletionRate()) : null;
         String avgTime = ws != null ? ws.getAverageTaskCompletionLabel() : null;
-        String accessRoleName = optionalMyProfile != null ? optionalMyProfile.getOperationalRoleLabel()
+        boolean personal = "PERSONAL".equalsIgnoreCase(org.getAccountType());
+        String accessRoleName = personal ? null
+                : (optionalMyProfile != null ? optionalMyProfile.getOperationalRoleLabel()
                 : userRoleAssignmentRepository.findActiveByOrganizationIdAndUserId(org.getId(), user.getId()).stream()
                         .findFirst()
                         .map(a -> a.getRole() != null ? a.getRole().getName() : null)
-                        .orElse(null);
+                        .orElse(null));
+        String effectiveJobTitle = personal && isInternalOwnerTitle(jobTitle) ? null : jobTitle;
 
         return ProfileSnapshotData.builder()
                 .fullName(fullName)
                 .initials(initials)
                 .avatarUrl(avatarUrl)
-                .jobTitle(jobTitle)
-                .departmentName("Unassigned".equalsIgnoreCase(deptName) ? null : deptName)
+                .jobTitle(effectiveJobTitle)
+                .departmentName(personal || "Unassigned".equalsIgnoreCase(deptName) ? null : deptName)
                 .organizationName(org.getName())
                 .accountStatus(optionalMyProfile != null ? optionalMyProfile.getAccountStatus() : (emp != null ? emp.getStatus() : user.getStatus().name()))
                 .professionalSummary(summary)
@@ -924,13 +928,13 @@ public class ProfileSharingService {
                 .phoneNumber(phone)
                 .workLocation(location)
                 .timezone(timezone)
-                .employmentType(empType)
-                .joiningDate(joiningDate)
+                .employmentType(personal ? null : empType)
+                .joiningDate(personal ? null : joiningDate)
                 .experienceLabel(experienceLabel)
                 .accessRoleName(accessRoleName)
-                .teamResponsibility(teamResp)
-                .reportingManagerName(optionalMyProfile != null ? optionalMyProfile.getReportingManagerName()
-                        : (emp != null ? emp.getReportingManagerName() : null))
+                .teamResponsibility(personal ? null : teamResp)
+                .reportingManagerName(personal ? null : (optionalMyProfile != null ? optionalMyProfile.getReportingManagerName()
+                        : (emp != null ? emp.getReportingManagerName() : null)))
                 .websiteOrLinkedIn(org.getWebsiteUrl())
                 .skills(skills)
                 .certifications(certs)
@@ -980,7 +984,7 @@ public class ProfileSharingService {
                 .fullName(s.getFullName())
                 .initials(s.getInitials())
                 .avatarUrl(f.contains("PROFILE_PHOTO") ? s.getAvatarUrl() : null)
-                .jobTitle(f.contains("JOB_TITLE") ? firstNonBlank(s.getJobTitle(), s.getAccessRoleName()) : null)
+                .jobTitle(f.contains("JOB_TITLE") ? s.getJobTitle() : null)
                 .organizationName(f.contains("ORGANIZATION") ? s.getOrganizationName() : null)
                 .departmentName(f.contains("DEPARTMENT") ? s.getDepartmentName() : null)
                 .experienceLabel(f.contains("EXPERIENCE") ? s.getExperienceLabel() : null)
@@ -1094,42 +1098,66 @@ public class ProfileSharingService {
                 .build();
     }
 
-    private List<SelectableFieldOption> buildDocFieldOptions(ProfileSnapshotData s, List<String> selected) {
-        Set<String> sel = new HashSet<>(selected);
-        return List.of(
-                opt("IDENTITY", "Profile picture & Full name", "DOCUMENT", true, true, sel),
-                opt("JOB_TITLE", "Designation / Job title", "DOCUMENT", true, isNonBlank(s.getJobTitle()), sel),
-                opt("SUMMARY", "Professional introduction", "DOCUMENT", false, isNonBlank(s.getProfessionalSummary()), sel),
-                opt("ORGANIZATION", "Organization name", "DOCUMENT", false, isNonBlank(s.getOrganizationName()), sel),
-                opt("DEPARTMENT", "Department", "DOCUMENT", false, isNonBlank(s.getDepartmentName()), sel),
-                opt("EMAIL", "Work email", "DOCUMENT", false, isNonBlank(s.getWorkEmail()), sel),
-                opt("PHONE", "Phone number", "DOCUMENT", false, isNonBlank(s.getPhoneNumber()), sel),
-                opt("LOCATION", "Work location", "DOCUMENT", false, isNonBlank(s.getWorkLocation()), sel),
-                opt("EMPLOYMENT", "Employment type & joining date", "DOCUMENT", false, isNonBlank(s.getEmploymentType()) || isNonBlank(s.getJoiningDate()), sel),
-                opt("HIERARCHY", "Access role & reporting manager", "DOCUMENT", false, isNonBlank(s.getAccessRoleName()) || isNonBlank(s.getReportingManagerName()), sel),
-                opt("SKILLS", "Skills, expertise & certifications", "DOCUMENT", false, (s.getSkills() != null && !s.getSkills().isEmpty()) || (s.getCertifications() != null && !s.getCertifications().isEmpty()), sel),
-                opt("WORK_SUMMARY", "Work summary & delivery metrics", "DOCUMENT", false, s.getTotalProjects() != null || s.getCompletedTasks() != null, sel),
-                opt("ACHIEVEMENTS", "Completed milestones & achievements", "DOCUMENT", false, s.getAchievements() != null && !s.getAchievements().isEmpty(), sel)
-        );
+    private static boolean isPersonalOrg(Organization org) {
+        return org != null && "PERSONAL".equalsIgnoreCase(org.getAccountType());
     }
 
-    private List<SelectableFieldOption> buildCardFieldOptions(ProfileSnapshotData s, List<String> selected) {
+    private static boolean isInternalOwnerTitle(String title) {
+        if (title == null) return false;
+        String t = title.trim();
+        return t.isEmpty() || t.equalsIgnoreCase("Owner") || t.equalsIgnoreCase("Organization Owner");
+    }
+
+    private List<SelectableFieldOption> buildDocFieldOptions(ProfileSnapshotData s, List<String> selected, boolean personal) {
         Set<String> sel = new HashSet<>(selected);
-        return List.of(
-                opt("IDENTITY", "Full name", "CARD", true, true, sel),
-                opt("PROFILE_PHOTO", "Profile picture / initials", "CARD", false, true, sel),
-                opt("JOB_TITLE", "Current role / Designation", "CARD", false, isNonBlank(s.getJobTitle()) || isNonBlank(s.getAccessRoleName()), sel),
-                opt("ORGANIZATION", "Company / Organization name", "CARD", false, isNonBlank(s.getOrganizationName()), sel),
-                opt("DEPARTMENT", "Department", "CARD", false, isNonBlank(s.getDepartmentName()), sel),
-                opt("EXPERIENCE", "Experience & tenure", "CARD", false, isNonBlank(s.getExperienceLabel()) || isNonBlank(s.getJoiningDate()), sel),
-                opt("EMAIL", "Work email", "CARD", false, isNonBlank(s.getWorkEmail()), sel),
-                opt("PHONE", "Phone number", "CARD", false, isNonBlank(s.getPhoneNumber()), sel),
-                opt("LOCATION", "Work location", "CARD", false, isNonBlank(s.getWorkLocation()), sel),
-                opt("SKILLS", "Top skills", "CARD", false, s.getSkills() != null && !s.getSkills().isEmpty(), sel),
-                opt("SUMMARY", "Short professional summary", "CARD", false, isNonBlank(s.getProfessionalSummary()), sel),
-                opt("WEBSITE", "Website / LinkedIn", "CARD", false, isNonBlank(s.getWebsiteOrLinkedIn()), sel),
-                opt("QR_CODE", "QR code to digital profile", "CARD", false, true, sel)
-        );
+        List<SelectableFieldOption> opts = new ArrayList<>();
+        opts.add(opt("IDENTITY", "Profile picture & Full name", "DOCUMENT", true, true, sel));
+        if (!personal) {
+            opts.add(opt("JOB_TITLE", "Designation / Job title", "DOCUMENT", true, isNonBlank(s.getJobTitle()), sel));
+        } else if (isNonBlank(s.getJobTitle())) {
+            opts.add(opt("JOB_TITLE", "Headline", "DOCUMENT", false, true, sel));
+        }
+        opts.add(opt("SUMMARY", "Professional introduction", "DOCUMENT", false, isNonBlank(s.getProfessionalSummary()), sel));
+        opts.add(opt("ORGANIZATION", personal ? "Workspace name" : "Organization name", "DOCUMENT", false, isNonBlank(s.getOrganizationName()), sel));
+        if (!personal) {
+            opts.add(opt("DEPARTMENT", "Department", "DOCUMENT", false, isNonBlank(s.getDepartmentName()), sel));
+        }
+        opts.add(opt("EMAIL", personal ? "Email" : "Work email", "DOCUMENT", false, isNonBlank(s.getWorkEmail()), sel));
+        opts.add(opt("PHONE", "Phone number", "DOCUMENT", false, isNonBlank(s.getPhoneNumber()), sel));
+        opts.add(opt("LOCATION", "Location", "DOCUMENT", false, isNonBlank(s.getWorkLocation()), sel));
+        if (!personal) {
+            opts.add(opt("EMPLOYMENT", "Employment type & joining date", "DOCUMENT", false, isNonBlank(s.getEmploymentType()) || isNonBlank(s.getJoiningDate()), sel));
+            opts.add(opt("HIERARCHY", "Access role & reporting manager", "DOCUMENT", false, isNonBlank(s.getAccessRoleName()) || isNonBlank(s.getReportingManagerName()), sel));
+        }
+        opts.add(opt("SKILLS", "Skills, expertise & certifications", "DOCUMENT", false, (s.getSkills() != null && !s.getSkills().isEmpty()) || (s.getCertifications() != null && !s.getCertifications().isEmpty()), sel));
+        opts.add(opt("WORK_SUMMARY", "Work summary & delivery metrics", "DOCUMENT", false, s.getTotalProjects() != null || s.getCompletedTasks() != null, sel));
+        opts.add(opt("ACHIEVEMENTS", "Completed milestones & achievements", "DOCUMENT", false, s.getAchievements() != null && !s.getAchievements().isEmpty(), sel));
+        return opts;
+    }
+
+    private List<SelectableFieldOption> buildCardFieldOptions(ProfileSnapshotData s, List<String> selected, boolean personal) {
+        Set<String> sel = new HashSet<>(selected);
+        List<SelectableFieldOption> opts = new ArrayList<>();
+        opts.add(opt("IDENTITY", "Full name", "CARD", true, true, sel));
+        opts.add(opt("PROFILE_PHOTO", "Profile picture / initials", "CARD", false, true, sel));
+        if (!personal) {
+            opts.add(opt("JOB_TITLE", "Current role / Designation", "CARD", false, isNonBlank(s.getJobTitle()) || isNonBlank(s.getAccessRoleName()), sel));
+        } else if (isNonBlank(s.getJobTitle())) {
+            opts.add(opt("JOB_TITLE", "Headline", "CARD", false, true, sel));
+        }
+        opts.add(opt("ORGANIZATION", personal ? "Workspace name" : "Company / Organization name", "CARD", false, isNonBlank(s.getOrganizationName()), sel));
+        if (!personal) {
+            opts.add(opt("DEPARTMENT", "Department", "CARD", false, isNonBlank(s.getDepartmentName()), sel));
+            opts.add(opt("EXPERIENCE", "Experience & tenure", "CARD", false, isNonBlank(s.getExperienceLabel()) || isNonBlank(s.getJoiningDate()), sel));
+        }
+        opts.add(opt("EMAIL", personal ? "Email" : "Work email", "CARD", false, isNonBlank(s.getWorkEmail()), sel));
+        opts.add(opt("PHONE", "Phone number", "CARD", false, isNonBlank(s.getPhoneNumber()), sel));
+        opts.add(opt("LOCATION", "Location", "CARD", false, isNonBlank(s.getWorkLocation()), sel));
+        opts.add(opt("SKILLS", "Top skills", "CARD", false, s.getSkills() != null && !s.getSkills().isEmpty(), sel));
+        opts.add(opt("SUMMARY", "Short professional summary", "CARD", false, isNonBlank(s.getProfessionalSummary()), sel));
+        opts.add(opt("WEBSITE", "Website / LinkedIn", "CARD", false, isNonBlank(s.getWebsiteOrLinkedIn()), sel));
+        opts.add(opt("QR_CODE", "QR code to digital profile", "CARD", false, true, sel));
+        return opts;
     }
 
     private SelectableFieldOption opt(String key, String label, String grp, boolean mandatory, boolean avail, Set<String> sel) {

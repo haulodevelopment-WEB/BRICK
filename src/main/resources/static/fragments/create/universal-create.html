@@ -118,6 +118,69 @@
             </svg>
           </span>
         </button>
+
+        <!-- Card 5: Note (PERSONAL-only entry; backend stays owner-scoped for all accounts) -->
+        <button class="create-type-card type-note" id="type-card-note" type="button" role="tab" data-type="NOTE" aria-selected="false">
+          <span class="type-card-left">
+            <span class="type-icon-box document-icon-box">
+              <svg aria-hidden="true" focusable="false" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                <path d="M12 20h9"></path>
+                <path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"></path>
+              </svg>
+            </span>
+            <span class="type-card-text">
+              <span class="type-card-title">Note</span>
+              <span class="type-card-desc">Quick private Markdown note</span>
+            </span>
+          </span>
+          <span class="type-check-icon">
+            <svg aria-hidden="true" focusable="false" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3">
+              <polyline points="20 6 9 17 4 12"></polyline>
+            </svg>
+          </span>
+        </button>
+
+        <!-- Card 6: Checklist (PERSONAL-only entry; backend stays owner-scoped for all accounts) -->
+        <button class="create-type-card type-checklist" id="type-card-checklist" type="button" role="tab" data-type="CHECKLIST" aria-selected="false">
+          <span class="type-card-left">
+            <span class="type-icon-box task-icon-box">
+              <svg aria-hidden="true" focusable="false" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                <polyline points="9 11 12 14 22 4"></polyline>
+                <path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"></path>
+              </svg>
+            </span>
+            <span class="type-card-text">
+              <span class="type-card-title">Checklist</span>
+              <span class="type-card-desc">Standalone routine or template</span>
+            </span>
+          </span>
+          <span class="type-check-icon">
+            <svg aria-hidden="true" focusable="false" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3">
+              <polyline points="20 6 9 17 4 12"></polyline>
+            </svg>
+          </span>
+        </button>
+
+        <!-- Card 7: Time Entry (PERSONAL-only entry; backend stays owner-scoped for all accounts) -->
+        <button class="create-type-card type-time" id="type-card-time" type="button" role="tab" data-type="TIME" aria-selected="false">
+          <span class="type-card-left">
+            <span class="type-icon-box meeting-icon-box">
+              <svg aria-hidden="true" focusable="false" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                <circle cx="12" cy="12" r="10"></circle>
+                <polyline points="12 6 12 12 16 14"></polyline>
+              </svg>
+            </span>
+            <span class="type-card-text">
+              <span class="type-card-title">Time entry</span>
+              <span class="type-card-desc">Log manual work duration</span>
+            </span>
+          </span>
+          <span class="type-check-icon">
+            <svg aria-hidden="true" focusable="false" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3">
+              <polyline points="20 6 9 17 4 12"></polyline>
+            </svg>
+          </span>
+        </button>
       </div>
 
       <!-- Vertical Divider -->
@@ -167,7 +230,7 @@
           <!-- C. ASSIGNEE &amp; DUE DATE (Side by Side) -->
           <div class="form-fields-row-two">
             <!-- ASSIGNEE -->
-            <div class="form-field-group">
+            <div class="form-field-group" id="task-assignee-field-group">
               <label class="form-field-label" id="task-assignee-label" for="task-assignee-trigger">ASSIGNEE</label>
               <div class="custom-select-wrap" id="task-assignee-select-wrap">
                 <button class="custom-select-trigger" id="task-assignee-trigger" type="button" aria-haspopup="true" aria-expanded="false" aria-controls="task-assignee-dropdown">

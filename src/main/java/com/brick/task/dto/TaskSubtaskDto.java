@@ -13,4 +13,5 @@ public class TaskSubtaskDto {
     private String title;
     private boolean completed;
     private Integer seqNum;
+    private Boolean promptCompleteTask;
 }

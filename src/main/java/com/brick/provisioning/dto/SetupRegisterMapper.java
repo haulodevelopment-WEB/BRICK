@@ -1,5 +1,6 @@
 package com.brick.provisioning.dto;
 
+import com.brick.organization.dto.CompanyDetailsRequest;
 /**
  * Maps legacy flat RegisterRequestDto payloads to SetupRegisterRequest.
  */
@@ -34,10 +35,10 @@ public final class SetupRegisterMapper {
                 .description(legacy.getWorkspaceDescription())
                 .build();
 
-        SetupRegisterRequest.CompanySection company = null;
+        CompanyDetailsRequest company = null;
         SetupRegisterRequest.AddressSection address = null;
         if ("ORGANIZATION".equals(accountType)) {
-            company = SetupRegisterRequest.CompanySection.builder()
+            company = CompanyDetailsRequest.builder()
                     .name(legacy.getOrganizationName())
                     .legalName(legacy.getLegalName())
                     .industry(legacy.getIndustry())

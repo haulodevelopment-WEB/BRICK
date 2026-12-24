@@ -19,7 +19,7 @@
   <!-- Typography & Fonts -->
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Inter+Tight:wght@400;500;600;700;800;900&family=Montserrat:ital,wght@0,300;0,400;0,500;0,600;0,700;0,800;0,900;1,400;1,600;1,700&family=Unbounded:wght@800;900&display=swap">
   <link rel="stylesheet" href="/fragments/fonts/fonts.css?v=12">
-  <link rel="stylesheet" href="/fragments/theme/theme.css?v=15">
+  <link rel="stylesheet" href="/fragments/theme/theme.css?v=20">
   <link rel="stylesheet" href="/fragments/theme/reset.css">
 
   <!-- Modular Fragment Styles -->
@@ -202,6 +202,84 @@
                       <svg class="select-chevron" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="6 9 12 15 18 9"></polyline></svg>
                     </div>
                   </div>
+                </div>
+
+                <!-- Personal Workspace Working Hours (visible for PERSONAL accounts) -->
+                <div class="org-selectors-row" id="personal-working-hours-row" style="display:none; margin-top: 1rem;">
+                  <div class="org-selector-group">
+                    <div class="org-selector-header">
+                      <label for="input-working-hours-start" class="org-selector-label">WORKING HOURS START</label>
+                    </div>
+                    <input type="time" class="org-select" id="input-working-hours-start" value="09:00" style="padding-right:0.75rem;">
+                  </div>
+                  <div class="org-selector-group">
+                    <div class="org-selector-header">
+                      <label for="input-working-hours-end" class="org-selector-label">WORKING HOURS END</label>
+                    </div>
+                    <input type="time" class="org-select" id="input-working-hours-end" value="18:00" style="padding-right:0.75rem;">
+                  </div>
+                </div>
+              </section>
+
+              <!-- Personal Preferences (Phase 4b — PERSONAL accounts only; no Convert CTA until Phase 5) -->
+              <section class="settings-card" id="personal-phase4b-card" style="display:none; margin-top: 1.25rem;">
+                <div class="settings-card-label">02 / PERSONAL PREFERENCES</div>
+                <div class="org-selectors-row" style="margin-top: 0.75rem;">
+                  <div class="org-selector-group">
+                    <div class="org-selector-header">
+                      <label for="toggle-daily-checkin" class="org-selector-label">OPTIONAL DAILY CHECK-IN</label>
+                    </div>
+                    <label style="display:flex;align-items:center;gap:0.5rem;font-size:0.84rem;font-weight:600;padding:0.45rem 0;cursor:pointer;">
+                      <input type="checkbox" id="toggle-daily-checkin">
+                      <span>Enable solo daily check-in</span>
+                    </label>
+                  </div>
+                  <div class="org-selector-group">
+                    <div class="org-selector-header">
+                      <label for="input-checkin-reminder-time" class="org-selector-label">REMINDER TIME</label>
+                    </div>
+                    <input type="time" class="org-select" id="input-checkin-reminder-time" value="17:00" style="padding-right:0.75rem;">
+                  </div>
+                  <div class="org-selector-group">
+                    <div class="org-selector-header">
+                      <label for="input-review-nudge-days" class="org-selector-label">REVIEW NUDGE DAYS (1–14)</label>
+                    </div>
+                    <input type="number" class="org-select" id="input-review-nudge-days" min="1" max="14" value="3" style="padding-right:0.75rem;">
+                  </div>
+                </div>
+                <div style="display:flex;align-items:center;justify-content:space-between;gap:1rem;margin-top:1rem;flex-wrap:wrap;">
+                  <label style="display:flex;align-items:center;gap:0.5rem;font-size:0.84rem;font-weight:600;cursor:pointer;">
+                    <input type="checkbox" id="toggle-desktop-notifications" checked>
+                    <span>Enable in-app &amp; desktop reminders</span>
+                  </label>
+                  <button type="button" class="btn-edit-org" id="btn-save-personal-prefs">Save Preferences</button>
+                </div>
+              </section>
+
+              <!-- Convert to Organization Card (PERSONAL-only; permanent 1-way upgrade) -->
+              <section class="settings-card" id="personal-convert-card" style="display:none; margin-top: 1.25rem;">
+                <div class="settings-card-label">03 / UPGRADE WORKSPACE</div>
+                <div style="display:flex;align-items:center;justify-content:space-between;gap:1rem;flex-wrap:wrap;margin-top:0.5rem;">
+                  <div>
+                    <h3 style="margin:0;font-size:1rem;font-weight:800;">Convert to organization</h3>
+                    <p style="margin:0.25rem 0 0;font-size:0.84rem;color:var(--dash-text-muted,#666);">Turn this personal workspace into a multi-member organization. All projects, tasks, notes, checklists, time entries, and check-ins are preserved — notes, checklists, and personal check-ins stay private to you.</p>
+                  </div>
+                  <button type="button" class="btn-submit-lime" id="btn-open-convert-modal">Convert to organization</button>
+                </div>
+              </section>
+
+              <!-- Post-conversion What's Next Card -->
+              <section class="settings-card" id="org-converted-next-steps" style="display:none; margin-top: 1.25rem; border-color: #16a34a; background: #f0fdf4;">
+                <div class="settings-card-label" style="color:#166534;">CONVERSION COMPLETE</div>
+                <h3 style="margin:0.25rem 0;font-size:1.05rem;font-weight:800;color:#14532d;">Welcome to your organization workspace</h3>
+                <p style="margin:0 0 0.85rem;font-size:0.84rem;color:#166534;">All existing data is preserved. Your previous notes, checklists, personal check-ins, and individual time entry details remain private to you.</p>
+                <div style="display:flex;gap:0.6rem;flex-wrap:wrap;">
+                  <a href="/pages/workspace/departments/departments-page/departments.html" class="btn-edit-org" style="text-decoration:none;">Create departments &amp; teams</a>
+                  <a href="/pages/workspace/employees/employees.html" class="btn-submit-lime" style="text-decoration:none;">Add employees</a>
+                  <a href="/pages/workspace/workspace.html" class="btn-cancel" style="text-decoration:none;">Open Workspace</a>
+                  <a href="/pages/notes/notes.html" class="btn-cancel" style="text-decoration:none;">Notes</a>
+                  <a href="/pages/checklists/checklists.html" class="btn-cancel" style="text-decoration:none;">Checklists</a>
+                  <a href="/pages/time/time.html" class="btn-cancel" style="text-decoration:none;">Time</a>
                 </div>
               </section>
             </div>
@@ -583,15 +661,15 @@
           <label for="input-org-name" class="form-label">Workspace Name</label>
           <input type="text" id="input-org-name" class="form-input" required placeholder="e.g. Workspace Name">
         </div>
-        <div class="form-group">
+        <div class="form-group" id="edit-org-type-group">
           <label for="input-org-type" class="form-label">Workspace Type</label>
           <input type="text" id="input-org-type" class="form-input" placeholder="e.g. Organisation workspace">
         </div>
-        <div class="form-group">
+        <div class="form-group" id="edit-org-url-group">
           <label for="input-org-url" class="form-label">Workspace URL</label>
           <input type="text" id="input-org-url" class="form-input" placeholder="e.g. workspace.brick.app">
         </div>
-        <div class="form-group">
+        <div class="form-group" id="edit-org-initials-group">
           <label for="input-org-initials" class="form-label">Logo Initials (Max 2 characters)</label>
           <input type="text" id="input-org-initials" class="form-input" maxlength="2" placeholder="e.g. WS">
         </div>
@@ -738,6 +816,117 @@
     <button class="dropdown-item dropdown-item--danger" id="btn-action-remove-member" type="button">Remove Member</button>
   </div>
 
+  <!-- Convert Personal Workspace to Organization Modal (2-step wizard) -->
+  <div class="modal-backdrop" id="modal-convert-org" style="display:none;" aria-hidden="true">
+    <div class="modal-box" style="max-width:600px;width:95%;">
+      <div class="modal-header">
+        <div class="modal-eyebrow" id="conv-step-eyebrow">STEP 1 OF 2 — COMPANY DETAILS</div>
+        <h3 class="modal-title">Convert to organization</h3>
+        <button type="button" class="modal-close-btn" data-close-modal="modal-convert-org" aria-label="Close modal">&times;</button>
+      </div>
+      <form id="form-convert-org" novalidate>
+        <!-- Step 1: Company Details (mirrors ORGANIZATION registration) -->
+        <div id="conv-step-1">
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:0.85rem;">
+            <div class="form-group">
+              <label for="conv-company-name" class="form-label">Company Name *</label>
+              <input type="text" id="conv-company-name" class="form-input" maxlength="150" required placeholder="e.g. Acme Studio">
+            </div>
+            <div class="form-group">
+              <label for="conv-legal-name" class="form-label">Legal Name (optional)</label>
+              <input type="text" id="conv-legal-name" class="form-input" maxlength="200" placeholder="e.g. Acme Studio LLC">
+            </div>
+            <div class="form-group">
+              <label for="conv-industry" class="form-label">Industry (optional)</label>
+              <input type="text" id="conv-industry" class="form-input" maxlength="100" placeholder="e.g. Software">
+            </div>
+            <div class="form-group">
+              <label for="conv-year" class="form-label">Year Established (optional)</label>
+              <input type="number" id="conv-year" class="form-input" min="1800" max="2100" placeholder="e.g. 2022">
+            </div>
+            <div class="form-group">
+              <label for="conv-org-email" class="form-label">Organization Email (optional)</label>
+              <input type="email" id="conv-org-email" class="form-input" maxlength="180" placeholder="hello@acme.com">
+            </div>
+            <div class="form-group">
+              <label for="conv-contact" class="form-label">Contact Number (optional)</label>
+              <input type="text" id="conv-contact" class="form-input" maxlength="50" placeholder="+1 555 0100">
+            </div>
+            <div class="form-group">
+              <label for="conv-timezone" class="form-label">Timezone</label>
+              <input type="text" id="conv-timezone" class="form-input" maxlength="100" placeholder="Asia/Kolkata">
+            </div>
+            <div class="form-group">
+              <label for="conv-job-title" class="form-label">Your Job Title (optional)</label>
+              <input type="text" id="conv-job-title" class="form-input" maxlength="120" placeholder="Leave blank if none">
+            </div>
+          </div>
+          <div id="conv-error-1" style="display:none;color:#b91c1c;background:#fef2f2;border:1px solid #fecaca;border-radius:8px;padding:0.5rem 0.75rem;font-size:0.8rem;margin-top:0.5rem;"></div>
+          <div class="modal-actions">
+            <button type="button" class="btn-cancel" data-close-modal="modal-convert-org">Cancel</button>
+            <button type="button" class="btn-submit-lime" id="btn-conv-next">Continue to Address &amp; Confirm &rarr;</button>
+          </div>
+        </div>
+
+        <!-- Step 2: Address, Legal & Permanent Confirmation -->
+        <div id="conv-step-2" style="display:none;">
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:0.85rem;">
+            <div class="form-group">
+              <label for="conv-street" class="form-label">Street Address (optional)</label>
+              <input type="text" id="conv-street" class="form-input" maxlength="255">
+            </div>
+            <div class="form-group">
+              <label for="conv-line2" class="form-label">Address Line 2 (optional)</label>
+              <input type="text" id="conv-line2" class="form-input" maxlength="255">
+            </div>
+            <div class="form-group">
+              <label for="conv-city" class="form-label">City (optional)</label>
+              <input type="text" id="conv-city" class="form-input" maxlength="100">
+            </div>
+            <div class="form-group">
+              <label for="conv-state" class="form-label">State (optional)</label>
+              <input type="text" id="conv-state" class="form-input" maxlength="100">
+            </div>
+            <div class="form-group">
+              <label for="conv-postal" class="form-label">Postal Code (optional)</label>
+              <input type="text" id="conv-postal" class="form-input" maxlength="30">
+            </div>
+            <div class="form-group">
+              <label for="conv-reg-no" class="form-label">Business Reg No. (optional)</label>
+              <input type="text" id="conv-reg-no" class="form-input" maxlength="100">
+            </div>
+            <div class="form-group">
+              <label for="conv-tax-id" class="form-label">Tax ID (optional)</label>
+              <input type="text" id="conv-tax-id" class="form-input" maxlength="100">
+            </div>
+          </div>
+
+          <div style="margin:0.85rem 0;padding:0.85rem;border-radius:10px;background:#fffbeb;border:1px solid #fde68a;font-size:0.8rem;color:#78350f;line-height:1.45;">
+            <strong>This conversion is permanent and cannot be undone.</strong><br>
+            Converting enables <strong>Departments, Teams, Employees, Roles &amp; Permissions, Workspace Overview,</strong> and <strong>Insights</strong>. Your existing projects, tasks, time entries, notes, checklists, and personal check-ins are preserved.<br>
+            <strong>Your notes, checklists, time log and check-ins stay private to you.</strong>
+          </div>
+
+          <label style="display:flex;align-items:flex-start;gap:0.5rem;font-size:0.82rem;font-weight:600;cursor:pointer;margin-bottom:0.5rem;">
+            <input type="checkbox" id="conv-confirm-permanent" required>
+            <span>I understand that converting to an organization is permanent and cannot be undone.</span>
+          </label>
+          <label style="display:flex;align-items:flex-start;gap:0.5rem;font-size:0.82rem;cursor:pointer;margin-bottom:0.5rem;">
+            <input type="checkbox" id="conv-accept-terms" checked>
+            <span>I accept the organization Terms &amp; Conditions and Privacy Policy.</span>
+          </label>
+
+          <div id="conv-error-2" style="display:none;color:#b91c1c;background:#fef2f2;border:1px solid #fecaca;border-radius:8px;padding:0.5rem 0.75rem;font-size:0.8rem;margin-top:0.5rem;"></div>
+
+          <div class="modal-actions">
+            <button type="button" class="btn-cancel" id="btn-conv-back">&larr; Back</button>
+            <button type="submit" class="btn-submit-lime" id="btn-conv-submit">Convert to organization</button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+
   <!-- Toast Notification -->
   <div class="toast-notification" id="toast-notification" style="display:none;" role="alert">
     <span class="toast-message" id="toast-message">Action completed successfully.</span>
@@ -746,10 +935,10 @@
   <!-- Scripts -->
   <script src="/fragments/company-data/company-data.js?v=2"></script>
   <script src="/shared/js/api.js?v=10"></script>
-  <script src="/shared/js/auth.js?v=10"></script>
-  <script src="/fragments/sidebar/sidebar.js?v=16"></script>
-  <script src="/fragments/navbar/navbar.js?v=17"></script>
+  <script src="/shared/js/auth.js?v=11"></script>
+  <script src="/fragments/sidebar/sidebar.js?v=23"></script>
+  <script src="/fragments/navbar/navbar.js?v=18"></script>
   <script src="/shared/components/notification-preferences.js?v=1"></script>
-  <script src="settings.js?v=3"></script>
+  <script src="settings.js?v=6"></script>
 </body>
 </html>

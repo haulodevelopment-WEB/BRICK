@@ -120,7 +120,10 @@ public class AuthService {
             }
 
             ResolvedIdentity identity = resolveUserIdentity(userDetails.getId(), userDetails.getActiveOrganizationId());
-            ResolvedAccessLevel resolvedLevel = resolveAccessLevelForUser(userDetails.getActiveOrganizationId(), userDetails.getId(), userDetails.isPlatformAdmin());
+            String accountType = activeOrg != null && activeOrg.getAccountType() != null ? activeOrg.getAccountType() : "ORGANIZATION";
+            boolean isPersonal = "PERSONAL".equalsIgnoreCase(accountType);
+            ResolvedAccessLevel resolvedLevel = isPersonal ? null
+                    : resolveAccessLevelForUser(userDetails.getActiveOrganizationId(), userDetails.getId(), userDetails.isPlatformAdmin());
 
             UserProfileDto profile = UserProfileDto.builder()
                     .id(userDetails.getId())
@@ -129,12 +132,12 @@ public class AuthService {
                     .status(userDetails.getStatus())
                     .activeOrganizationId(userDetails.getActiveOrganizationId())
                     .activeOrganizationName(userDetails.getActiveOrganizationName())
-                    .accountType(activeOrg != null && activeOrg.getAccountType() != null ? activeOrg.getAccountType() : "ORGANIZATION")
-                    .role(userDetails.getActiveRole())
-                    .accessLevelCode(resolvedLevel.code())
-                    .accessLevelName(resolvedLevel.name())
-                    .roleTitle(identity.roleTitle())
-                    .jobTitle(identity.jobTitle())
+                    .accountType(accountType)
+                    .role(isPersonal ? null : userDetails.getActiveRole())
+                    .accessLevelCode(isPersonal ? null : resolvedLevel.code())
+                    .accessLevelName(isPersonal ? null : resolvedLevel.name())
+                    .roleTitle(isPersonal ? null : identity.roleTitle())
+                    .jobTitle(isPersonal && isInternalOwnerTitle(identity.jobTitle()) ? null : identity.jobTitle())
                     .platformAdmin(userDetails.isPlatformAdmin())
                     .mustChangePassword(dbUser != null && dbUser.isMustChangePassword())
                     .mustCompleteProfile(dbUser != null && dbUser.isOnboardingProfileRequired())
@@ -176,10 +179,13 @@ public class AuthService {
         }
 
         ResolvedIdentity identity = resolveUserIdentity(user.getId(), userDetails.getActiveOrganizationId());
-        ResolvedAccessLevel resolvedLevel = resolveAccessLevelForUser(userDetails.getActiveOrganizationId(), user.getId(), user.isPlatformAdmin());
         Organization activeOrg = userDetails.getActiveOrganizationId() != null
                 ? organizationRepository.findById(userDetails.getActiveOrganizationId()).orElse(null)
                 : null;
+        String accountType = activeOrg != null && activeOrg.getAccountType() != null ? activeOrg.getAccountType() : "ORGANIZATION";
+        boolean isPersonal = "PERSONAL".equalsIgnoreCase(accountType);
+        ResolvedAccessLevel resolvedLevel = isPersonal ? null
+                : resolveAccessLevelForUser(userDetails.getActiveOrganizationId(), user.getId(), user.isPlatformAdmin());
 
         return UserProfileDto.builder()
                 .id(user.getId())
@@ -187,13 +193,13 @@ public class AuthService {
                 .email(user.getEmail())
                 .status(user.getStatus())
                 .activeOrganizationId(userDetails.getActiveOrganizationId())
-                .activeOrganizationName(userDetails.getActiveOrganizationName())
-                .accountType(activeOrg != null && activeOrg.getAccountType() != null ? activeOrg.getAccountType() : "ORGANIZATION")
-                .role(userDetails.getActiveRole())
-                .accessLevelCode(resolvedLevel.code())
-                .accessLevelName(resolvedLevel.name())
-                .roleTitle(identity.roleTitle())
-                .jobTitle(identity.jobTitle())
+                .activeOrganizationName(activeOrg != null && activeOrg.getName() != null ? activeOrg.getName() : userDetails.getActiveOrganizationName())
+                .accountType(accountType)
+                .role(isPersonal ? null : userDetails.getActiveRole())
+                .accessLevelCode(isPersonal ? null : resolvedLevel.code())
+                .accessLevelName(isPersonal ? null : resolvedLevel.name())
+                .roleTitle(isPersonal ? null : identity.roleTitle())
+                .jobTitle(isPersonal && isInternalOwnerTitle(identity.jobTitle()) ? null : identity.jobTitle())
                 .platformAdmin(user.isPlatformAdmin())
                 .mustChangePassword(user.isMustChangePassword())
                 .mustCompleteProfile(user.isOnboardingProfileRequired())
@@ -298,6 +304,12 @@ public class AuthService {
             return new ResolvedAccessLevel("PLATFORM_ADMIN", "Platform Administrator", 99);
         }
         return new ResolvedAccessLevel("L1", "BRICK Member", 1);
+    }
+
+    private static boolean isInternalOwnerTitle(String title) {
+        if (title == null) return false;
+        String t = title.trim();
+        return t.isEmpty() || t.equalsIgnoreCase("Owner") || t.equalsIgnoreCase("Organization Owner");
     }
 
     private record ResolvedIdentity(String avatarUrl, String roleTitle, String jobTitle) {}

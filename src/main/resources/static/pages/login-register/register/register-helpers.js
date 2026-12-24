@@ -97,17 +97,13 @@
     'account.phoneNumber': ['user-phone', 'err-phone', 'step-credentials'],
     'phoneNumber': ['user-phone', 'err-phone', 'step-credentials'],
 
-    'workspace.name': ['ws-name', 'err-ws-name', 'step-credentials'],
-    'workspaceName': ['ws-name', 'err-ws-name', 'step-credentials'],
+    'workspace.name': ['user-full-name', 'err-full-name', 'step-credentials'],
+    'workspaceName': ['user-full-name', 'err-full-name', 'step-credentials'],
 
     'company.name': ['org-name', 'err-org-name', 'step-org-details'],
     'organizationName': ['org-name', 'err-org-name', 'step-org-details'],
-    'company.legalName': ['org-legal-name', 'err-org-legal-name', 'step-org-details'],
     'company.email': ['org-email', 'err-org-email', 'step-org-details'],
     'organizationEmail': ['org-email', 'err-org-email', 'step-org-details'],
-    'company.industry': ['org-industry', 'err-org-industry', 'step-org-details'],
-    'industry': ['org-industry', 'err-org-industry', 'step-org-details'],
-    'company.yearEstablished': ['org-year-established', 'err-org-year', 'step-org-details'],
 
     'acceptTerms': ['accept-terms', 'err-terms', 'step-review'],
     'termsAccepted': ['accept-terms', 'err-terms', 'step-review'],
@@ -157,10 +153,10 @@
         confirmPassword: values.confirmPassword || '',
         jobTitle: trimOrNull(values.jobTitle),
         phoneNumber: trimOrNull(values.phoneNumber),
-        profilePicture: state.profilePictureData || null
+        profilePicture: null
       },
       workspace: {
-        name: accountType === 'ORGANIZATION' ? (trimOrNull(values.orgName) || '') : (trimOrNull(values.workspaceName) || ''),
+        name: accountType === 'ORGANIZATION' ? (trimOrNull(values.orgName) || '') : (trimOrNull(values.fullName) || ''),
         timezone: tz,
         icon: null,
         color: 'Purple',
@@ -179,12 +175,11 @@
     };
 
     if (accountType === 'ORGANIZATION') {
-      const yearRaw = trimOrNull(values.yearEstablished);
       payload.company = {
         name: trimOrNull(values.orgName) || '',
-        legalName: trimOrNull(values.orgLegalName),
-        industry: trimOrNull(values.orgIndustry),
-        yearEstablished: yearRaw ? Number(yearRaw) : null,
+        legalName: null,
+        industry: null,
+        yearEstablished: null,
         email: trimOrNull(values.orgEmail),
         contactNumber: trimOrNull(values.orgPhone),
         timezone: tz
@@ -212,12 +207,6 @@
       if (!isValidEmail(values.orgEmail)) {
         errors['company.email'] = { fieldId: 'org-email', errId: 'err-org-email', message: 'Please enter a valid organization email.' };
       }
-      if (!trimOrNull(values.orgIndustry)) {
-        errors['company.industry'] = { fieldId: 'org-industry', errId: 'err-org-industry', message: 'Please select an industry.' };
-      }
-      if (!isValidYearEstablished(values.yearEstablished, currentYear)) {
-        errors['company.yearEstablished'] = { fieldId: 'org-year-established', errId: 'err-org-year', message: `Year established must be between 1800 and ${currentYear}.` };
-      }
     }
 
     if (stepId === 'step-credentials') {
@@ -234,9 +223,6 @@
       }
       if (!values.password || values.password !== (values.confirmPassword || '')) {
         errors['account.confirmPassword'] = { fieldId: 'user-confirm-password', errId: 'err-confirm-password', message: 'Passwords do not match.' };
-      }
-      if (context?.accountType === 'PERSONAL' && (trimOrNull(values.workspaceName) || '').length < 2) {
-        errors['workspace.name'] = { fieldId: 'ws-name', errId: 'err-ws-name', message: 'Please enter a workspace name (at least 2 characters).' };
       }
     }
 

@@ -61,6 +61,9 @@ server:
         name: BRICK_SESSION
 
 brick:
+  dashboard:
+    weekly-review-prompt:
+      enabled: true
   dev-portal:
     enabled: false
   calendar:

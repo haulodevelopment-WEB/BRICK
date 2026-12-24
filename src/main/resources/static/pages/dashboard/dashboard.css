@@ -2747,3 +2747,73 @@ body.sidebar-collapsed .dash-app-main {
     grid-template-columns: 1fr;
   }
 }
+
+/* Phase 4a — Personal Workspace Today enhancements */
+.dash-personal-banner,
+.dash-welcome-card {
+  background: var(--dash-bg-card, #FAF7F1);
+  border: 1px solid var(--dash-border, #EAE5DB);
+  border-radius: 14px;
+  padding: 0.95rem 1.2rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+}
+.dash-personal-banner {
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  flex-wrap: wrap;
+}
+.dpb-eyebrow {
+  font-size: 0.65rem;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--dash-text-muted, #77736C);
+}
+.dpb-text { margin: 0.2rem 0 0; font-size: 0.85rem; color: var(--dash-text-primary, #171717); }
+.dpb-actions { display: flex; gap: 0.45rem; flex-wrap: wrap; }
+.dpb-btn {
+  display: inline-flex; align-items: center; padding: 0.38rem 0.85rem;
+  border-radius: 999px; border: 1px solid var(--dash-border-strong, #DFDACF);
+  background: #fff; color: var(--dash-text-primary, #171717);
+  font-size: 0.74rem; font-weight: 700; cursor: pointer; text-decoration: none;
+}
+.dpb-btn--primary { background: #171717; color: #fff; border-color: #171717; }
+.dwc-head { display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; }
+.dwc-title { margin: 0.15rem 0 0; font-size: 0.95rem; font-weight: 800; }
+.dwc-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(175px, 1fr)); gap: 0.5rem; }
+.dwc-item {
+  display: flex; align-items: center; gap: 0.5rem; padding: 0.5rem 0.7rem;
+  border-radius: 10px; border: 1px solid var(--dash-border, #EAE5DB);
+  background: #fff; font-size: 0.78rem; font-weight: 600; color: var(--dash-text-primary, #171717);
+  text-decoration: none;
+}
+.dwc-item.is-done { opacity: 0.65; text-decoration: line-through; }
+.dash-now-hint {
+  margin-bottom: 0.65rem; padding: 0.55rem 0.9rem; border-radius: 10px;
+  background: #FEF9C3; border: 1px solid #FDE047; color: #713F12;
+  font-size: 0.78rem; font-weight: 600;
+}
+.rail-mini-list { display: flex; flex-direction: column; gap: 0.5rem; }
+.rail-mini-card {
+  display: block; padding: 0.65rem 0.8rem; border-radius: 10px;
+  background: var(--dash-bg-card, #FAF7F1); border: 1px solid var(--dash-border, #EAE5DB);
+  text-decoration: none; color: var(--dash-text-primary, #171717);
+}
+.rail-mini-card:hover { background: var(--dash-bg-search, #F3EFE7); }
+.rail-mini-title { font-size: 0.8rem; font-weight: 700; display: flex; justify-content: space-between; gap: 0.4rem; }
+.rail-mini-sub { font-size: 0.72rem; color: var(--dash-text-muted, #77736C); margin-top: 0.2rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.rail-mini-bar { height: 5px; border-radius: 999px; background: #e8e4da; margin-top: 0.4rem; overflow: hidden; }
+.rail-mini-fill { height: 100%; background: #171717; border-radius: 999px; }
+.task-time-link {
+  margin-left: auto; font-size: 0.68rem; font-weight: 700;
+  color: var(--dash-text-muted, #666); text-decoration: none;
+  padding: 0.1rem 0.35rem; border-radius: 6px;
+}
+.task-time-link:hover { background: rgba(0,0,0,0.06); color: #111; }
+html[data-account-type="PERSONAL"] #scope-btn-my,
+html[data-account-type="PERSONAL"] #hero-team-tag,
+html[data-account-type="PERSONAL"] #hero-team-tag + .hero-tag-sep { display: none !important; }
